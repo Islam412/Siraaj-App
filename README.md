@@ -1,17 +1,68 @@
-# sabeel
+# Siraaj (سراج)
 
-A new Flutter project.
+![Siraaj Banner](assets/images/app_banner.png)
 
-## Getting Started
+تطبيق إسلامي يومي متكامل مبني بـ Flutter، يعمل على أندرويد، iOS، لينكس، ويندوز، macOS، والويب.
 
-This project is a starting point for a Flutter application.
+## المزايا
+- **المساعد الذكي الإسلامي**: محادثة عربية تساعدك في أساسيات الإسلام والأذكار والأدعية، مربوطة بموديلات مجانية
+  (Groq / Gemini / OpenRouter `:free`) مع محاولة موديل مجاني بدون مفتاح ووضع محلي احتياطي يعمل بدون إنترنت.
+- القرآن الكريم (قراءة، تلاوات، تفسير، تجويد، فضائل السور، اختبار وتتبع الحفظ).
+- مواقيت الصلاة والقبلة والتقويم الهجري.
+- الأذكار، الأدعية، الأحاديث، أسماء الله الحسنى، قصص الأنبياء.
+- محاسبة النفس، الزكاة، المسبحة الإلكترونية.
+- الراديو، البودكاست، المحاضرات، الكتب.
+- الوضع الفاتح/الداكن، وواجهة متجاوبة مع الهواتف والأجهزة اللوحية والشاشات المكتبية.
+- صفحة **تواصل مع المطور** بكل روابط التواصل والبريد والهاتف مع إمكانية النسخ والفتح المباشر.
 
-A few resources to get you started if this is your first Flutter project:
+## المنصات
+الإصدار الحالي: **1.2.0+3** — كل المنصات تستخدم نفس الكود المشترك في `lib/`:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| المنصة | مجلد المصدر | مكان النسخة الجاهزة بعد البناء |
+|---|---|---|
+| Android | `android/` | `releases/Siraaj-1.2.0+3-android-release.apk` و`build/app/outputs/flutter-apk/app-release.apk` |
+| iOS | `ios/` | `build/ios/iphoneos/Runner.app` / `build/ios/ipa/*.ipa` |
+| Linux | `linux/` | `build/linux/x64/release/bundle/` (تنفيذي `siraaj`) |
+| Windows | `windows/` | `build/windows/x64/runner/Release/siraaj.exe` |
+| macOS | `macos/` | `build/macos/Build/Products/Release/Siraaj.app` |
+| Web | `web/` | `build/web/` |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+المعرف الموحد لكل المنصات: `com.siraaj.app`. التفاصيل الكاملة والأذونات وحالة البناء لكل منصة في
+[`PLATFORMS.md`](PLATFORMS.md).
+
+## التشغيل والبناء
+```bash
+flutter pub get
+flutter run
+
+# البناء لكل منصة
+flutter build apk --release        # Android  -> build/app/outputs/flutter-apk/
+flutter build ios --release        # iOS      -> build/ios/ (على macOS + Xcode)
+flutter build ipa --release        # iOS IPA  -> build/ios/ipa/
+flutter build linux --release      # Linux    -> build/linux/x64/release/bundle/
+flutter build windows --release    # Windows  -> build/windows/x64/runner/Release/
+flutter build macos --release      # macOS    -> build/macos/Build/Products/Release/
+flutter build web --release        # Web      -> build/web/
+```
+
+## الاختبارات
+```bash
+flutter test
+flutter analyze
+```
+
+## تواصل مع المطور
+**مهندس اسلام حمدى** — مطور التطبيق
+
+| القناة | الرابط / البيانات |
+|---|---|
+| Portfolio | https://islam-portfolio-phi.vercel.app/ |
+| GitHub | https://github.com/Islam412 |
+| LinkedIn | https://www.linkedin.com/in/islam-hamdy-62a94826b/ |
+| Facebook | https://www.facebook.com/people/Islam-Hamdy/pfbid02FXF5z1XE1H55YmmTCX9WxEZLkw34uY44hGGp6n4fFQngG3QEWLjadRYtEBKde6SBl/ |
+| Instagram | https://www.instagram.com/islam_hamdy412 |
+| WhatsApp / Phone | 01127782279 |
+| Email | islam.124.hamdy@gmail.com |
+
+## آخر التغييرات
+راجع [`CHANGES.md`](CHANGES.md) للتفاصيل الكاملة لآخر تحديث.

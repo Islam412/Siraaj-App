@@ -1,30 +1,22 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sabeel/main.dart';
+import 'package:siraaj/features/contact/contact_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Contact screen shows developer info and links', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ContactScreen(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('تواصل مع المطور'), findsOneWidget);
+    expect(find.text('مهندس اسلام حمدى'), findsOneWidget);
+    expect(find.text('islam.124.hamdy@gmail.com'), findsOneWidget);
+    expect(find.text('01127782279'), findsNWidgets(2));
+    expect(find.text('github.com/Islam412'), findsOneWidget);
+    expect(find.text('islam-portfolio-phi.vercel.app'), findsOneWidget);
   });
 }

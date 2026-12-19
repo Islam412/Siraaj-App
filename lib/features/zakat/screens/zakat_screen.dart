@@ -197,13 +197,15 @@ class _ZakatScreenState extends State<ZakatScreen> {
         children: [
           _buildSectionHeader('أنواع الزكاة', Icons.account_balance_wallet, const Color(0xFF4CAF50)),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
+          GridView(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 260,
+              childAspectRatio: 1.1,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.1,
             children: ZakatData.zakatTypes.map((zakat) {
               return _buildZakatCard(zakat, const Color(0xFF4CAF50));
             }).toList(),
@@ -224,13 +226,15 @@ class _ZakatScreenState extends State<ZakatScreen> {
         children: [
           _buildSectionHeader('أنواع الصدقات', Icons.favorite, const Color(0xFFE91E63)),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
+          GridView(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 260,
+              childAspectRatio: 1.1,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.1,
             children: ZakatData.sadaqahTypes.map((sadaqah) {
               return _buildZakatCard(sadaqah, const Color(0xFFE91E63));
             }).toList(),

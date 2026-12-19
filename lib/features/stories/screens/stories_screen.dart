@@ -94,8 +94,8 @@ class _StoriesScreenState extends State<StoriesScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 260,
                   childAspectRatio: 0.75,
                   crossAxisSpacing: 15,
                   mainAxisSpacing: 15,

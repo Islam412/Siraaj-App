@@ -12,37 +12,72 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ / Android Studio
 *.iml
 *.ipr
 *.iws
 .idea/
+.vscode/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
+# Flutter / Dart / Pub
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
+.packages
 /build/
 /coverage/
+*.g.dart.lock
 
-# Symbolication related
+# Symbolication / obfuscation
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
 
-# Widget Preview related
+# iOS / macOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+macos/Pods/
+macos/Flutter/ephemeral/
+macos/Flutter/Flutter-Generated.xcconfig
+macos/Flutter/flutter_export_environment.sh
+
+# Linux / Windows ephemeral build files
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local release artifacts (keep source, not large binaries)
+/releases/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.msix
+*.deb
+*.rpm
+*.AppImage
+
+# Widget Preview
 .widget_preview/
+releases/*.apk
+*.apk
+*.apk

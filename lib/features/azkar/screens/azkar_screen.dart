@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/providers/settings_provider.dart';
 import '../data/azkar_data.dart';
 import '../widgets/azkar_list_widget.dart';
 
-class AzkarScreen extends StatefulWidget {
+class AzkarScreen extends ConsumerStatefulWidget {
   const AzkarScreen({super.key});
 
   @override
-  State<AzkarScreen> createState() => _AzkarScreenState();
+  ConsumerState<AzkarScreen> createState() => _AzkarScreenState();
 }
 
-class _AzkarScreenState extends State<AzkarScreen> {
+class _AzkarScreenState extends ConsumerState<AzkarScreen> {
   int _selectedIndex = 0;
 
   void _handleAllCompleted(int totalCount) {
-    // يمكن إضافة منطق إضافي هنا عند إكمال جميع الأذكار
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -30,56 +30,181 @@ class _AzkarScreenState extends State<AzkarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
+    final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
+    final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: appBarColor,
         foregroundColor: Colors.white,
-        title: Text('أذكار اليوم', style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold)),
+        elevation: 0,
         centerTitle: true,
-      ),
-      body: Row(
-        children: [
-          // القائمة الجانبية للأقسام
-          Container(
-            width: 250,
-            color: const Color(0xFF132033),
-            child: ListView.builder(
-              itemCount: AzkarData.categories.length,
-              itemBuilder: (context, index) {
-                final category = AzkarData.categories[index];
-                final isSelected = index == _selectedIndex;
-                
-                return ListTile(
-                  selected: isSelected,
-                  selectedColor: const Color(0xFFB8922A),
-                  selectedTileColor: const Color(0xFF1565A8),
-                  leading: Text(category.icon, style: const TextStyle(fontSize: 24)),
-                  title: Text(
-                    category.name,
-                    style: GoogleFonts.amiri(
-                      fontSize: 16,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  ),
-                  onTap: () {
-                    setState(() {
-                      _selectedIndex = index;
-                    });
-                  },
-                );
-              },
+        title: Text(
+          'أذكار اليوم',
+          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(
+              isDark ? Icons.light_mode : Icons.dark_mode,
+              color: const Color(0xFFD4AC4E),
             ),
-          ),
-          
-          // محتوى الأذكار
-          Expanded(
-            child: AzkarListWidget(
-              category: AzkarData.categories[_selectedIndex],
-              onAllCompleted: _handleAllCompleted,
-            ),
+            tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
+            onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
           ),
         ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 760;
+          final content = AzkarListWidget(
+            category: AzkarData.categories[_selectedIndex],
+            onAllCompleted: _handleAllCompleted,
+          );
+          if (isMobile) {
+            return Column(
+              children: [
+                _buildCategoryBar(context, isDark, sidebarColor),
+                Expanded(child: content),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              SizedBox(
+                width: 280,
+                child: _buildSidebar(context, isDark, sidebarColor),
+              ),
+              Expanded(child: content),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCategoryBar(BuildContext context, bool isDark, Color sidebarColor) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: sidebarColor,
+        border: Border(
+          bottom: BorderSide(
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE0E0E0),
+          ),
+        ),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: List.generate(AzkarData.categories.length, (index) {
+            final category = AzkarData.categories[index];
+            final isSelected = index == _selectedIndex;
+            const gold = Color(0xFFB8922A);
+            return Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Material(
+                color: isSelected
+                    ? (isDark ? const Color(0xFF1565A8) : gold.withValues(alpha: 0.16))
+                    : Colors.transparent,
+                shape: StadiumBorder(
+                  side: BorderSide(
+                    color: isSelected
+                        ? (isDark ? gold : gold)
+                        : (isDark ? Colors.white.withValues(alpha: 0.14) : const Color(0xFFDADADA)),
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => setState(() => _selectedIndex = index),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(category.icon, style: const TextStyle(fontSize: 16)),
+                        const SizedBox(width: 6),
+                        Text(
+                          category.name,
+                          style: GoogleFonts.amiri(
+                            fontSize: 14,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected
+                                ? (isDark ? Colors.white : gold)
+                                : (isDark ? Colors.white70 : const Color(0xFF444444)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSidebar(BuildContext context, bool isDark, Color sidebarColor) {
+    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    return Container(
+      color: sidebarColor,
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        itemCount: AzkarData.categories.length,
+        itemBuilder: (context, index) {
+          final category = AzkarData.categories[index];
+          final isSelected = index == _selectedIndex;
+          const gold = Color(0xFFB8922A);
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Material(
+              color: isSelected
+                  ? (isDark ? const Color(0xFF1565A8).withValues(alpha: 0.85) : gold.withValues(alpha: 0.14))
+                  : Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: isSelected ? gold.withValues(alpha: 0.8) : Colors.transparent,
+                ),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _selectedIndex = index),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  child: Row(
+                    children: [
+                      Text(category.icon, style: const TextStyle(fontSize: 22)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          category.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                            fontSize: 16,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected
+                                ? (isDark ? Colors.white : gold)
+                                : muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -375,7 +375,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
           if (totalAyahs <= 50)
             GridView.builder(
               shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 10, childAspectRatio: 1.2, crossAxisSpacing: 8, mainAxisSpacing: 8),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 56, childAspectRatio: 1.2, crossAxisSpacing: 8, mainAxisSpacing: 8),
               itemCount: totalAyahs,
               itemBuilder: (context, index) {
                 final ayahNum = _startAyah + index;

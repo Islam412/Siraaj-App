@@ -244,8 +244,8 @@ class _RadioScreenState extends State<RadioScreen> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(20),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 280,
                 childAspectRatio: 0.75,
                 crossAxisSpacing: 15,
                 mainAxisSpacing: 15,

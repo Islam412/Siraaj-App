@@ -25,6 +25,7 @@ import '../../features/podcast/screens/podcast_screen.dart';
 import '../../features/lectures/screens/lecture_screen.dart';
 import '../../features/books/screens/book_screen.dart';
 import '../../features/radio/screens/radio_screen.dart';
+import '../../features/assistant/screens/assistant_screen.dart';
 import '../../features/contact/contact_screen.dart';
 
 class AppRouter {
@@ -54,6 +55,7 @@ class AppRouter {
       GoRoute(path: '/lectures', name: 'lectures', builder: (context, state) => const LectureScreen()),
       GoRoute(path: '/books', name: 'books', builder: (context, state) => const BookScreen()),
       GoRoute(path: '/radio', name: 'radio', builder: (context, state) => const RadioScreen()),
+      GoRoute(path: '/assistant', name: 'assistant', builder: (context, state) => const AssistantScreen()),
       GoRoute(path: '/contact', name: 'contact', builder: (context, state) => const ContactScreen()),
     ],
   );

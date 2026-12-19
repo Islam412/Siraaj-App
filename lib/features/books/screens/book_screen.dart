@@ -132,8 +132,8 @@ class _BookScreenState extends State<BookScreen> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 230,
                   childAspectRatio: 0.65,
                   crossAxisSpacing: 15,
                   mainAxisSpacing: 15,

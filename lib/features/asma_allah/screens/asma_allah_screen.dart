@@ -62,8 +62,8 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 240,
                 childAspectRatio: 1.2,
                 crossAxisSpacing: 15,
                 mainAxisSpacing: 15,

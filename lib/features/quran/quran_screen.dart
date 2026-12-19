@@ -7,8 +7,9 @@ class QuranScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -37,7 +38,7 @@ class QuranScreen extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.all(20),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: 0.85),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 260, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: 0.85),
               delegate: SliverChildListDelegate([
                 _buildQuranCard(context, 'المصحف الشريف', 'قراءة مع المشايخ', Icons.auto_stories, const Color(0xFF2196F3), '/quran-reader', true),
                 _buildQuranCard(context, 'اختبار الحفظ', 'تسميع ذكي', Icons.psychology, const Color(0xFF9C27B0), '/memorization', true),
@@ -55,10 +56,7 @@ class QuranScreen extends StatelessWidget {
 
   Widget _buildQuranCard(BuildContext context, String title, String subtitle, IconData icon, Color color, String route, bool isPrimary) {
     return GestureDetector(
-      onTap: () {
-        try { context.push(route); } 
-        catch (e) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title - قيد التطوير', style: GoogleFonts.amiri(fontSize: 16)), backgroundColor: color, behavior: SnackBarBehavior.floating)); }
-      },
+      onTap: () => context.push(route),
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: isPrimary ? [color, color.withOpacity(0.7)] : [color.withOpacity(0.15), color.withOpacity(0.05)]),

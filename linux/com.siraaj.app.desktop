@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Siraaj
+GenericName=Islamic Companion
+Comment=Siraaj - Your Daily Islamic Companion
+Exec=siraaj
+Icon=com.siraaj.app
+Terminal=false
+Categories=Education;Lifestyle;Utility;
+StartupNotify=true

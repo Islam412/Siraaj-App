@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>siraaj</string>
+	<string>Siraaj</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -67,10 +67,19 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	
-	<!-- أذونات الموقع المطلوبة للقبلة -->
+	<!-- Location, microphone, and speech recognition usage descriptions -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>en</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>نحتاج إلى الوصول إلى موقعك لتحديد اتجاه القبلة بدقة.</string>
+	<string>نحتاج إلى الوصول إلى موقعك لتحديد اتجاه القبلة ومواقيت الصلاة بدقة.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>نحتاج إلى الوصول إلى موقعك لتحديد اتجاه القبلة بدقة في أي وقت.</string>
+	<string>نحتاج إلى الوصول إلى موقعك لتحديد اتجاه القبلة ومواقيت الصلاة بدقة.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>نحتاج إلى الميكروفون لتسجيل التلاوات والبحث الصوتي.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>نحتاج إلى التعرف على الكلام لتسميع القرآن والبحث الصوتي.</string>
 </dict>
 </plist>

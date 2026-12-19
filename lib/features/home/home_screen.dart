@@ -221,18 +221,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final screenWidth = MediaQuery.of(context).size.width;
     
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'سراج',
-          style: GoogleFonts.amiri(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            letterSpacing: 1.5,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                'assets/icons/app_icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const Icon(
+                  Icons.auto_stories,
+                  color: Color(0xFFD4AC4E),
+                  size: 30,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'سراج',
+              style: GoogleFonts.amiri(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
         actions: [
@@ -251,6 +270,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
             tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
+          ),
+          IconButton(
+            icon: const Icon(Icons.contact_support_outlined, color: Colors.white),
+            tooltip: 'تواصل مع المطور',
+            onPressed: () => context.push('/contact'),
           ),
           IconButton(
             icon: const Icon(Icons.settings, color: Colors.white),
@@ -287,6 +311,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         subtitle: 'Quran',
                         iconSize: iconSize,
                         onTap: () => context.push('/quran'),
+                      ),
+                      _buildFeatureCard(
+                        context,
+                        iconPath: 'assets/icons/assistant.png',
+                        title: 'المساعد الذكي',
+                        subtitle: 'Islamic AI',
+                        iconSize: iconSize,
+                        onTap: () => context.push('/assistant'),
                       ),
                       _buildFeatureCard(
                         context,
@@ -442,91 +474,113 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildPrayerBanner(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1565A8),
-            Color(0xFF2180CC),
-            Color(0xFF42A5F5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1565A8).withOpacity(0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.calendar_today, color: Colors.white.withOpacity(0.8), size: 16),
-              const SizedBox(width: 8),
-              Text(
-                _hijriDate,
-                style: GoogleFonts.amiri(
-                  color: Colors.white.withOpacity(0.9),
-                  fontSize: 16,
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/app_banner.png',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF1565A8),
+                      Color(0xFF2180CC),
+                      Color(0xFF42A5F5),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'الصلاة التالية',
-            style: GoogleFonts.amiri(
-              color: Colors.white.withOpacity(0.9),
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            _nextPrayerName,
-            style: GoogleFonts.amiri(
-              color: Colors.white,
-              fontSize: 40,
-              fontWeight: FontWeight.bold,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x660B1623),
+                    Color(0x990B1623),
+                    Color(0xCC1565A8),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: Colors.white.withOpacity(0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
               children: [
-                Icon(Icons.timer, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.white.withOpacity(0.8), size: 16),
+                    const SizedBox(width: 8),
+                    Text(
+                      _hijriDate,
+                      style: GoogleFonts.amiri(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 Text(
-                  _formatDuration(_timeRemaining),
+                  'الصلاة التالية',
+                  style: GoogleFonts.amiri(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _nextPrayerName,
                   style: GoogleFonts.amiri(
                     color: Colors.white,
-                    fontSize: 24,
+                    fontSize: 40,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.white.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.timer, color: Colors.white, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        _formatDuration(_timeRemaining),
+                        style: GoogleFonts.amiri(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'الساعة $_nextPrayerTime',
+                  style: GoogleFonts.amiri(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 16,
+                  ),
+                ),
               ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'الساعة $_nextPrayerTime',
-            style: GoogleFonts.amiri(
-              color: Colors.white.withOpacity(0.9),
-              fontSize: 16,
             ),
           ),
         ],
@@ -638,6 +692,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               onTap: () {
                 Navigator.pop(context);
                 context.push('/prayer');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome, color: Color(0xFFB8922A)),
+              title: Text('المساعد الذكي', style: GoogleFonts.amiri(fontSize: 16)),
+              subtitle: Text('اسأل في أساسيات الإسلام والأذكار والأدعية', style: GoogleFonts.amiri(fontSize: 12)),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/assistant');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.contact_support_outlined, color: Color(0xFFB8922A)),
+              title: Text('تواصل مع المطور', style: GoogleFonts.amiri(fontSize: 16)),
+              subtitle: Text('مهندس اسلام حمدى - معلومات التواصل والدعم', style: GoogleFonts.amiri(fontSize: 12)),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/contact');
               },
             ),
             const Divider(),

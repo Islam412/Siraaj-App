@@ -223,8 +223,8 @@ class _LectureScreenState extends State<LectureScreen> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 280,
                   childAspectRatio: 0.75,
                   crossAxisSpacing: 20,
                   mainAxisSpacing: 20,
