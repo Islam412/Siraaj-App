@@ -1,429 +1,619 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_compass/flutter_compass.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+
+import '../../../core/providers/prayer_providers.dart';
+import '../../prayer/data/cities_data.dart';
 import '../services/qibla_service.dart';
 
-class QiblaScreen extends StatefulWidget {
+class QiblaScreen extends ConsumerStatefulWidget {
   const QiblaScreen({super.key});
 
   @override
-  State<QiblaScreen> createState() => _QiblaScreenState();
+  ConsumerState<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
-  double _qiblaDirection = 0.0;
-  double _deviceDirection = 0.0;
-  double _distanceToKaaba = 0.0;
-  Position? _currentPosition;
-  bool _isLoading = true;
-  String? _errorMessage;
-  bool _isDesktop = false;
-  bool _hasCompass = false;
-  StreamSubscription? _compassSubscription;
+class _QiblaScreenState extends ConsumerState<QiblaScreen> {
+  double _heading = 0.0;
+  double? _accuracy;
+  bool _hasHeading = false;
+  bool _wasAligned = false;
+  StreamSubscription<CompassEvent>? _compassSub;
+  StreamSubscription<MagnetometerEvent>? _magSub;
+
+  void _applyHeading(double heading, double? accuracy) {
+    if (!mounted) return;
+    final normalized = ((heading % 360) + 360) % 360;
+    final bearing = ref.read(prayerProvider).qiblaDirection;
+    if (bearing != null) {
+      final delta = ((normalized - bearing + 540) % 360) - 180;
+      final aligned = delta.abs() <= 5.0;
+      if (aligned && !_wasAligned) {
+        HapticFeedback.mediumImpact();
+      }
+      _wasAligned = aligned;
+    }
+    setState(() {
+      _heading = normalized;
+      _accuracy = accuracy;
+      _hasHeading = true;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    _isDesktop = !kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS);
-    _loadQibla();
-  }
-
-  Future<void> _loadQibla() async {
-    try {
-      bool serviceEnabled = false;
-      try {
-        serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      } catch (_) {}
-
-      if (!serviceEnabled) {
-        setState(() {
-          _qiblaDirection = 45.0;
-          _distanceToKaaba = 0.0;
-          _isLoading = false;
-          _errorMessage = 'خدمة الموقع غير متاحة';
-        });
-        return;
-      }
-
-      var permission = LocationPermission.denied;
-      try {
-        permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-      } catch (_) {}
-
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        setState(() {
-          _qiblaDirection = 45.0;
-          _distanceToKaaba = 0.0;
-          _isLoading = false;
-          _errorMessage = 'إذن الموقع مرفوض';
-        });
-        return;
-      }
-
-      try {
-        final position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-          timeLimit: const Duration(seconds: 5),
-        );
-
-        setState(() {
-          _currentPosition = position;
-          _distanceToKaaba = QiblaService.calculateDistance(position.latitude, position.longitude);
-          _qiblaDirection = QiblaService.calculateQiblaDirection(position.latitude, position.longitude);
-          _isLoading = false;
-        });
-
-        if (!_isDesktop) {
-          _startCompass();
-        }
-      } catch (e) {
-        setState(() {
-          _qiblaDirection = 45.0;
-          _distanceToKaaba = 0.0;
-          _isLoading = false;
-          _errorMessage = 'تعذر الحصول على الموقع';
-        });
-      }
-    } catch (e) {
-      setState(() {
-        _qiblaDirection = 45.0;
-        _distanceToKaaba = 0.0;
-        _isLoading = false;
-        _errorMessage = 'حدث خطأ: $e';
-      });
-    }
+    _startCompass();
   }
 
   void _startCompass() {
-    try {
-      _compassSubscription = magnetometerEventStream().listen((MagnetometerEvent event) {
-        if (mounted) {
-          setState(() {
-            double heading = (math.atan2(event.y, event.x) * 180 / math.pi);
-            if (heading < 0) heading += 360;
-            _deviceDirection = heading;
-            _hasCompass = true;
-          });
+    if (!kIsWeb) {
+      try {
+        final stream = FlutterCompass.events;
+        if (stream != null) {
+          _compassSub = stream.listen(
+            (event) {
+              final heading = event.heading;
+              if (heading == null) return;
+              _applyHeading(heading, event.accuracy);
+            },
+            onError: (_) => _startMagnetometerFallback(),
+            cancelOnError: true,
+          );
+        } else {
+          _startMagnetometerFallback();
         }
-      }, onError: (error) {
-        setState(() => _hasCompass = false);
-      });
-    } catch (e) {
-      setState(() => _hasCompass = false);
+      } catch (_) {
+        _startMagnetometerFallback();
+      }
+    } else {
+      _startMagnetometerFallback();
+    }
+  }
+
+  void _startMagnetometerFallback() {
+    if (_magSub != null || !mounted) return;
+    try {
+      _magSub = magnetometerEventStream().listen(
+        (event) {
+          var heading = math.atan2(event.y, event.x) * 180 / math.pi;
+          heading = (heading + 360) % 360;
+          _applyHeading(heading, null);
+        },
+        onError: (_) {
+          if (mounted) setState(() => _hasHeading = false);
+        },
+        cancelOnError: true,
+      );
+    } catch (_) {
+      if (mounted) setState(() => _hasHeading = false);
     }
   }
 
   @override
   void dispose() {
-    _compassSubscription?.cancel();
+    _compassSub?.cancel();
+    _magSub?.cancel();
     super.dispose();
   }
 
-  String _getDisplayAngle() {
-    final angleDifference = _hasCompass 
-        ? (_qiblaDirection - _deviceDirection) % 360
-        : 0.0;
-    final normalizedAngle = angleDifference < 0 ? angleDifference + 360 : angleDifference;
-    final displayAngle = normalizedAngle > 180 ? normalizedAngle - 360 : normalizedAngle;
-    return displayAngle.toStringAsFixed(0);
-  }
-
-  bool _getIsAligned() {
-    final angleDifference = _hasCompass 
-        ? (_qiblaDirection - _deviceDirection) % 360
-        : 0.0;
-    final normalizedAngle = angleDifference < 0 ? angleDifference + 360 : angleDifference;
-    return normalizedAngle < 5 || normalizedAngle > 355;
+  Future<void> _pickCity() async {
+    final selected = await showModalBottomSheet<CityData>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF132033)
+          : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) {
+        final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
+        final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
+        final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.62,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 12, 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_city_rounded, color: Color(0xFFB8922A)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'اختر مدينتك لتحديد القبلة',
+                          style: GoogleFonts.amiri(
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            color: text,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        icon: Icon(Icons.close_rounded, color: muted),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: CitiesData.cities.length,
+                    itemBuilder: (context, index) {
+                      final city = CitiesData.cities[index];
+                      return ListTile(
+                        leading: const Icon(Icons.location_on_rounded, color: Color(0xFFB8922A)),
+                        title: Text(
+                          city.name,
+                          style: GoogleFonts.amiri(fontSize: 16, color: text),
+                        ),
+                        subtitle: Text(
+                          city.country,
+                          style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                        ),
+                        onTap: () => Navigator.pop(sheetContext, city),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selected == null || !mounted) return;
+    await ref.read(prayerProvider.notifier).setManualLocation(
+          latitude: selected.latitude,
+          longitude: selected.longitude,
+          city: selected.name,
+          country: selected.country,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
-    final displayAngle = _getDisplayAngle();
-    final isAligned = _getIsAligned();
+    final prayer = ref.watch(prayerProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
+    final surface = isDark ? const Color(0xFF132033) : Colors.white;
+    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    const gold = Color(0xFFB8922A);
+    const blue = Color(0xFF1565A8);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF424242),
+        backgroundColor: isDark ? const Color(0xFF1E3A5F) : blue,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text('البوصلة', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
         centerTitle: true,
+        title: Text(
+          'اتجاه القبلة',
+          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF1565A8)))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF424242),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Column(
-                      children: [
-                        Text(
-                          'البوصلة',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'معرفة القبلة من خلال البوصلة',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 25),
-
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                    decoration: BoxDecoration(
-                      color: isAligned ? Colors.green : Colors.red,
-                      borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (isAligned ? Colors.green : Colors.red).withOpacity(0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(Icons.location_on, color: Colors.white, size: 30),
-                        const SizedBox(height: 5),
-                        const Text(
-                          'القبلة',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          '$displayAngle°',
-                          style: const TextStyle(
-                            fontSize: 48,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const Text(
-                          'درجة',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-
-                  _buildCompass(isAligned),
-                  const SizedBox(height: 25),
-
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Column(
-                          children: [
-                            const Icon(Icons.place, color: Color(0xFF1976D2), size: 30),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'المسافة',
-                              style: TextStyle(fontSize: 14, color: Color(0xFF757575)),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              _distanceToKaaba > 0
-                                  ? '${_distanceToKaaba.toStringAsFixed(1)} كم'
-                                  : '0.0 كم',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1976D2),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: 1,
-                          height: 50,
-                          color: const Color(0xFFE0E0E0),
-                        ),
-                        Column(
-                          children: [
-                            const Icon(Icons.my_location, color: Color(0xFF388E3C), size: 30),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'موقعك',
-                              style: TextStyle(fontSize: 14, color: Color(0xFF757575)),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              _currentPosition != null
-                                  ? '${_currentPosition!.latitude.toStringAsFixed(2)}, ${_currentPosition!.longitude.toStringAsFixed(2)}'
-                                  : 'غير متوفر',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF388E3C),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  if (_errorMessage != null)
-                    Container(
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber, width: 2),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.info_outline, color: Colors.amber.shade700),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _errorMessage!,
-                              style: const TextStyle(color: Colors.black87, fontSize: 14),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
+      body: !prayer.initialized || (prayer.loading && !prayer.hasLocation)
+          ? const Center(child: CircularProgressIndicator(color: gold))
+          : prayer.hasLocation
+              ? _buildContent(
+                  context,
+                  prayer,
+                  isDark,
+                  surface,
+                  text,
+                  muted,
+                  gold,
+                  blue,
+                )
+              : _buildNeedLocation(context, prayer, isDark, text, muted, gold, blue),
     );
   }
 
-  Widget _buildCompass(bool isAligned) {
-    return Container(
-      width: 320,
-      height: 320,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.grey[600],
-        border: Border.all(color: Colors.grey[700]!, width: 8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+  Widget _buildNeedLocation(
+    BuildContext context,
+    PrayerState prayer,
+    bool isDark,
+    Color text,
+    Color muted,
+    Color gold,
+    Color blue,
+  ) {
+    final surface = isDark ? const Color(0xFF132033) : Colors.white;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(22),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: gold.withValues(alpha: 0.35)),
           ),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: const Size(320, 320),
-            painter: CompassPainter(deviceDirection: _deviceDirection),
-          ),
-          
-          Builder(
-            builder: (context) {
-              final qiblaAngleRad = _qiblaDirection * math.pi / 180;
-              final qiblaRadius = 110.0;
-              final qiblaX = 160.0 + qiblaRadius * math.sin(qiblaAngleRad);
-              final qiblaY = 160.0 - qiblaRadius * math.cos(qiblaAngleRad);
-              
-              return Positioned(
-                left: qiblaX - 20,
-                top: qiblaY - 50,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // علامة الموقع الحمراء الاحترافية
-                    CustomPaint(
-                      size: const Size(40, 50),
-                      painter: LocationPinPainter(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.explore_off_rounded, size: 46, color: gold),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'نحتاج موقعك لحساب اتجاه القبلة بدقة',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.amiri(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: text,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                prayer.error ?? 'اسمح بالوصول للموقع أو اختر مدينتك يدوياً.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.amiri(fontSize: 14, color: muted, height: 1.6),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => ref.read(prayerProvider.notifier).refreshLocation(),
+                    icon: const Icon(Icons.my_location_rounded, size: 18),
+                    label: Text(
+                      'تحديد موقعي',
+                      style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 3,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: blue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _pickCity,
+                    icon: const Icon(Icons.location_city_rounded, size: 18),
+                    label: Text(
+                      'اختيار مدينة',
+                      style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: gold,
+                      side: BorderSide(color: gold.withValues(alpha: 0.7)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    PrayerState prayer,
+    bool isDark,
+    Color surface,
+    Color text,
+    Color muted,
+    Color gold,
+    Color blue,
+  ) {
+    final bearing = prayer.qiblaDirection ?? 0.0;
+    final heading = _hasHeading ? _heading : 0.0;
+    final relative = (_hasHeading ? (bearing - heading) : bearing) % 360;
+    final normalizedRelative = (relative + 360) % 360;
+    final diff = math.min(normalizedRelative, 360 - normalizedRelative);
+    final aligned = _hasHeading && diff <= 5.0;
+    final distance = prayer.distanceToKaaba ?? 0.0;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 540),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDark
+                        ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
+                        : const [Color(0xFF1565A8), Color(0xFF2B86D1)],
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.mosque_rounded, color: Color(0xFFF1DBA8), size: 32),
+                    const SizedBox(height: 6),
+                    Text(
+                      'القبلة من الشمال',
+                      style: GoogleFonts.amiri(
+                        fontSize: 15,
+                        color: Colors.white70,
                       ),
-                      child: const Text(
-                        'القبلة',
-                        style: TextStyle(
-                          fontSize: 10,
+                    ),
+                    Text(
+                      '${bearing.toStringAsFixed(1)}°',
+                      style: GoogleFonts.amiri(
+                        fontSize: 42,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      prayer.isManualLocation && prayer.city.isNotEmpty
+                          ? '${prayer.city}، ${prayer.country}'
+                          : 'موقعك الحالي: ${prayer.latitude!.toStringAsFixed(2)}، ${prayer.longitude!.toStringAsFixed(2)}',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.amiri(fontSize: 13, color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOut,
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: (aligned ? Colors.green : (_hasHeading ? blue : Colors.orange))
+                      .withValues(alpha: isDark ? 0.24 : 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: aligned
+                        ? Colors.green
+                        : (_hasHeading ? blue : Colors.orange).withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      aligned
+                          ? Icons.check_circle_rounded
+                          : (_hasHeading
+                              ? Icons.rotate_right_rounded
+                              : Icons.screen_rotation_alt_rounded),
+                      color: aligned ? Colors.green : (_hasHeading ? blue : Colors.orange),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        aligned
+                            ? 'أنت تواجه القبلة الآن ✅'
+                            : _hasHeading
+                                ? 'أدِر الهاتف حتى تصل علامة الكعبة الذهبية إلى الأعلى (تبقّى ${diff.toStringAsFixed(0)}°)'
+                                : 'البوصلة غير متاحة على هذا الجهاز — استخدم الزاوية من الشمال الظاهرة على الدائرة',
+                        style: GoogleFonts.amiri(
+                          fontSize: 14.5,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                          height: 1.5,
                         ),
                       ),
                     ),
                   ],
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: 16),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = math.min(constraints.maxWidth, 330.0);
+                  return SizedBox(
+                    width: size,
+                    height: size,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        _SmoothQiblaCompass(
+                          size: size,
+                          heading: heading,
+                          bearing: bearing,
+                          isDark: isDark,
+                          hasHeading: _hasHeading,
+                        ),
+                        Positioned(
+                          top: 0,
+                          child: Icon(
+                            Icons.arrow_drop_up_rounded,
+                            size: 38,
+                            color: aligned ? Colors.greenAccent : const Color(0xFFD4AC4E),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _metricCard(
+                      surface: surface,
+                      isDark: isDark,
+                      icon: Icons.place_rounded,
+                      color: blue,
+                      label: 'المسافة إلى الكعبة',
+                      value: '${distance.toStringAsFixed(0)} كم',
+                      text: text,
+                      muted: muted,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _metricCard(
+                      surface: surface,
+                      isDark: isDark,
+                      icon: Icons.explore_rounded,
+                      color: gold,
+                      label: _hasHeading ? 'اتجاه الهاتف' : 'حالة البوصلة',
+                      value: _hasHeading
+                          ? '${heading.toStringAsFixed(0)}°'
+                          : 'غير متاحة',
+                      text: text,
+                      muted: muted,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : const Color(0xFFE2E6ED),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _hasHeading
+                          ? 'للحصول على أدق اتجاه: حرّك الهاتف على شكل رقم 8 مرة أو مرتين لمعايرة البوصلة، وابتعد عن المعادن والأجهزة المغناطيسية.'
+                          : 'على الأجهزة التي بها بوصلة (هاتف) سيظهر اتجاه القبلة مباشرة أثناء دوران الهاتف. يمكنك أيضاً تحديث الموقع أو اختيار مدينتك.',
+                      style: GoogleFonts.amiri(fontSize: 12.5, color: muted, height: 1.6),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: prayer.loading
+                              ? null
+                              : () => ref.read(prayerProvider.notifier).refreshLocation(),
+                          icon: const Icon(Icons.my_location_rounded, size: 17),
+                          label: Text(
+                            'تحديث الموقع',
+                            style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _pickCity,
+                          icon: const Icon(Icons.location_city_rounded, size: 17),
+                          label: Text(
+                            'اختيار مدينة',
+                            style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: gold,
+                            side: BorderSide(color: gold.withValues(alpha: 0.7)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (prayer.error != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withValues(alpha: isDark ? 0.18 : 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.orange.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline_rounded, color: Colors.orange, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          prayer.error!,
+                          style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
+        ),
+      ),
+    );
+  }
 
-          Transform.rotate(
-            angle: _deviceDirection * math.pi / 180,
-            child: const CustomPaint(
-              size: Size(120, 120),
-              painter: CompassNeedlePainter(),
+  Widget _metricCard({
+    required Color surface,
+    required bool isDark,
+    required IconData icon,
+    required Color color,
+    required String label,
+    required String value,
+    required Color text,
+    required Color muted,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE2E6ED),
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 5),
+          Text(
+            value,
+            style: GoogleFonts.amiri(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: text,
             ),
           ),
-          
-          Container(
-            width: 25,
-            height: 25,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.red,
-            ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.amiri(fontSize: 11.5, color: muted),
           ),
         ],
       ),
@@ -431,207 +621,231 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 }
 
-// رسم علامة الموقع الحمراء الاحترافية
-class LocationPinPainter extends CustomPainter {
+/// Smoothly animates the compass heading (shortest direction) so the dial
+/// and Qibla marker glide towards the correct direction instead of jumping.
+class _SmoothQiblaCompass extends StatefulWidget {
+  final double size;
+  final double heading;
+  final double bearing;
+  final bool isDark;
+  final bool hasHeading;
+
+  const _SmoothQiblaCompass({
+    required this.size,
+    required this.heading,
+    required this.bearing,
+    required this.isDark,
+    required this.hasHeading,
+  });
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * 0.4);
-    final radius = size.width * 0.35;
+  State<_SmoothQiblaCompass> createState() => _SmoothQiblaCompassState();
+}
 
-    // الظل السفلي
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(size.width / 2, size.height * 0.92),
-        width: size.width * 0.5,
-        height: 6,
-      ),
-      Paint()..color = Colors.black.withOpacity(0.3),
-    );
+class _SmoothQiblaCompassState extends State<_SmoothQiblaCompass> {
+  double _targetAngle = 0;
 
-    // جسم العلامة (الشكل الدمعي)
-    final pinPath = Path();
-    pinPath.moveTo(size.width / 2, size.height * 0.95);
-    pinPath.quadraticBezierTo(
-      size.width * 0.15, size.height * 0.6,
-      size.width * 0.15, size.height * 0.35,
-    );
-    pinPath.arcToPoint(
-      Offset(size.width * 0.85, size.height * 0.35),
-      radius: Radius.circular(radius),
-      clockwise: true,
-    );
-    pinPath.quadraticBezierTo(
-      size.width * 0.85, size.height * 0.6,
-      size.width / 2, size.height * 0.95,
-    );
-    pinPath.close();
-
-    // تدرج لوني للعلامة
-    final pinPaint = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(0.3, 0.3),
-        colors: [const Color(0xFFFF4444), const Color(0xFFCC0000)],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.95));
-
-    canvas.drawPath(pinPath, pinPaint);
-
-    // حدود خفيفة
-    canvas.drawPath(
-      pinPath,
-      Paint()
-        ..color = const Color(0xFF990000)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-
-    // الدائرة البيضاء في المنتصف
-    canvas.drawCircle(
-      center,
-      radius * 0.45,
-      Paint()..color = Colors.white,
-    );
-
-    // ظل داخلي للدائرة البيضاء
-    canvas.drawCircle(
-      Offset(center.dx - 2, center.dy - 2),
-      radius * 0.4,
-      Paint()..color = Colors.white.withOpacity(0.5),
-    );
-
-    // لمعة على العلامة
-    final highlightPaint = Paint()
-      ..color = Colors.white.withOpacity(0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-    
-    canvas.drawCircle(
-      Offset(size.width * 0.35, size.height * 0.25),
-      radius * 0.2,
-      highlightPaint,
-    );
+  @override
+  void initState() {
+    super.initState();
+    _targetAngle = widget.heading;
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  void didUpdateWidget(covariant _SmoothQiblaCompass oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.heading != oldWidget.heading) {
+      final current = ((_targetAngle % 360) + 360) % 360;
+      final delta = ((widget.heading - current + 540) % 360) - 180;
+      _targetAngle += delta;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: _targetAngle),
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) {
+          final smoothHeading = ((value % 360) + 360) % 360;
+          return CustomPaint(
+            size: Size.square(widget.size),
+            painter: _QiblaCompassPainter(
+              heading: smoothHeading,
+              bearing: widget.bearing,
+              isDark: widget.isDark,
+              hasHeading: widget.hasHeading,
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class CompassPainter extends CustomPainter {
-  final double deviceDirection;
+class _QiblaCompassPainter extends CustomPainter {
+  final double heading;
+  final double bearing;
+  final bool isDark;
+  final bool hasHeading;
 
-  CompassPainter({required this.deviceDirection});
+  const _QiblaCompassPainter({
+    required this.heading,
+    required this.bearing,
+    required this.isDark,
+    required this.hasHeading,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 10;
+    final radius = size.width / 2 - 12;
+    final dialColor = isDark ? const Color(0xFF132033) : Colors.white;
+    final rimColor = const Color(0xFFB8922A);
+    final veryLight = isDark ? Colors.white70 : const Color(0xFF666666);
 
-    for (int i = 0; i < 360; i += 6) {
-      final angle = (i - deviceDirection) * math.pi / 180;
-      final isMain = i % 30 == 0;
-      final length = isMain ? 12.0 : 6.0;
-      final width = isMain ? 2.0 : 1.0;
+    canvas.drawCircle(center, radius, Paint()..color = dialColor);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = rimColor.withValues(alpha: 0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4,
+    );
+    canvas.drawCircle(
+      center,
+      radius - 10,
+      Paint()
+        ..color = rimColor.withValues(alpha: 0.2)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
 
-      final startX = center.dx + (radius - length) * math.sin(angle);
-      final startY = center.dy - (radius - length) * math.cos(angle);
-      final endX = center.dx + radius * math.sin(angle);
-      final endY = center.dy - radius * math.cos(angle);
-
+    // Degree ticks rotate with device heading so north stays true.
+    for (int deg = 0; deg < 360; deg += 5) {
+      final angle = (deg - heading) * math.pi / 180 - math.pi / 2;
+      final isMain = deg % 30 == 0;
+      final isMid = deg % 15 == 0;
+      final len = isMain ? 15.0 : (isMid ? 10.0 : 5.0);
+      final outer = Offset(
+        center.dx + (radius - 6) * math.cos(angle),
+        center.dy + (radius - 6) * math.sin(angle),
+      );
+      final inner = Offset(
+        center.dx + (radius - 6 - len) * math.cos(angle),
+        center.dy + (radius - 6 - len) * math.sin(angle),
+      );
       canvas.drawLine(
-        Offset(startX, startY),
-        Offset(endX, endY),
+        inner,
+        outer,
         Paint()
-          ..color = isMain ? Colors.white : Colors.white54
-          ..strokeWidth = width
-          ..style = PaintingStyle.stroke,
+          ..color = isMain ? rimColor : veryLight.withValues(alpha: isMid ? 0.65 : 0.35)
+          ..strokeWidth = isMain ? 2.2 : 1.1
+          ..strokeCap = StrokeCap.round,
       );
     }
 
-    final directions = [
-      {'label': 'N', 'angle': 0.0, 'color': Colors.white},
-      {'label': 'NE', 'angle': 45.0, 'color': Colors.red},
-      {'label': 'E', 'angle': 90.0, 'color': Colors.white},
-      {'label': 'SE', 'angle': 135.0, 'color': Colors.red},
-      {'label': 'S', 'angle': 180.0, 'color': Colors.white},
-      {'label': 'SW', 'angle': 225.0, 'color': Colors.red},
-      {'label': 'W', 'angle': 270.0, 'color': Colors.white},
-      {'label': 'NW', 'angle': 315.0, 'color': Colors.red},
+    // Cardinal directions.
+    const cardinals = [
+      ('N', 0.0, Color(0xFFE53935)),
+      ('E', 90.0, null),
+      ('S', 180.0, null),
+      ('W', 270.0, null),
     ];
-
-    for (var dir in directions) {
-      final angleVal = dir['angle'] as double;
-      final angle = (angleVal - deviceDirection) * math.pi / 180;
-      final labelRadius = radius - 35;
-      final x = center.dx + labelRadius * math.sin(angle);
-      final y = center.dy - labelRadius * math.cos(angle);
-
-      final double fontSize = (angleVal % 90 == 0) ? 20 : 14;
-
-      final textPainter = TextPainter(
+    for (final item in cardinals) {
+      final angle = (item.$2 - heading) * math.pi / 180 - math.pi / 2;
+      final r = radius - 34;
+      final pos = Offset(
+        center.dx + r * math.cos(angle),
+        center.dy + r * math.sin(angle),
+      );
+      final tp = TextPainter(
         text: TextSpan(
-          text: dir['label'] as String,
+          text: item.$1,
           style: TextStyle(
-            color: dir['color'] as Color,
-            fontSize: fontSize,
+            color: item.$3 ?? (isDark ? Colors.white : const Color(0xFF333333)),
+            fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
         ),
         textDirection: TextDirection.ltr,
-      );
-      textPainter.layout();
-      textPainter.paint(
-        canvas,
-        Offset(x - textPainter.width / 2, y - textPainter.height / 2),
-      );
+      )..layout();
+      tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
     }
-  }
 
-  @override
-  bool shouldRepaint(covariant CompassPainter oldDelegate) {
-    return oldDelegate.deviceDirection != deviceDirection;
-  }
-}
-
-class CompassNeedlePainter extends CustomPainter {
-  const CompassNeedlePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    
-    final redPath = Path();
-    redPath.moveTo(center.dx, center.dy - size.height / 2 + 10);
-    redPath.lineTo(center.dx - 15, center.dy);
-    redPath.lineTo(center.dx, center.dy + 10);
-    redPath.lineTo(center.dx + 15, center.dy);
-    redPath.close();
-
-    canvas.drawPath(
-      redPath,
+    // Qibla direction line + Kaaba marker.
+    final qiblaAngle = (bearing - heading) * math.pi / 180 - math.pi / 2;
+    final qiblaPoint = Offset(
+      center.dx + (radius - 54) * math.cos(qiblaAngle),
+      center.dy + (radius - 54) * math.sin(qiblaAngle),
+    );
+    final lineEnd = Offset(
+      center.dx + (radius - 74) * math.cos(qiblaAngle),
+      center.dy + (radius - 74) * math.sin(qiblaAngle),
+    );
+    canvas.drawLine(
+      center,
+      lineEnd,
       Paint()
-        ..color = Colors.red
-        ..style = PaintingStyle.fill,
+        ..color = rimColor
+        ..strokeWidth = 3.5
+        ..strokeCap = StrokeCap.round,
     );
 
-    final whitePath = Path();
-    whitePath.moveTo(center.dx, center.dy + size.height / 2 - 10);
-    whitePath.lineTo(center.dx - 15, center.dy);
-    whitePath.lineTo(center.dx, center.dy - 10);
-    whitePath.lineTo(center.dx + 15, center.dy);
-    whitePath.close();
-
-    canvas.drawPath(
-      whitePath,
+    // Glow around the Kaaba marker.
+    canvas.drawCircle(
+      qiblaPoint,
+      25,
       Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.fill,
+        ..color = rimColor.withValues(alpha: 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
+    canvas.drawCircle(qiblaPoint, 19, Paint()..color = const Color(0xFF111111));
+    canvas.drawCircle(
+      qiblaPoint,
+      19,
+      Paint()
+        ..color = rimColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
+    // Kaaba gold band.
+    final bandRect = Rect.fromCenter(center: qiblaPoint, width: 26, height: 6);
+    canvas.drawRect(bandRect, Paint()..color = const Color(0xFFD4AC4E));
+    canvas.drawCircle(qiblaPoint, 3, Paint()..color = const Color(0xFFD4AC4E));
 
+    // Center hub.
+    canvas.drawCircle(center, 28, Paint()..color = isDark ? const Color(0xFF0E2236) : const Color(0xFFF1F4F8));
     canvas.drawCircle(
       center,
-      8,
-      Paint()..color = Colors.red,
+      28,
+      Paint()
+        ..color = rimColor.withValues(alpha: 0.5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
     );
+    canvas.drawCircle(center, 9, Paint()..color = rimColor);
+
+    // Small top marker for device heading.
+    final topPoint = Offset(center.dx, center.dy - radius);
+    final topPath = Path()
+      ..moveTo(topPoint.dx, topPoint.dy + 10)
+      ..lineTo(topPoint.dx - 9, topPoint.dy + 28)
+      ..lineTo(topPoint.dx + 9, topPoint.dy + 28)
+      ..close();
+    canvas.drawPath(topPath, Paint()..color = rimColor);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _QiblaCompassPainter oldDelegate) {
+    return oldDelegate.heading != heading ||
+        oldDelegate.bearing != bearing ||
+        oldDelegate.isDark != isDark ||
+        oldDelegate.hasHeading != hasHeading;
+  }
 }

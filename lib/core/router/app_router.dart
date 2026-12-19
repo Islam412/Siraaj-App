@@ -1,37 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../../features/dua/screens/dua_screen.dart';
-import '../../features/stories/screens/stories_screen.dart';
-import '../../features/calendar/screens/calendar_screen.dart';
-import '../../features/zakat/screens/zakat_screen.dart';
+import '../../features/admin/screens/admin_dashboard_screen.dart';
+import '../../features/assistant/screens/assistant_screen.dart';
 import '../../features/asma_allah/screens/asma_allah_screen.dart';
-import '../../features/home/home_screen.dart';
-import '../../features/quran/quran_screen.dart';
-import '../../features/quran_tracker/screens/quran_tracker_screen.dart';
-import '../../features/quran_reader/screens/quran_reader_screen.dart';
-import '../../features/quran_memorization/screens/smart_memorization_screen.dart';
-import '../../features/tafsir/screens/tafsir_screen.dart';
-import '../../features/fadael/screens/fadael_screen.dart';
-import '../../features/tajweed/screens/tajweed_screen.dart';
-import '../../features/hadith/screens/hadith_screen.dart';
 import '../../features/azkar/screens/azkar_screen.dart';
-import '../../features/tasbih/screens/tasbih_screen.dart';
-import '../../features/prayer/screens/prayer_screen.dart';
-import '../../features/qibla/screens/qibla_screen.dart';
+import '../../features/books/screens/book_screen.dart';
+import '../../features/calendar/screens/calendar_screen.dart';
+import '../../features/contact/contact_screen.dart';
+import '../../features/dua/screens/dua_screen.dart';
+import '../../features/fadael/screens/fadael_screen.dart';
+import '../../features/hadith/screens/hadith_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/lectures/screens/lecture_screen.dart';
 import '../../features/muhasaba/screens/muhasaba_screen.dart';
 import '../../features/podcast/screens/podcast_screen.dart';
-import '../../features/lectures/screens/lecture_screen.dart';
-import '../../features/books/screens/book_screen.dart';
+import '../../features/prayer/screens/prayer_screen.dart';
+import '../../features/qibla/screens/qibla_screen.dart';
+import '../../features/quran/quran_screen.dart';
+import '../../features/quran_memorization/screens/smart_memorization_screen.dart';
+import '../../features/quran_reader/screens/quran_reader_screen.dart';
+import '../../features/quran_tracker/screens/quran_tracker_screen.dart';
 import '../../features/radio/screens/radio_screen.dart';
-import '../../features/assistant/screens/assistant_screen.dart';
-import '../../features/contact/contact_screen.dart';
+import '../../features/stories/screens/stories_screen.dart';
+import '../../features/tafsir/screens/tafsir_screen.dart';
+import '../../features/tajweed/screens/tajweed_screen.dart';
+import '../../features/tasbih/screens/tasbih_screen.dart';
+import '../../features/zakat/screens/zakat_screen.dart';
+import '../auth/dashboard_gate.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     routes: [
+      // Regular app: opens directly without any login.
       GoRoute(path: '/', name: 'home', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/duas', name: 'dua', builder: (context, state) => const DuaScreen()),
       GoRoute(path: '/stories', name: 'stories', builder: (context, state) => const StoriesScreen()),
@@ -57,6 +59,8 @@ class AppRouter {
       GoRoute(path: '/radio', name: 'radio', builder: (context, state) => const RadioScreen()),
       GoRoute(path: '/assistant', name: 'assistant', builder: (context, state) => const AssistantScreen()),
       GoRoute(path: '/contact', name: 'contact', builder: (context, state) => const ContactScreen()),
+      // Only the admin dashboard requires login.
+      GoRoute(path: '/dashboard', name: 'dashboard', builder: (context, state) => const DashboardGate()),
     ],
   );
 }

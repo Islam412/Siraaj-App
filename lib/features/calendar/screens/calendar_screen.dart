@@ -136,12 +136,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Column(
                   children: [
                     Text(
-                      '${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
-                      style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A)),
-                    ),
-                    Text(
                       gregorianMonthName,
-                      style: GoogleFonts.amiri(fontSize: 14, color: Colors.white70),
+                      style: GoogleFonts.amiri(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
+                      style: GoogleFonts.amiri(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFB8922A),
+                      ),
                     ),
                   ],
                 ),
@@ -197,13 +206,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildTodayCard() {
-    // التحقق من مناسبة اليوم
     String todayKey = '${_currentHijriDate.hDay}-${_currentHijriDate.hMonth}';
     var todayEvent = _islamicEvents[todayKey];
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -221,17 +229,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       child: Column(
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.calendar_month_rounded, color: Color(0xFFF1DBA8), size: 20),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  DateFormat('EEEE، d MMMM yyyy', 'ar').format(_currentDate),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.amiri(
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Text(
             '${_currentHijriDate.hDay} ${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
             style: GoogleFonts.amiri(
-              fontSize: 28,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: const Color(0xFFF1DBA8),
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
           if (todayEvent != null) ...[
+            const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -245,23 +272,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   const SizedBox(width: 6),
                   Text(
                     todayEvent['name'] as String,
-                    style: GoogleFonts.amiri(fontSize: 14, color: Colors.white, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.amiri(
+                      fontSize: 14,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
           ],
-          const Icon(Icons.keyboard_arrow_down, color: Colors.white70, size: 20),
-          const SizedBox(height: 8),
-          Text(
-            DateFormat('EEEE, d MMMM yyyy', 'ar').format(_currentDate),
-            style: GoogleFonts.amiri(
-              fontSize: 18,
-              color: Colors.white.withOpacity(0.9),
-            ),
-            textAlign: TextAlign.center,
-          ),
         ],
       ),
     );
