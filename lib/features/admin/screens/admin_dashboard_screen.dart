@@ -6,6 +6,7 @@ import '../../../core/auth/auth_models.dart';
 import '../../../core/auth/auth_providers.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../../../core/responsive/responsive.dart';
 import '../../azkar/data/azkar_data.dart';
 import '../../hadith/data/hadith_data.dart';
 
@@ -49,7 +50,8 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
 
   @override
-  ConsumerState<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+  ConsumerState<AdminDashboardScreen> createState() =>
+      _AdminDashboardScreenState();
 }
 
 class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
@@ -102,10 +104,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: true,
-          title: Text(
-            'لوحة التحكم',
-            style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
-            overflow: TextOverflow.ellipsis,
+          title: const ResponsiveAppBarTitle(
+            title: 'لوحة التحكم',
+            fontSize: 20,
           ),
           actions: [
             IconButton(
@@ -114,7 +115,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 p.isDark ? Icons.light_mode : Icons.dark_mode,
                 color: const Color(0xFFD4AC4E),
               ),
-              onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+              onPressed: () =>
+                  ref.read(themeModeProvider.notifier).toggleTheme(),
             ),
             IconButton(
               tooltip: 'تسجيل الخروج من لوحة التحكم',
@@ -131,7 +133,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             indicatorWeight: 3,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
-            labelStyle: GoogleFonts.amiri(fontSize: 14.5, fontWeight: FontWeight.bold),
+            labelStyle:
+                GoogleFonts.amiri(fontSize: 14.5, fontWeight: FontWeight.bold),
             unselectedLabelStyle: GoogleFonts.amiri(fontSize: 14),
             tabs: tabs
                 .map(
@@ -183,7 +186,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.5),
+                    style: GoogleFonts.amiri(
+                        fontSize: 13.5, color: p.muted, height: 1.5),
                   ),
                 ],
               ],
@@ -243,8 +247,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   ) {
     final user = auth.currentUser;
     final role = auth.currentRole ?? AppRole.regularRole();
-    final contentCount =
-        content.announcements.length + content.hadiths.length + content.azkar.length;
+    final contentCount = content.announcements.length +
+        content.hadiths.length +
+        content.azkar.length;
     final builtInHadiths =
         HadithData.categories.fold<int>(0, (sum, c) => sum + c.hadiths.length);
     final builtInAzkar =
@@ -318,7 +323,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           context: context,
           p: p,
           title: 'كل بيانات التطبيق',
-          subtitle: 'ملخص مباشر لكل البيانات المحفوظة: المستخدمون، الأدوار، المحتوى الأساسي والمضاف.',
+          subtitle:
+              'ملخص مباشر لكل البيانات المحفوظة: المستخدمون، الأدوار، المحتوى الأساسي والمضاف.',
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
@@ -331,18 +337,78 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       : 2;
               final width = (constraints.maxWidth - (cols - 1) * 10) / cols;
               final items = [
-                ('المستخدمون', '${auth.users.length}', Icons.people_alt_rounded, p.blue),
-                ('الحسابات النشطة', '${auth.activeUsers}', Icons.verified_user_rounded, Colors.green),
-                ('الأدوار', '${auth.roles.length}', Icons.admin_panel_settings_rounded, p.gold),
-                ('الصلاحيات', '${Permissions.all.length}', Icons.key_rounded, Colors.teal),
-                ('الإعلانات', '${content.announcements.length}', Icons.campaign_rounded, Colors.orange),
-                ('أحاديث مضافة', '${content.hadiths.length}', Icons.bookmark_add_rounded, Colors.purple),
-                ('أذكار مضافة', '${content.azkar.length}', Icons.auto_awesome, Colors.pink),
-                ('إجمالي المضاف', '$contentCount', Icons.add_box_rounded, Colors.indigo),
-                ('أقسام الأحاديث', '${HadithData.categories.length}', Icons.category_rounded, p.blue),
-                ('أحاديث أصلية', '$builtInHadiths', Icons.menu_book_rounded, p.gold),
-                ('أقسام الأذكار', '${AzkarData.categories.length}', Icons.grid_view_rounded, p.blue),
-                ('أذكار أصلية', '$builtInAzkar', Icons.favorite_rounded, Colors.green),
+                (
+                  'المستخدمون',
+                  '${auth.users.length}',
+                  Icons.people_alt_rounded,
+                  p.blue
+                ),
+                (
+                  'الحسابات النشطة',
+                  '${auth.activeUsers}',
+                  Icons.verified_user_rounded,
+                  Colors.green
+                ),
+                (
+                  'الأدوار',
+                  '${auth.roles.length}',
+                  Icons.admin_panel_settings_rounded,
+                  p.gold
+                ),
+                (
+                  'الصلاحيات',
+                  '${Permissions.all.length}',
+                  Icons.key_rounded,
+                  Colors.teal
+                ),
+                (
+                  'الإعلانات',
+                  '${content.announcements.length}',
+                  Icons.campaign_rounded,
+                  Colors.orange
+                ),
+                (
+                  'أحاديث مضافة',
+                  '${content.hadiths.length}',
+                  Icons.bookmark_add_rounded,
+                  Colors.purple
+                ),
+                (
+                  'أذكار مضافة',
+                  '${content.azkar.length}',
+                  Icons.auto_awesome,
+                  Colors.pink
+                ),
+                (
+                  'إجمالي المضاف',
+                  '$contentCount',
+                  Icons.add_box_rounded,
+                  Colors.indigo
+                ),
+                (
+                  'أقسام الأحاديث',
+                  '${HadithData.categories.length}',
+                  Icons.category_rounded,
+                  p.blue
+                ),
+                (
+                  'أحاديث أصلية',
+                  '$builtInHadiths',
+                  Icons.menu_book_rounded,
+                  p.gold
+                ),
+                (
+                  'أقسام الأذكار',
+                  '${AzkarData.categories.length}',
+                  Icons.grid_view_rounded,
+                  p.blue
+                ),
+                (
+                  'أذكار أصلية',
+                  '$builtInAzkar',
+                  Icons.favorite_rounded,
+                  Colors.green
+                ),
               ];
               return Wrap(
                 spacing: 10,
@@ -376,7 +442,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           ),
                           Text(
                             it.$1,
-                            style: GoogleFonts.amiri(fontSize: 13, color: p.muted),
+                            style:
+                                GoogleFonts.amiri(fontSize: 13, color: p.muted),
                           ),
                         ],
                       ),
@@ -401,7 +468,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             children: auth.roles.map((r) {
               final count = auth.users.where((u) => u.roleId == r.id).length;
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
                 decoration: BoxDecoration(
                   color: p.surface,
                   borderRadius: BorderRadius.circular(12),
@@ -452,12 +520,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               p,
               child: Row(
                 children: [
-                  const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF2E7D32)),
+                  const Icon(Icons.person_add_alt_1_rounded,
+                      color: Color(0xFF2E7D32)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'التسجيل الذاتي مفعّل: أي زائر يمكنه إنشاء حساب عادي بصلاحيات مشاهدة فقط.',
-                      style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.5),
+                      style: GoogleFonts.amiri(
+                          fontSize: 13.5, color: p.muted, height: 1.5),
                     ),
                   ),
                 ],
@@ -486,16 +556,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           context: context,
           p: p,
           title: 'المستخدمون',
-          subtitle: 'أضف حسابات، غيّر الأدوار، أوقف/فعّل، أعد تعيين كلمة المرور، أو احذف الحسابات.',
+          subtitle:
+              'أضف حسابات، غيّر الأدوار، أوقف/فعّل، أعد تعيين كلمة المرور، أو احذف الحسابات.',
           action: ElevatedButton.icon(
             onPressed: () => _openUserDialog(context),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text('إضافة', style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            label: Text('إضافة',
+                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
             ),
           ),
         ),
@@ -514,9 +587,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     children: [
                       CircleAvatar(
                         radius: 21,
-                        backgroundColor: p.blue.withValues(alpha: p.isDark ? 0.35 : 0.14),
+                        backgroundColor:
+                            p.blue.withValues(alpha: p.isDark ? 0.35 : 0.14),
                         child: Text(
-                          (u.displayName.isNotEmpty ? u.displayName : u.username)
+                          (u.displayName.isNotEmpty
+                                  ? u.displayName
+                                  : u.username)
                               .characters
                               .first,
                           style: GoogleFonts.amiri(
@@ -534,7 +610,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    u.displayName.isNotEmpty ? u.displayName : u.username,
+                                    u.displayName.isNotEmpty
+                                        ? u.displayName
+                                        : u.username,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.amiri(
                                       fontSize: 16,
@@ -551,7 +629,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                             ),
                             Text(
                               '@${u.username}${u.email.isNotEmpty ? ' · ${u.email}' : ''}',
-                              style: GoogleFonts.amiri(fontSize: 12.5, color: p.muted),
+                              style: GoogleFonts.amiri(
+                                  fontSize: 12.5, color: p.muted),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
@@ -565,7 +644,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       if (!isSelf)
                         IconButton(
                           tooltip: 'حذف',
-                          icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                          icon: const Icon(Icons.delete_outline_rounded,
+                              color: Colors.redAccent),
                           onPressed: () => _confirmDeleteUser(context, u),
                         ),
                     ],
@@ -576,7 +656,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     runSpacing: 6,
                     children: [
                       _badge(role.name, p.blue, p),
-                      _badge(u.active ? 'نشط' : 'موقوف', u.active ? Colors.green : Colors.red, p),
+                      _badge(u.active ? 'نشط' : 'موقوف',
+                          u.active ? Colors.green : Colors.red, p),
                       _badge('${role.permissions.length} صلاحية', p.gold, p),
                     ],
                   ),
@@ -626,7 +707,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 email: data['email'],
                 roleId: data['roleId'],
                 active: data['active'] == '1',
-                newPassword: (data['password'] ?? '').isEmpty ? null : data['password'],
+                newPassword:
+                    (data['password'] ?? '').isEmpty ? null : data['password'],
               );
             } else {
               await notifier.createUser(
@@ -656,7 +738,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('حذف المستخدم', style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+        scrollable: true,
+        title: Text('حذف المستخدم',
+            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
         content: Text(
           'هل تريد حذف الحساب @${user.username} نهائياً؟',
           style: GoogleFonts.amiri(fontSize: 15),
@@ -670,7 +754,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(color: Colors.red, fontWeight: FontWeight.bold),
+              style: GoogleFonts.amiri(
+                  color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -701,12 +786,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           action: ElevatedButton.icon(
             onPressed: () => _openRoleDialog(context, role: null),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text('دور جديد', style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            label: Text('دور جديد',
+                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
             ),
           ),
         ),
@@ -763,8 +850,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               ],
                             ),
                             Text(
-                              role.description.isEmpty ? 'بدون وصف' : role.description,
-                              style: GoogleFonts.amiri(fontSize: 12.5, color: p.muted),
+                              role.description.isEmpty
+                                  ? 'بدون وصف'
+                                  : role.description,
+                              style: GoogleFonts.amiri(
+                                  fontSize: 12.5, color: p.muted),
                             ),
                           ],
                         ),
@@ -778,7 +868,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       if (!role.builtIn)
                         IconButton(
                           tooltip: 'حذف الدور',
-                          icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                          icon: const Icon(Icons.delete_outline_rounded,
+                              color: Colors.redAccent),
                           onPressed: () => _deleteRole(context, role),
                         ),
                     ],
@@ -801,7 +892,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  Future<void> _openRoleDialog(BuildContext context, {required AppRole? role}) async {
+  Future<void> _openRoleDialog(BuildContext context,
+      {required AppRole? role}) async {
     final isNew = role == null;
     final draft = role ?? ref.read(authProvider.notifier).createEmptyRole();
     final result = await showDialog<bool>(
@@ -831,7 +923,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('حذف الدور', style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+        scrollable: true,
+        title: Text('حذف الدور',
+            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
         content: Text(
           'سيتم حذف دور "${role.name}" ونقل أي مستخدمين عليه إلى دور "مستخدم عادي".',
           style: GoogleFonts.amiri(fontSize: 15, height: 1.6),
@@ -845,7 +939,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(color: Colors.red, fontWeight: FontWeight.bold),
+              style: GoogleFonts.amiri(
+                  color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -864,8 +959,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   // Content tab
   // -------------------------------------------------------------------------
 
-  Widget _buildContent(BuildContext context, ContentState content, _AdminPalette p) {
-    final labels = ['الإعلانات والتذكيرات', 'الأحاديث المضافة', 'الأذكار المضافة'];
+  Widget _buildContent(
+      BuildContext context, ContentState content, _AdminPalette p) {
+    final labels = [
+      'الإعلانات والتذكيرات',
+      'الأحاديث المضافة',
+      'الأذكار المضافة'
+    ];
     int countFor(int index) => index == 0
         ? content.announcements.length
         : index == 1
@@ -879,7 +979,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           context: context,
           p: p,
           title: 'إدارة المحتوى',
-          subtitle: 'أضف أو احذف محتوى يظهر فوراً للمستخدمين داخل التطبيق (بدون إنترنت).',
+          subtitle:
+              'أضف أو احذف محتوى يظهر فوراً للمستخدمين داخل التطبيق (بدون إنترنت).',
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
@@ -891,11 +992,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               return GestureDetector(
                 onTap: () => setState(() => _contentSection = i),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
                   decoration: BoxDecoration(
                     color: selected
                         ? p.blue
-                        : (p.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white),
+                        : (p.isDark
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.white),
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
                       color: selected
@@ -909,7 +1013,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     '${labels[i]} (${countFor(i)})',
                     style: GoogleFonts.amiri(
                       fontSize: 13.5,
-                      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.normal,
                       color: selected ? Colors.white : p.text,
                     ),
                   ),
@@ -936,8 +1041,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: p.blue,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22)),
               ),
             ),
           ),
@@ -997,7 +1104,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     const SizedBox(height: 3),
                     Text(
                       a['body'] ?? '',
-                      style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.55),
+                      style: GoogleFonts.amiri(
+                          fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                   ],
                 ),
@@ -1007,14 +1115,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined, color: Color(0xFF1565A8)),
+                    icon: const Icon(Icons.edit_outlined,
+                        color: Color(0xFF1565A8)),
                     onPressed: () => _openContentDialog(context, existing: a),
                   ),
                   IconButton(
                     tooltip: 'حذف',
-                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        color: Colors.redAccent),
                     onPressed: () => _deleteContent(context, () async {
-                      await ref.read(contentProvider.notifier).deleteAnnouncement(a['id'] ?? '');
+                      await ref
+                          .read(contentProvider.notifier)
+                          .deleteAnnouncement(a['id'] ?? '');
                     }),
                   ),
                 ],
@@ -1073,7 +1185,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       h['text'] ?? '',
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.55),
+                      style: GoogleFonts.amiri(
+                          fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -1088,14 +1201,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined, color: Color(0xFF1565A8)),
+                    icon: const Icon(Icons.edit_outlined,
+                        color: Color(0xFF1565A8)),
                     onPressed: () => _openContentDialog(context, existing: h),
                   ),
                   IconButton(
                     tooltip: 'حذف',
-                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        color: Colors.redAccent),
                     onPressed: () => _deleteContent(context, () async {
-                      await ref.read(contentProvider.notifier).deleteHadith(h['id'] ?? '');
+                      await ref
+                          .read(contentProvider.notifier)
+                          .deleteHadith(h['id'] ?? '');
                     }),
                   ),
                 ],
@@ -1154,7 +1271,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       z['arabic'] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.55),
+                      style: GoogleFonts.amiri(
+                          fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                   ],
                 ),
@@ -1164,14 +1282,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined, color: Color(0xFF1565A8)),
+                    icon: const Icon(Icons.edit_outlined,
+                        color: Color(0xFF1565A8)),
                     onPressed: () => _openContentDialog(context, existing: z),
                   ),
                   IconButton(
                     tooltip: 'حذف',
-                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        color: Colors.redAccent),
                     onPressed: () => _deleteContent(context, () async {
-                      await ref.read(contentProvider.notifier).deleteZikr(z['id'] ?? '');
+                      await ref
+                          .read(contentProvider.notifier)
+                          .deleteZikr(z['id'] ?? '');
                     }),
                   ),
                 ],
@@ -1183,12 +1305,16 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     }).toList();
   }
 
-  Future<void> _deleteContent(BuildContext context, Future<void> Function() action) async {
+  Future<void> _deleteContent(
+      BuildContext context, Future<void> Function() action) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('حذف العنصر', style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
-        content: Text('هل تريد حذف هذا العنصر من المحتوى؟', style: GoogleFonts.amiri(fontSize: 15)),
+        scrollable: true,
+        title: Text('حذف العنصر',
+            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+        content: Text('هل تريد حذف هذا العنصر من المحتوى؟',
+            style: GoogleFonts.amiri(fontSize: 15)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1198,7 +1324,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(color: Colors.red, fontWeight: FontWeight.bold),
+              style: GoogleFonts.amiri(
+                  color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -1209,7 +1336,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     if (context.mounted) _toast(context, 'تم حذف العنصر');
   }
 
-  Future<void> _openContentDialog(BuildContext context, {Map<String, String>? existing}) async {
+  Future<void> _openContentDialog(BuildContext context,
+      {Map<String, String>? existing}) async {
     final isEdit = existing != null;
     List<_FieldSpec> fields;
     String title;
@@ -1222,7 +1350,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       fields = const [
         _FieldSpec(key: 'emoji', label: 'رمز تعبيري (اختياري)', hint: '📣'),
         _FieldSpec(key: 'title', label: 'العنوان', required: true),
-        _FieldSpec(key: 'body', label: 'نص التذكير', maxLines: 3, required: true),
+        _FieldSpec(
+            key: 'body', label: 'نص التذكير', maxLines: 3, required: true),
       ];
       save = (data) {
         final notifier = ref.read(contentProvider.notifier);
@@ -1245,7 +1374,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       addLabel = isEdit ? 'حفظ التعديل' : 'إضافة الحديث';
       fields = const [
         _FieldSpec(key: 'title', label: 'عنوان الحديث (اختياري)'),
-        _FieldSpec(key: 'text', label: 'نص الحديث', maxLines: 4, required: true),
+        _FieldSpec(
+            key: 'text', label: 'نص الحديث', maxLines: 4, required: true),
         _FieldSpec(key: 'narrator', label: 'الراوي', required: true),
         _FieldSpec(key: 'source', label: 'المصدر / التخريج', hint: 'متفق عليه'),
       ];
@@ -1272,7 +1402,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       addLabel = isEdit ? 'حفظ التعديل' : 'إضافة الذكر';
       fields = const [
         _FieldSpec(key: 'title', label: 'اسم الذكر', required: true),
-        _FieldSpec(key: 'arabic', label: 'نص الذكر', maxLines: 4, required: true),
+        _FieldSpec(
+            key: 'arabic', label: 'نص الذكر', maxLines: 4, required: true),
         _FieldSpec(
           key: 'count',
           label: 'عدد التكرار',
@@ -1355,7 +1486,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 allowSignup
                     ? 'مفعّل: أي حساب جديد يحصل على دور "مستخدم عادي" صلاحيات مشاهدة فقط.'
                     : 'متوقف: لا يمكن للزوار إنشاء حسابات جديدة حالياً.',
-                style: GoogleFonts.amiri(fontSize: 13, color: p.muted, height: 1.5),
+                style: GoogleFonts.amiri(
+                    fontSize: 13, color: p.muted, height: 1.5),
               ),
               value: allowSignup,
               onChanged: (value) async {
@@ -1364,7 +1496,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         auth.settings.copyWith(allowSignup: value),
                       );
                   if (context.mounted) {
-                    _toast(context, value ? 'تم تفعيل التسجيل الذاتي' : 'تم إيقاف التسجيل الذاتي');
+                    _toast(
+                        context,
+                        value
+                            ? 'تم تفعيل التسجيل الذاتي'
+                            : 'تم إيقاف التسجيل الذاتي');
                   }
                 } on AuthException catch (e) {
                   if (context.mounted) _toast(context, e.message, error: true);
@@ -1392,7 +1528,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 Text(
                   'غيّر كلمة مرور حساب المشرف أو بياناته من تبويب المستخدمون (زر التعديل بجانب حسابك). '
                   'كلمة المرور الافتراضية لأول تشغيل: admin / admin123.',
-                  style: GoogleFonts.amiri(fontSize: 13.5, color: p.muted, height: 1.6),
+                  style: GoogleFonts.amiri(
+                      fontSize: 13.5, color: p.muted, height: 1.6),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
@@ -1408,7 +1545,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: p.blue,
                     side: BorderSide(color: p.blue.withValues(alpha: 0.6)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22)),
                   ),
                 ),
               ],
@@ -1427,7 +1565,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   child: Text(
                     'البيانات (الحسابات، الأدوار، المحتوى المضاف) محفوظة محلياً على الجهاز. '
                     'لنوع الحساب: مشرف عام (كل الصلاحيات) ومستخدم عادي (مشاهدة فقط) وأدوار مخصصة تضيفها أنت.',
-                    style: GoogleFonts.amiri(fontSize: 13, color: p.muted, height: 1.55),
+                    style: GoogleFonts.amiri(
+                        fontSize: 13, color: p.muted, height: 1.55),
                   ),
                 ),
               ],
@@ -1542,10 +1681,11 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         widget.title,
-        style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
+        style: GoogleFonts.amiri(
+            fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
-        width: 420,
+        width: Responsive.dialogWidth(context, 420),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -1556,7 +1696,8 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(color: Colors.redAccent, fontSize: 13.5),
+                    style: GoogleFonts.amiri(
+                        color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -1598,7 +1739,8 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: p.blue,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           ),
           child: Text(
             _saving ? 'جارٍ الحفظ...' : widget.submitLabel,
@@ -1696,10 +1838,11 @@ class _UserFormDialogState extends State<_UserFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         _isEdit ? 'تعديل المستخدم' : 'إضافة مستخدم',
-        style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
+        style: GoogleFonts.amiri(
+            fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
-        width: 430,
+        width: Responsive.dialogWidth(context, 430),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -1710,7 +1853,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(color: Colors.redAccent, fontSize: 13.5),
+                    style: GoogleFonts.amiri(
+                        color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -1722,7 +1866,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                     decoration: InputDecoration(
                       labelText: 'اسم المستخدم',
                       labelStyle: GoogleFonts.amiri(fontSize: 14),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (v) {
                       final value = (v ?? '').trim();
@@ -1739,7 +1884,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'الاسم المعروض',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1751,7 +1897,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'البريد الإلكتروني (اختياري)',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1762,7 +1909,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'الدور',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   items: widget.roles
                       .map(
@@ -1792,7 +1940,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                         ? 'كلمة مرور جديدة (اتركها فارغة لعدم التغيير)'
                         : 'كلمة المرور',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (v) {
                     final value = v ?? '';
@@ -1815,7 +1964,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                       style: GoogleFonts.amiri(fontSize: 15, color: p.text),
                     ),
                     value: _active,
-                    onChanged: _saving ? null : (v) => setState(() => _active = v),
+                    onChanged:
+                        _saving ? null : (v) => setState(() => _active = v),
                   ),
                 ],
               ],
@@ -1833,7 +1983,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: p.blue,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           ),
           child: Text(
             _saving ? 'جارٍ الحفظ...' : 'حفظ',
@@ -1890,7 +2041,9 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
   }
 
   Future<void> _submit() async {
-    if (_saving || _isAdminRole || !(_formKey.currentState?.validate() ?? false)) return;
+    if (_saving ||
+        _isAdminRole ||
+        !(_formKey.currentState?.validate() ?? false)) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -1917,8 +2070,9 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
     final p = _AdminPalette.of(context);
     final managePermissions =
         Permissions.all.where((e) => e.manage).toList(growable: false);
-    final viewPermissions =
-        Permissions.all.where((e) => !e.manage && e.key != Permissions.dashboardView).toList(growable: false);
+    final viewPermissions = Permissions.all
+        .where((e) => !e.manage && e.key != Permissions.dashboardView)
+        .toList(growable: false);
 
     Widget permissionTile(PermissionInfo info) {
       return CheckboxListTile(
@@ -1949,10 +2103,11 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         widget.isNew ? 'دور جديد' : 'تعديل الدور',
-        style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
+        style: GoogleFonts.amiri(
+            fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
-        width: 460,
+        width: Responsive.dialogWidth(context, 460),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -1963,7 +2118,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(color: Colors.redAccent, fontSize: 13.5),
+                    style: GoogleFonts.amiri(
+                        color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -1977,7 +2133,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                     ),
                     child: Text(
                       'دور المشرف العام يملك كل الصلاحيات دائماً ولا يمكن تعديله أو حذفه.',
-                      style: GoogleFonts.amiri(fontSize: 13, color: p.muted, height: 1.5),
+                      style: GoogleFonts.amiri(
+                          fontSize: 13, color: p.muted, height: 1.5),
                     ),
                   ),
                 TextFormField(
@@ -1987,7 +2144,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'اسم الدور',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (v) {
                     if (_canEditName && (v == null || v.trim().length < 2)) {
@@ -2005,7 +2163,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'وصف مختصر (اختياري)',
                     labelStyle: GoogleFonts.amiri(fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -2036,8 +2195,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                           ? null
                           : () {
                               setState(() {
-                                final allSelected = viewPermissions
-                                    .every((info) => _selected.contains(info.key));
+                                final allSelected = viewPermissions.every(
+                                    (info) => _selected.contains(info.key));
                                 for (final info in viewPermissions) {
                                   if (allSelected) {
                                     _selected.remove(info.key);
@@ -2071,7 +2230,8 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
             ),
             child: Text(
               _saving ? 'جارٍ الحفظ...' : 'حفظ الدور',

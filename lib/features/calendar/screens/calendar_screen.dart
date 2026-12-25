@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
+import '../../../core/responsive/responsive.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -15,12 +16,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
   late HijriCalendar _currentHijriDate;
 
   final List<String> _hijriMonths = [
-    'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر',
-    'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان',
-    'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة'
   ];
 
-  final List<String> _weekDays = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+  final List<String> _weekDays = [
+    'السبت',
+    'الأحد',
+    'الإثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة'
+  ];
 
   // المناسبات الإسلامية
   final Map<String, Map<String, dynamic>> _islamicEvents = {
@@ -53,24 +71,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     List<Map<String, dynamic>> days = [];
     int year = _currentDate.year;
     int month = _currentDate.month;
-    
+
     DateTime firstDay = DateTime(year, month, 1);
     DateTime lastDay = DateTime(year, month + 1, 0);
-    
+
     int startWeekday = firstDay.weekday;
     int adjustedStart = (startWeekday + 1) % 7;
 
     for (int i = 0; i < adjustedStart; i++) {
-      days.add({'gregorian': '', 'hijri': '', 'isToday': false, 'isEmpty': true, 'event': null});
+      days.add({
+        'gregorian': '',
+        'hijri': '',
+        'isToday': false,
+        'isEmpty': true,
+        'event': null
+      });
     }
 
     for (int i = 1; i <= lastDay.day; i++) {
       DateTime currentDay = DateTime(year, month, i);
       HijriCalendar hDate = HijriCalendar.fromDate(currentDay);
-      
-      bool isToday = currentDay.day == DateTime.now().day && 
-                     currentDay.month == DateTime.now().month && 
-                     currentDay.year == DateTime.now().year;
+
+      bool isToday = currentDay.day == DateTime.now().day &&
+          currentDay.month == DateTime.now().month &&
+          currentDay.year == DateTime.now().year;
 
       // التحقق من وجود مناسبة
       String eventKey = '${hDate.hDay}-${hDate.hMonth}';
@@ -93,7 +117,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final monthDays = _getMonthDays();
-    final gregorianMonthName = DateFormat('MMMM yyyy', 'ar').format(_currentDate);
+    final gregorianMonthName =
+        DateFormat('MMMM yyyy', 'ar').format(_currentDate);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0B1623),
@@ -101,105 +126,139 @@ class _CalendarScreenState extends State<CalendarScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.calendar_today, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text(
-              'التقويم',
-              style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.calendar_today,
+          iconColor: Color(0xFFB8922A),
+          title: 'التقويم',
+          fontSize: 23,
         ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _buildTodayCard(),
-            const SizedBox(height: 24),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left, color: Colors.white),
-                  onPressed: () {
-                    setState(() {
-                      _currentDate = DateTime(_currentDate.year, _currentDate.month - 1);
-                      _currentHijriDate = HijriCalendar.fromDate(_currentDate);
-                    });
-                  },
-                ),
-                Column(
+        padding: Responsive.pageInsets(context, bottom: 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final narrow = constraints.maxWidth < 380;
+                final gridSpacing = narrow ? 4.0 : 8.0;
+                final dayCellExtent =
+                    narrow ? 64.0 : (constraints.maxWidth < 600 ? 74.0 : 84.0);
+                return Column(
                   children: [
-                    Text(
-                      gregorianMonthName,
-                      style: GoogleFonts.amiri(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                    _buildTodayCard(),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        IconButton(
+                          constraints:
+                              const BoxConstraints(minWidth: 40, minHeight: 40),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.chevron_left,
+                              color: Colors.white),
+                          onPressed: () {
+                            setState(() {
+                              _currentDate = DateTime(
+                                  _currentDate.year, _currentDate.month - 1);
+                              _currentHijriDate =
+                                  HijriCalendar.fromDate(_currentDate);
+                            });
+                          },
+                        ),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  gregorianMonthName,
+                                  style: GoogleFonts.amiri(
+                                    fontSize: narrow ? 17 : 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  '${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
+                                  style: GoogleFonts.amiri(
+                                    fontSize: narrow ? 13 : 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFFB8922A),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          constraints:
+                              const BoxConstraints(minWidth: 40, minHeight: 40),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.chevron_right,
+                              color: Colors.white),
+                          onPressed: () {
+                            setState(() {
+                              _currentDate = DateTime(
+                                  _currentDate.year, _currentDate.month + 1);
+                              _currentHijriDate =
+                                  HijriCalendar.fromDate(_currentDate);
+                            });
+                          },
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
-                      style: GoogleFonts.amiri(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFFB8922A),
-                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: _weekDays
+                          .map((day) => Expanded(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 1),
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        day,
+                                        style: GoogleFonts.amiri(
+                                            fontSize: narrow ? 11 : 14,
+                                            color: Colors.white54,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ))
+                          .toList(),
                     ),
+                    const SizedBox(height: 10),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 7,
+                        mainAxisExtent: dayCellExtent,
+                        crossAxisSpacing: gridSpacing,
+                        mainAxisSpacing: gridSpacing,
+                      ),
+                      itemCount: monthDays.length,
+                      itemBuilder: (context, index) {
+                        final dayData = monthDays[index];
+                        return _buildDayCell(dayData);
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    _buildUpcomingEvents(),
                   ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right, color: Colors.white),
-                  onPressed: () {
-                    setState(() {
-                      _currentDate = DateTime(_currentDate.year, _currentDate.month + 1);
-                      _currentHijriDate = HijriCalendar.fromDate(_currentDate);
-                    });
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: _weekDays.map((day) => Expanded(
-                child: Center(
-                  child: Text(
-                    day,
-                    style: GoogleFonts.amiri(fontSize: 14, color: Colors.white54, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              )).toList(),
-            ),
-            const SizedBox(height: 12),
-
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                childAspectRatio: 0.85,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemCount: monthDays.length,
-              itemBuilder: (context, index) {
-                final dayData = monthDays[index];
-                return _buildDayCell(dayData);
+                );
               },
             ),
-            
-            const SizedBox(height: 24),
-            
-            _buildUpcomingEvents(),
-          ],
+          ),
         ),
       ),
     );
@@ -232,7 +291,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.calendar_month_rounded, color: Color(0xFFF1DBA8), size: 20),
+              const Icon(Icons.calendar_month_rounded,
+                  color: Color(0xFFF1DBA8), size: 20),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -268,14 +328,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(todayEvent['icon'] as IconData, color: const Color(0xFFB8922A), size: 18),
+                  Icon(todayEvent['icon'] as IconData,
+                      color: const Color(0xFFB8922A), size: 18),
                   const SizedBox(width: 6),
-                  Text(
-                    todayEvent['name'] as String,
-                    style: GoogleFonts.amiri(
-                      fontSize: 14,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      todayEvent['name'] as String,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.amiri(
+                        fontSize: 14,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -302,54 +366,67 @@ class _CalendarScreenState extends State<CalendarScreen> {
         color: isToday ? const Color(0xFFB8922A) : const Color(0xFF132033),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isToday ? const Color(0xFFB8922A) : Colors.white.withOpacity(0.1),
+          color:
+              isToday ? const Color(0xFFB8922A) : Colors.white.withOpacity(0.1),
           width: 1.5,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // المناسبة (إن وجدت) - أيقونة صغيرة
-          if (event != null)
-            Icon(
-              event['icon'] as IconData,
-              color: isToday ? Colors.white : const Color(0xFFE91E63),
-              size: 14,
-            )
-          else
-            const SizedBox(height: 14),
-          
-          const SizedBox(height: 2),
-          
-          // اليوم الميلادي
-          Text(
-            gregorian,
-            style: GoogleFonts.amiri(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isToday ? Colors.white : Colors.white,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // المناسبة (إن وجدت) - أيقونة صغيرة
+                if (event != null)
+                  Icon(
+                    event['icon'] as IconData,
+                    color: isToday ? Colors.white : const Color(0xFFE91E63),
+                    size: 14,
+                  )
+                else
+                  const SizedBox(height: 14),
+
+                const SizedBox(height: 2),
+
+                // اليوم الميلادي
+                Text(
+                  gregorian,
+                  style: GoogleFonts.amiri(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 2),
+
+                // اليوم الهجري
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: isToday
+                        ? Colors.white.withOpacity(0.2)
+                        : const Color(0xFFB8922A).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    hijri,
+                    style: GoogleFonts.amiri(
+                      fontSize: 11,
+                      color: isToday ? Colors.white : const Color(0xFFB8922A),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          
-          const SizedBox(height: 2),
-          
-          // اليوم الهجري
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: isToday ? Colors.white.withOpacity(0.2) : const Color(0xFFB8922A).withOpacity(0.2),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              hijri,
-              style: GoogleFonts.amiri(
-                fontSize: 11,
-                color: isToday ? Colors.white : const Color(0xFFB8922A),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -358,12 +435,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     // حساب المناسبات القادمة في الشهر الحالي
     List<Map<String, dynamic>> upcomingEvents = [];
     final monthDays = _getMonthDays();
-    
+
     for (var day in monthDays) {
       if (day['event'] != null) {
         upcomingEvents.add({
           'name': day['event']['name'],
-          'date': '${day['hijri']} ${_hijriMonths[_currentHijriDate.hMonth - 1]}',
+          'date':
+              '${day['hijri']} ${_hijriMonths[_currentHijriDate.hMonth - 1]}',
           'icon': day['event']['icon'],
         });
       }
@@ -383,9 +461,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: [
               const Icon(Icons.event, color: Color(0xFFB8922A), size: 20),
               const SizedBox(width: 8),
-              Text(
-                'مناسبات هذا الشهر',
-                style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+              Expanded(
+                child: Text(
+                  'مناسبات هذا الشهر',
+                  style: GoogleFonts.amiri(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
+                ),
               ),
             ],
           ),
@@ -396,7 +479,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               style: GoogleFonts.amiri(fontSize: 14, color: Colors.white54),
             )
           else
-            ...upcomingEvents.map((event) => _buildEventItem(event['name'], event['date'], event['icon'])),
+            ...upcomingEvents.map((event) =>
+                _buildEventItem(event['name'], event['date'], event['icon'])),
         ],
       ),
     );
@@ -406,24 +490,35 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, color: const Color(0xFFB8922A), size: 18),
-              const SizedBox(width: 8),
-              Text(title, style: GoogleFonts.amiri(fontSize: 15, color: Colors.white)),
-            ],
+          Expanded(
+            child: Row(
+              children: [
+                Icon(icon, color: const Color(0xFFB8922A), size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: GoogleFonts.amiri(fontSize: 15, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: const Color(0xFFB8922A).withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               date,
-              style: GoogleFonts.amiri(fontSize: 13, color: const Color(0xFFB8922A), fontWeight: FontWeight.bold),
+              style: GoogleFonts.amiri(
+                  fontSize: 12,
+                  color: const Color(0xFFB8922A),
+                  fontWeight: FontWeight.bold),
             ),
           ),
         ],

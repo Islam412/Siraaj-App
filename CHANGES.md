@@ -1,5 +1,26 @@
 # CHANGES — Siraaj App
 
+## 2026-12-25 — دعم الريسبونسيف الكامل لكل الشاشات + الإصدار 1.9.0+10
+
+### دعم الشاشات الصغيرة والكبيرة (Responsive) لكل الشاشات
+- إضافة `lib/core/responsive/responsive.dart` يحتوي أدوات مشتركة: `Responsive` (نقاط التوقف 600/1024، الحشوات، حدود عرض الحوارات والـ Bottom Sheets)، `CenteredContent`، `ResponsiveAppBarTitle` (عنوان شريط علوي بخط واحد مع ellipsis)، و`ResponsiveSheetBody` (Bottom Sheet قابلة للتمرير ومحدودة العرض والارتفاع).
+- تحديث كل شاشات التطبيق (30 شاشة) لتعمل من عرض 320px وحتى الشاشات العريضة/الويب بدون overflow أو نصوص مقصوصة:
+  - **القرآن والعلوم القرآنية**: `quran_screen`, `quran_reader_screen`, `tafsir_screen`, `tajweed_screen`, `fadael_screen`, `quran_recitation/screens/recitation_screen`, `quran_memorization/screens/memorization_screen`, `quran_memorization/screens/smart_memorization_screen`, `quran_tracker_screen`.
+  - **العبادات والمواقيت**: `prayer_screen`, `qibla_screen`, `azkar_screen` + `azkar_list_widget`, `hadith_screen`, `dua_screen`, `asma_allah_screen`, `zakat_screen`, `calendar_screen`, `tasbih_screen`, `muhasaba_screen`.
+  - **المحتوى**: `assistant_screen`, `book_screen` (المكتبة والقارئ), `lecture_screen`, `podcast_screen`, `radio_screen`, `stories_screen`, `story_detail_screen`.
+  - **الحساب والتواصل**: `home_screen`, `login_screen`, `contact_screen`, `admin_dashboard_screen`.
+- أبرز الإصلاحات: شريط عنوان متجاوب في كل الشاشات، شرائط تبويبات/تصنيفات قابلة للتمرير أفقيًا بدل الارتفاعات الثابتة، شبكات بسيطة/عرض كروت متكيف (`mainAxisExtent`/`childAspectRatio`) مع تمركز المحتوى بعرض أقصى، Bottom Sheets محدودة الارتفاع وقابلة للتمرير، حوارات بعرض مقيّد حسب الشاشة، أزرار وعناوين بحدود `maxLines`/`ellipsis`، ودعم كامل للشاشات العريضة عبر تمركز المحتوى في الرئيسية والإدارة والتواصل والمكتبة والمحتوى.
+- تحديث رقم الإصدار الظاهر في إعدادات الرئيسية من `1.6.0` إلى `1.9.0`.
+
+### الإصدار 1.9.0+10 (Android + iOS)
+- رفع الإصدار في `pubspec.yaml` إلى `1.9.0+10` وتحديث `ios/Flutter/Generated.xcconfig` إلى `1.9.0` / `10` (iOS Info.plist يقرأ القيم من Flutter build name/number).
+- إعادة بناء Android APK (`flutter build apk --release`) وWeb (`flutter build web --release` — `version.json` = 1.9.0 / build 10).
+- تحديث `releases/` وحذف كل نسخ `1.8.0+9` من `releases/` ومن سطح المكتب، ونسخ APK الجديد إلى `/home/islam/Desktop/Siraaj-1.9.0+10-android-release.apk`.
+- تحديث `releases/README.md` و`README.md` و`PLATFORMS.md` و`AGENTS.md` و`docs/ROADMAP.md` بالإصدار الجديد.
+- `flutter analyze`: 0 أخطاء compile — `flutter test`: 10 اختبارات ناجحة.
+- إعادة تشغيل خادم اللاب عبر `./run.sh` والتحقق من `version.json` = 1.9.0 / build 10.
+- iOS: لا يمكن بناء IPA فعلياً على Linux (يحتاج macOS + Xcode)؛ الإعدادات والإصدار محدثان وجاهزان للبناء هناك.
+
 ## 2026-12-25 — تحديث التوثيق والتشغيل وصورة المطور والإصدار 1.8.0+9
 
 ### توثيق وسياق دائم لـ opencode

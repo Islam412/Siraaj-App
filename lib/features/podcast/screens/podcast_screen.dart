@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/responsive/responsive.dart';
 import '../data/podcast_data.dart';
 
 class PodcastScreen extends StatefulWidget {
@@ -103,84 +104,130 @@ class _PodcastScreenState extends State<PodcastScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.podcasts_rounded, color: Color(0xFFD4AC4E)),
-            const SizedBox(width: 8),
-            Text(
-              'البودكاست والتلاوات',
-              style: GoogleFonts.amiri(fontSize: 21, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.podcasts_rounded,
+          iconColor: Color(0xFFD4AC4E),
+          title: 'البودكاست والتلاوات',
+          fontSize: 21,
+          iconSize: 23,
         ),
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: gold.withValues(alpha: isDark ? 0.18 : 0.12),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: gold.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.offline_pin_rounded, color: gold, size: 19),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'تلاوات محفوظة داخل التطبيق — تعمل بالكامل بدون إنترنت',
-                    style: GoogleFonts.amiri(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF333333)),
-                  ),
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+              child: Container(
+                width: double.infinity,
+                margin: EdgeInsets.fromLTRB(Responsive.pagePadding(context), 12,
+                    Responsive.pagePadding(context), 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: isDark ? 0.18 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: gold.withValues(alpha: 0.4)),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    const Icon(Icons.offline_pin_rounded,
+                        color: gold, size: 19),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'تلاوات محفوظة داخل التطبيق — تعمل بالكامل بدون إنترنت',
+                        style: GoogleFonts.amiri(
+                            fontSize: 13,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF333333)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: categories.map((category) {
-                final selected = category == _selectedCategory;
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
-                    label: Text(category, style: GoogleFonts.amiri(fontSize: 13)),
-                    selected: selected,
-                    selectedColor: gold,
-                    labelStyle: GoogleFonts.amiri(
-                      fontSize: 13,
-                      color: selected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-                      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                    backgroundColor: isDark ? const Color(0xFF132033) : Colors.white,
-                    side: BorderSide(color: selected ? gold : (isDark ? Colors.white24 : Colors.black12)),
-                    onSelected: (_) => setState(() => _selectedCategory = category),
-                  ),
-                );
-              }).toList(),
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  children: categories.map((category) {
+                    final selected = category == _selectedCategory;
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        label: Text(category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.amiri(fontSize: 13)),
+                        selected: selected,
+                        selectedColor: gold,
+                        labelStyle: GoogleFonts.amiri(
+                          fontSize: 13,
+                          color: selected
+                              ? Colors.white
+                              : (isDark ? Colors.white70 : Colors.black87),
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                        backgroundColor:
+                            isDark ? const Color(0xFF132033) : Colors.white,
+                        side: BorderSide(
+                            color: selected
+                                ? gold
+                                : (isDark ? Colors.white24 : Colors.black12)),
+                        onSelected: (_) =>
+                            setState(() => _selectedCategory = category),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 16),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 260,
-                childAspectRatio: 0.78,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final narrow = constraints.maxWidth < 380;
+                    final spacing = narrow ? 10.0 : 12.0;
+                    return GridView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        Responsive.pagePadding(context),
+                        6,
+                        Responsive.pagePadding(context),
+                        16,
+                      ),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 260,
+                        mainAxisExtent: narrow ? 244 : 256,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                      ),
+                      itemCount: episodes.length,
+                      itemBuilder: (context, index) {
+                        final ep = episodes[index];
+                        final isCurrent = _current?.id == ep.id;
+                        final playing = isCurrent && _isPlaying;
+                        return _buildCard(
+                            context, ep, isCurrent, playing, isDark, gold);
+                      },
+                    );
+                  },
+                ),
               ),
-              itemCount: episodes.length,
-              itemBuilder: (context, index) {
-                final ep = episodes[index];
-                final isCurrent = _current?.id == ep.id;
-                final playing = isCurrent && _isPlaying;
-                return _buildCard(context, ep, isCurrent, playing, isDark, gold);
-              },
             ),
           ),
           if (_current != null && _current!.type == MediaType.audio)
@@ -206,7 +253,11 @@ class _PodcastScreenState extends State<PodcastScreen> {
         color: surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isCurrent ? gold : (isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF)),
+          color: isCurrent
+              ? gold
+              : (isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : const Color(0xFFE1E7EF)),
           width: isCurrent ? 1.6 : 1,
         ),
       ),
@@ -235,21 +286,26 @@ class _PodcastScreenState extends State<PodcastScreen> {
                     'assets/icons/podcast.png',
                     width: 68,
                     height: 68,
-                    errorBuilder: (_, __, ___) => Icon(Icons.podcasts_rounded, size: 54, color: gold),
+                    errorBuilder: (_, __, ___) =>
+                        Icon(Icons.podcasts_rounded, size: 54, color: gold),
                   ),
                 ),
                 Positioned(
                   top: 8,
                   right: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: gold,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       'أوفلاين',
-                      style: GoogleFonts.amiri(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.amiri(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -265,7 +321,8 @@ class _PodcastScreenState extends State<PodcastScreen> {
                   ep.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(fontSize: 15, fontWeight: FontWeight.bold, color: text),
+                  style: GoogleFonts.amiri(
+                      fontSize: 15, fontWeight: FontWeight.bold, color: text),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -277,19 +334,28 @@ class _PodcastScreenState extends State<PodcastScreen> {
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
-                  height: 36,
                   child: ElevatedButton.icon(
                     onPressed: () => _toggleEpisode(ep),
-                    icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 18),
+                    icon: Icon(
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 18),
                     label: Text(
                       playing ? 'إيقاف مؤقت' : 'استمع أوفلاين',
-                      style: GoogleFonts.amiri(fontSize: 12.5, fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.amiri(
+                          fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isCurrent ? gold : const Color(0xFF1565A8),
+                      backgroundColor:
+                          isCurrent ? gold : const Color(0xFF1565A8),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 9),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
                     ),
                   ),
                 ),
@@ -317,57 +383,74 @@ class _PodcastScreenState extends State<PodcastScreen> {
           color: surface,
           border: Border(top: BorderSide(color: gold.withValues(alpha: 0.35))),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: gold.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(Icons.graphic_eq_rounded, color: gold, size: 20),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ep.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold, color: text),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: gold.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      Text(
-                        '${_fmt(_position)} / ${_duration.inMilliseconds > 0 ? _fmt(_duration) : ep.duration}',
-                        style: GoogleFonts.amiri(fontSize: 11.5, color: muted),
+                      child:
+                          Icon(Icons.graphic_eq_rounded, color: gold, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ep.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.amiri(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: text),
+                          ),
+                          Text(
+                            '${_fmt(_position)} / ${_duration.inMilliseconds > 0 ? _fmt(_duration) : ep.duration}',
+                            style:
+                                GoogleFonts.amiri(fontSize: 11.5, color: muted),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      onPressed: () => _toggleEpisode(ep),
+                      icon: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : Icon(
+                              _isPlaying
+                                  ? Icons.pause_circle_filled_rounded
+                                  : Icons.play_circle_fill_rounded,
+                              color: const Color(0xFF1565A8),
+                              size: 34),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  onPressed: () => _toggleEpisode(ep),
-                  icon: _loading
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(_isPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
-                          color: const Color(0xFF1565A8), size: 34),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 4,
+                    backgroundColor: gold.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation<Color>(gold),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 4,
-                backgroundColor: gold.withValues(alpha: 0.15),
-                valueColor: AlwaysStoppedAnimation<Color>(gold),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

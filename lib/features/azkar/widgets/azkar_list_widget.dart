@@ -56,7 +56,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
 
   Future<void> _saveCounts() async {
     final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(_counts.map((key, value) => MapEntry('$key', value)));
+    final encoded =
+        jsonEncode(_counts.map((key, value) => MapEntry('$key', value)));
     await prefs.setString(_storageKey, encoded);
   }
 
@@ -177,7 +178,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
     }
 
     final azkar = widget.category.azkar as List;
-    final hasAnyCount = azkar.asMap().entries.any((entry) => (_counts[entry.key] ?? 0) > 0);
+    final hasAnyCount =
+        azkar.asMap().entries.any((entry) => (_counts[entry.key] ?? 0) > 0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -186,7 +188,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
           children: [
             if (hasAnyCount)
               Padding(
-                padding: EdgeInsets.fromLTRB(compact ? 12 : 20, 12, compact ? 12 : 20, 4),
+                padding: EdgeInsets.fromLTRB(
+                    compact ? 12 : 20, 12, compact ? 12 : 20, 4),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
@@ -194,13 +197,17 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                     icon: const Icon(Icons.refresh, size: 18),
                     label: Text(
                       'إعادة تعيين جميع الأذكار',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.amiri(fontSize: 15),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1565A8),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),
@@ -246,15 +253,20 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                                 style: GoogleFonts.amiri(
                                   fontSize: compact ? 17 : 20,
                                   fontWeight: FontWeight.bold,
-                                  color: isCompleted ? const Color(0xFF2E7D32) : textColor,
+                                  color: isCompleted
+                                      ? const Color(0xFF2E7D32)
+                                      : textColor,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: isCompleted ? Colors.green : const Color(0xFFB8922A),
+                                color: isCompleted
+                                    ? Colors.green
+                                    : const Color(0xFFB8922A),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
@@ -283,7 +295,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFB8922A).withValues(alpha: isDark ? 0.16 : 0.10),
+                              color: const Color(0xFFB8922A)
+                                  .withValues(alpha: isDark ? 0.16 : 0.10),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
@@ -291,7 +304,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                               children: [
                                 const Padding(
                                   padding: EdgeInsets.only(top: 2),
-                                  child: Icon(Icons.info_outline, color: Color(0xFFB8922A), size: 18),
+                                  child: Icon(Icons.info_outline,
+                                      color: Color(0xFFB8922A), size: 18),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -313,14 +327,17 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                           children: [
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: isCompleted ? null : () => _incrementCount(index),
+                                onPressed: isCompleted
+                                    ? null
+                                    : () => _incrementCount(index),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isCompleted
                                       ? Colors.green
                                       : const Color(0xFF1565A8),
                                   disabledBackgroundColor: Colors.green,
                                   disabledForegroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),

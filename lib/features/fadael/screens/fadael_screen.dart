@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/responsive/responsive.dart';
 
 class FadaelScreen extends StatefulWidget {
   const FadaelScreen({super.key});
@@ -108,13 +109,10 @@ class _FadaelScreenState extends State<FadaelScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.star, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text('فضائل السور', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold)),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.star,
+          iconColor: Color(0xFFB8922A),
+          title: 'فضائل السور',
         ),
         centerTitle: true,
       ),
@@ -129,75 +127,101 @@ class _FadaelScreenState extends State<FadaelScreen> {
 
   Widget _buildSurahSelector() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: Responsive.pageInsets(context, top: 12, bottom: 12),
       color: const Color(0xFF132033),
-      child: DropdownButton<int>(
-        value: _selectedSurah,
-        isExpanded: true,
-        dropdownColor: const Color(0xFF1E3A5F),
-        style: GoogleFonts.amiri(fontSize: 18, color: const Color(0xFFB8922A), fontWeight: FontWeight.bold),
-        underline: const SizedBox(),
-        items: _surahFadael.map<DropdownMenuItem<int>>((s) {
-          return DropdownMenuItem<int>(
-            value: s['number'] as int,
-            child: Text('سورة ${s['name']}', style: GoogleFonts.amiri(fontSize: 16)),
-          );
-        }).toList(),
-        onChanged: (v) {
-          if (v != null) setState(() => _selectedSurah = v);
-        },
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: DropdownButton<int>(
+            value: _selectedSurah,
+            isExpanded: true,
+            dropdownColor: const Color(0xFF1E3A5F),
+            style: GoogleFonts.amiri(
+                fontSize: 18,
+                color: const Color(0xFFB8922A),
+                fontWeight: FontWeight.bold),
+            underline: const SizedBox(),
+            items: _surahFadael.map<DropdownMenuItem<int>>((s) {
+              return DropdownMenuItem<int>(
+                value: s['number'] as int,
+                child: Text('سورة ${s['name']}',
+                    style: GoogleFonts.amiri(fontSize: 16),
+                    overflow: TextOverflow.ellipsis),
+              );
+            }).toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => _selectedSurah = v);
+            },
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildFadaelContent() {
-    final surahData = _surahFadael.firstWhere((s) => s['number'] == _selectedSurah);
-    
+    final surahData =
+        _surahFadael.firstWhere((s) => s['number'] == _selectedSurah);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFB8922A), Color(0xFF8B6914)],
+      padding: Responsive.pageInsets(context),
+      child: Center(
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(maxWidth: Responsive.compactContentWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFB8922A), Color(0xFF8B6914)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFB8922A).withOpacity(0.4),
+                      blurRadius: 15,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Icon(Icons.star, size: 50, color: Colors.white),
+                    const SizedBox(height: 12),
+                    Text(
+                      'سورة ${surahData['name']}',
+                      style: GoogleFonts.amiri(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'فضائل وأحاديث',
+                      style: GoogleFonts.amiri(
+                          fontSize: 16, color: Colors.white.withOpacity(0.9)),
+                    ),
+                  ],
+                ),
               ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFB8922A).withOpacity(0.4),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Icon(Icons.star, size: 50, color: Colors.white),
-                const SizedBox(height: 12),
-                Text(
-                  'سورة ${surahData['name']}',
-                  style: GoogleFonts.amiri(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'فضائل وأحاديث',
-                  style: GoogleFonts.amiri(fontSize: 16, color: Colors.white.withOpacity(0.9)),
-                ),
-              ],
-            ),
+              const SizedBox(height: 24),
+              Text(
+                'الأحاديث الصحيحة:',
+                style: GoogleFonts.amiri(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFFB8922A)),
+              ),
+              const SizedBox(height: 16),
+              ...(surahData['fadael'] as List<String>)
+                  .map((hadith) => _buildHadithCard(hadith)),
+              const SizedBox(height: 20),
+            ],
           ),
-          const SizedBox(height: 24),
-          Text(
-            'الأحاديث الصحيحة:',
-            style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A)),
-          ),
-          const SizedBox(height: 16),
-          ...(surahData['fadael'] as List<String>).map((hadith) => _buildHadithCard(hadith)),
-          const SizedBox(height: 20),
-        ],
+        ),
       ),
     );
   }
@@ -222,19 +246,27 @@ class _FadaelScreenState extends State<FadaelScreen> {
                   color: const Color(0xFFB8922A).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.format_quote, color: Color(0xFFB8922A), size: 20),
+                child: const Icon(Icons.format_quote,
+                    color: Color(0xFFB8922A), size: 20),
               ),
               const SizedBox(width: 12),
-              Text(
-                'حديث شريف',
-                style: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A)),
+              Expanded(
+                child: Text(
+                  'حديث شريف',
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.amiri(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFFB8922A)),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           Text(
             hadith,
-            style: GoogleFonts.amiri(fontSize: 18, height: 2.0, color: Colors.white),
+            style: GoogleFonts.amiri(
+                fontSize: 18, height: 2.0, color: Colors.white),
             textAlign: TextAlign.right,
           ),
         ],

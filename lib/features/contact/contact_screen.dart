@@ -122,26 +122,35 @@ class ContactScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
     final card = isDark ? const Color(0xFF132033) : Colors.white;
-    final textColor = isDark ? const Color(0xFFF0E8D8) : const Color(0xFF1A1A1A);
+    final textColor =
+        isDark ? const Color(0xFFF0E8D8) : const Color(0xFF1A1A1A);
     final muted = isDark ? const Color(0xFF9FB0CA) : const Color(0xFF6B7280);
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor:
+            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: Text(
+        title: const Text(
           'تواصل مع المطور',
-          style: TextStyle(fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.bold),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontFamily: 'Amiri', fontSize: 22, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final horizontal = width < 480 ? 14.0 : width < 900 ? 22.0 : 32.0;
+            final horizontal = width < 480
+                ? 14.0
+                : width < 900
+                    ? 22.0
+                    : 32.0;
             final contentWidth = (width - horizontal * 2).clamp(0.0, 1120.0);
             final columns = contentWidth >= 920
                 ? 3
@@ -172,12 +181,17 @@ class ContactScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'وسائل التواصل',
-                            style: TextStyle(fontFamily: 'Amiri', 
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: textColor,
+                          Expanded(
+                            child: Text(
+                              'وسائل التواصل',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Amiri',
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: textColor,
+                              ),
                             ),
                           ),
                         ],
@@ -199,7 +213,8 @@ class ContactScreen extends StatelessWidget {
                                   onOpen: () => _openLink(context, item.url),
                                   onCopy: item.copyValue == null
                                       ? null
-                                      : () => _copyValue(context, item.copyValue!),
+                                      : () =>
+                                          _copyValue(context, item.copyValue!),
                                 ),
                               ),
                             )
@@ -209,7 +224,8 @@ class ContactScreen extends StatelessWidget {
                       Text(
                         '© 2026 Siraaj — جميع الحقوق محفوظة',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'Amiri', fontSize: 13, color: muted),
+                        style: TextStyle(
+                            fontFamily: 'Amiri', fontSize: 13, color: muted),
                       ),
                     ],
                   ),
@@ -273,7 +289,8 @@ class ContactScreen extends StatelessWidget {
         Text(
           developerName,
           textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: TextStyle(fontFamily: 'Amiri', 
+          style: TextStyle(
+            fontFamily: 'Amiri',
             fontSize: compact ? 27 : 32,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -282,7 +299,8 @@ class ContactScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           developerRole,
-          style: TextStyle(fontFamily: 'Amiri', 
+          style: TextStyle(
+            fontFamily: 'Amiri',
             fontSize: 16,
             color: const Color(0xFFD4AC4E),
             fontWeight: FontWeight.w600,
@@ -292,7 +310,8 @@ class ContactScreen extends StatelessWidget {
         Text(
           intro,
           textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: TextStyle(fontFamily: 'Amiri', 
+          style: TextStyle(
+            fontFamily: 'Amiri',
             fontSize: 15,
             height: 1.5,
             color: Colors.white.withValues(alpha: 0.9),
@@ -396,7 +415,10 @@ class _ContactCard extends StatelessWidget {
                   children: [
                     Text(
                       item.title,
-                      style: TextStyle(fontFamily: 'Amiri', 
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: textColor,
@@ -404,7 +426,8 @@ class _ContactCard extends StatelessWidget {
                     ),
                     Text(
                       item.subtitle,
-                      style: TextStyle(fontFamily: 'Amiri', fontSize: 12, color: muted),
+                      style: TextStyle(
+                          fontFamily: 'Amiri', fontSize: 12, color: muted),
                     ),
                     const SizedBox(height: 6),
                     Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/responsive/responsive.dart';
 import '../data/book_data.dart';
 
 class BookScreen extends StatefulWidget {
@@ -55,87 +56,128 @@ class _BookScreenState extends State<BookScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.auto_stories_rounded, color: Color(0xFFD4AC4E)),
-            const SizedBox(width: 8),
-            Text(
-              'المكتبة',
-              style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.auto_stories_rounded,
+          iconColor: Color(0xFFD4AC4E),
+          title: 'المكتبة',
         ),
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: gold.withValues(alpha: isDark ? 0.18 : 0.12),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: gold.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.offline_pin_rounded, color: gold, size: 19),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'مكتبة تعمل بالكامل بدون إنترنت — تصفح الكتب وتعرّف على محتواها.',
-                    style: GoogleFonts.amiri(
-                      fontSize: 13,
-                      color: isDark ? Colors.white : const Color(0xFF333333),
-                    ),
-                  ),
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+              child: Container(
+                width: double.infinity,
+                margin: EdgeInsets.fromLTRB(Responsive.pagePadding(context), 12,
+                    Responsive.pagePadding(context), 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: isDark ? 0.18 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: gold.withValues(alpha: 0.4)),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    const Icon(Icons.offline_pin_rounded,
+                        color: gold, size: 19),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'مكتبة تعمل بالكامل بدون إنترنت — تصفح الكتب وتعرّف على محتواها.',
+                        style: GoogleFonts.amiri(
+                          fontSize: 13,
+                          color:
+                              isDark ? Colors.white : const Color(0xFF333333),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: categories.map((category) {
-                final selected = category == _selectedCategory;
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
-                    label: Text(
-                      BookData.getCategoryName(category),
-                      style: GoogleFonts.amiri(fontSize: 13),
-                    ),
-                    selected: selected,
-                    selectedColor: gold,
-                    labelStyle: GoogleFonts.amiri(
-                      fontSize: 13,
-                      color: selected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-                      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                    backgroundColor: isDark ? const Color(0xFF132033) : Colors.white,
-                    side: BorderSide(
-                      color: selected ? gold : (isDark ? Colors.white24 : Colors.black12),
-                    ),
-                    onSelected: (_) => setState(() => _selectedCategory = category),
-                  ),
-                );
-              }).toList(),
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  children: categories.map((category) {
+                    final selected = category == _selectedCategory;
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        label: Text(
+                          BookData.getCategoryName(category),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(fontSize: 13),
+                        ),
+                        selected: selected,
+                        selectedColor: gold,
+                        labelStyle: GoogleFonts.amiri(
+                          fontSize: 13,
+                          color: selected
+                              ? Colors.white
+                              : (isDark ? Colors.white70 : Colors.black87),
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                        backgroundColor:
+                            isDark ? const Color(0xFF132033) : Colors.white,
+                        side: BorderSide(
+                          color: selected
+                              ? gold
+                              : (isDark ? Colors.white24 : Colors.black12),
+                        ),
+                        onSelected: (_) =>
+                            setState(() => _selectedCategory = category),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 240,
-                childAspectRatio: 0.72,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final narrow = constraints.maxWidth < 380;
+                    final spacing = narrow ? 10.0 : 12.0;
+                    return GridView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        Responsive.pagePadding(context),
+                        6,
+                        Responsive.pagePadding(context),
+                        20,
+                      ),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 240,
+                        mainAxisExtent: narrow
+                            ? 236
+                            : (constraints.maxWidth < 600 ? 258 : 280),
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                      ),
+                      itemCount: books.length,
+                      itemBuilder: (context, index) =>
+                          _buildBookCard(context, books[index], isDark),
+                    );
+                  },
+                ),
               ),
-              itemCount: books.length,
-              itemBuilder: (context, index) => _buildBookCard(context, books[index], isDark),
             ),
           ),
         ],
@@ -158,7 +200,9 @@ class _BookScreenState extends State<BookScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : const Color(0xFFE1E7EF),
             ),
           ),
           child: Column(
@@ -183,21 +227,28 @@ class _BookScreenState extends State<BookScreen> {
                           'assets/icons/books.png',
                           width: 64,
                           height: 64,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_rounded, size: 52, color: Colors.white),
+                          errorBuilder: (_, __, ___) => const Icon(
+                              Icons.menu_book_rounded,
+                              size: 52,
+                              color: Colors.white),
                         ),
                       ),
                       Positioned(
                         top: 8,
                         right: 8,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.28),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             BookData.getCategoryName(book.category),
-                            style: GoogleFonts.amiri(fontSize: 10.5, color: Colors.white, fontWeight: FontWeight.bold),
+                            style: GoogleFonts.amiri(
+                                fontSize: 10.5,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -214,7 +265,10 @@ class _BookScreenState extends State<BookScreen> {
                       book.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 14.5, fontWeight: FontWeight.bold, color: text),
+                      style: GoogleFonts.amiri(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: text),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -234,6 +288,8 @@ class _BookScreenState extends State<BookScreen> {
                       alignment: Alignment.center,
                       child: Text(
                         'عرض الكتاب أوفلاين',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.amiri(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -268,11 +324,13 @@ class BookReaderScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor:
+            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
         foregroundColor: Colors.white,
         centerTitle: true,
         title: Text(
           book.title,
+          maxLines: 1,
           style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
@@ -281,10 +339,10 @@ class BookReaderScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
           child: ListView(
-            padding: const EdgeInsets.all(18),
+            padding: Responsive.pageInsets(context, bottom: 20),
             children: [
               Container(
-                height: 150,
+                height: Responsive.width(context) < 360 ? 120 : 150,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   gradient: const LinearGradient(
@@ -296,9 +354,12 @@ class BookReaderScreen extends StatelessWidget {
                 child: Center(
                   child: Image.asset(
                     'assets/icons/books.png',
-                    width: 84,
-                    height: 84,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_rounded, size: 64, color: gold),
+                    width: 76,
+                    height: 76,
+                    errorBuilder: (_, __, ___) => const Icon(
+                        Icons.menu_book_rounded,
+                        size: 58,
+                        color: gold),
                   ),
                 ),
               ),
@@ -309,7 +370,9 @@ class BookReaderScreen extends StatelessWidget {
                   color: surface,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : const Color(0xFFE1E7EF),
                   ),
                 ),
                 child: Column(
@@ -317,27 +380,36 @@ class BookReaderScreen extends StatelessWidget {
                   children: [
                     Text(
                       book.title,
-                      style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: text),
+                      style: GoogleFonts.amiri(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: text),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       book.author,
-                      style: GoogleFonts.amiri(fontSize: 15, color: gold, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.amiri(
+                          fontSize: 15,
+                          color: gold,
+                          fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _chip(BookData.getCategoryName(book.category), gold, isDark),
-                        _chip('${book.pages} صفحة', const Color(0xFF1565A8), isDark),
+                        _chip(BookData.getCategoryName(book.category), gold,
+                            isDark),
+                        _chip('${book.pages} صفحة', const Color(0xFF1565A8),
+                            isDark),
                         _chip('يعمل بدون إنترنت', Colors.green, isDark),
                       ],
                     ),
                     const SizedBox(height: 14),
                     Text(
                       book.description,
-                      style: GoogleFonts.amiri(fontSize: 15.5, color: text, height: 1.8),
+                      style: GoogleFonts.amiri(
+                          fontSize: 15.5, color: text, height: 1.8),
                     ),
                     const SizedBox(height: 14),
                     Container(
@@ -349,13 +421,15 @@ class BookReaderScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline_rounded, color: gold, size: 18),
+                          const Icon(Icons.info_outline_rounded,
+                              color: gold, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'هذه الصفحة تعمل بالكامل بدون إنترنت وتعرض بيانات الكتاب ووصفه. '
                               'محتوى الكتب الكاملة يمكن إضافته لاحقاً إلى مجلد assets/data داخل التطبيق.',
-                              style: GoogleFonts.amiri(fontSize: 12.5, color: muted, height: 1.6),
+                              style: GoogleFonts.amiri(
+                                  fontSize: 12.5, color: muted, height: 1.6),
                             ),
                           ),
                         ],

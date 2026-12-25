@@ -19,7 +19,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
+    final appBarColor =
+        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
     final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
     final content = ref.watch(contentProvider);
     final categories = _allCategories(content);
@@ -35,6 +36,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         centerTitle: true,
         title: Text(
           'الأحاديث النبوية',
+          maxLines: 1,
           style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
@@ -56,7 +58,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           if (isMobile) {
             return Column(
               children: [
-                _buildCategoryBar(context, isDark, sidebarColor, categories, selected),
+                _buildCategoryBar(
+                    context, isDark, sidebarColor, categories, selected),
                 Expanded(child: content),
               ],
             );
@@ -65,7 +68,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
             children: [
               SizedBox(
                 width: 300,
-                child: _buildSidebar(context, isDark, sidebarColor, appBarColor, categories, selected),
+                child: _buildSidebar(context, isDark, sidebarColor, appBarColor,
+                    categories, selected),
               ),
               Expanded(child: content),
             ],
@@ -87,7 +91,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           'number': i + 1,
           'text': title.isEmpty ? body : '$title\n$body',
           'narrator': h['narrator'] ?? '',
-          'source': (h['source'] ?? '').trim().isEmpty ? 'متفق عليه' : h['source']!,
+          'source':
+              (h['source'] ?? '').trim().isEmpty ? 'متفق عليه' : h['source']!,
         });
       }
       list.add(HadithCategory(
@@ -113,7 +118,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         color: sidebarColor,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE0E0E0),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFE0E0E0),
           ),
         ),
       ),
@@ -135,7 +142,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                   side: BorderSide(
                     color: isSelected
                         ? color
-                        : (isDark ? Colors.white.withValues(alpha: 0.14) : const Color(0xFFDADADA)),
+                        : (isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : const Color(0xFFDADADA)),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -143,22 +152,27 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                   customBorder: const StadiumBorder(),
                   onTap: () => setState(() => _selectedIndex = index),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (category.icon.isNotEmpty) ...[
-                          Text(category.icon, style: const TextStyle(fontSize: 16)),
+                          Text(category.icon,
+                              style: const TextStyle(fontSize: 16)),
                           const SizedBox(width: 6),
                         ],
                         Text(
                           category.name,
                           style: GoogleFonts.amiri(
                             fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            fontWeight:
+                                isSelected ? FontWeight.bold : FontWeight.w500,
                             color: isSelected
                                 ? (isDark ? Colors.white : color)
-                                : (isDark ? Colors.white70 : const Color(0xFF444444)),
+                                : (isDark
+                                    ? Colors.white70
+                                    : const Color(0xFF444444)),
                           ),
                         ),
                       ],
@@ -208,7 +222,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'مكتبة الأحاديث',
-                  style: GoogleFonts.amiri(fontSize: 19, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: GoogleFonts.amiri(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
               ],
             ),
@@ -238,7 +255,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                       borderRadius: BorderRadius.circular(14),
                       onTap: () => setState(() => _selectedIndex = index),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         child: Row(
                           children: [
                             Container(
@@ -266,18 +284,22 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.amiri(
                                       fontSize: 15,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.w500,
                                       color: isSelected ? textColor : muted,
                                     ),
                                   ),
                                   Text(
                                     '${category.hadiths.length} حديث',
-                                    style: GoogleFonts.amiri(fontSize: 11, color: muted),
+                                    style: GoogleFonts.amiri(
+                                        fontSize: 11, color: muted),
                                   ),
                                 ],
                               ),
                             ),
-                            if (isSelected) Icon(Icons.arrow_back, size: 18, color: color),
+                            if (isSelected)
+                              Icon(Icons.arrow_back, size: 18, color: color),
                           ],
                         ),
                       ),
@@ -307,152 +329,175 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     );
   }
 
-  Widget _buildHadithList(BuildContext context, bool isDark, HadithCategory category) {
+  Widget _buildHadithList(
+      BuildContext context, bool isDark, HadithCategory category) {
     final cardColor = isDark ? const Color(0xFF132033) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final muted = isDark ? Colors.white70 : const Color(0xFF666666);
     final categoryColor = Color(int.parse(category.color));
     final compact = MediaQuery.sizeOf(context).width < 420;
 
-    return ListView.builder(
-      padding: EdgeInsets.all(compact ? 12 : 20),
-      itemCount: category.hadiths.length,
-      itemBuilder: (context, index) {
-        final hadith = category.hadiths[index];
-        final sourceColor = _getSourceColor(hadith['source'] as String);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: ListView.builder(
+          padding: EdgeInsets.all(compact ? 12 : 20),
+          itemCount: category.hadiths.length,
+          itemBuilder: (context, index) {
+            final hadith = category.hadiths[index];
+            final sourceColor = _getSourceColor(hadith['source'] as String);
 
-        return Container(
-          margin: EdgeInsets.only(bottom: compact ? 14 : 20),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: categoryColor.withValues(alpha: 0.35), width: 1.3),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
+            return Container(
+              margin: EdgeInsets.only(bottom: compact ? 14 : 20),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                    color: categoryColor.withValues(alpha: 0.35), width: 1.3),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(compact ? 14 : 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+              child: Padding(
+                padding: EdgeInsets.all(compact ? 14 : 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: categoryColor,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.bookmark,
+                                  size: 15, color: Colors.white),
+                              const SizedBox(width: 5),
+                              Text(
+                                'حديث ${hadith['number']}',
+                                style: GoogleFonts.amiri(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: sourceColor.withValues(
+                                alpha: isDark ? 0.18 : 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: sourceColor.withValues(alpha: 0.8)),
+                          ),
+                          child: Text(
+                            hadith['source'] as String,
+                            style: GoogleFonts.amiri(
+                              fontSize: 12,
+                              color: isDark
+                                  ? sourceColor.withValues(alpha: 0.95)
+                                  : sourceColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      padding: EdgeInsets.all(compact ? 14 : 18),
                       decoration: BoxDecoration(
-                        color: categoryColor,
-                        borderRadius: BorderRadius.circular(24),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : const Color(0xFFF7F7F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : const Color(0xFFE5E5EA),
+                        ),
+                      ),
+                      child: Text(
+                        hadith['text'] as String,
+                        style: GoogleFonts.amiri(
+                          fontSize: compact ? 19 : 22,
+                          color: textColor,
+                          height: 2.05,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.right,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: categoryColor.withValues(
+                            alpha: isDark ? 0.16 : 0.10),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: categoryColor.withValues(alpha: 0.25)),
                       ),
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.bookmark, size: 15, color: Colors.white),
-                          const SizedBox(width: 5),
-                          Text(
-                            'حديث ${hadith['number']}',
-                            style: GoogleFonts.amiri(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: categoryColor.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(Icons.person_outline,
+                                color: categoryColor, size: 18),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'الراوي',
+                                  style: GoogleFonts.amiri(
+                                    fontSize: 11,
+                                    color: categoryColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  hadith['narrator'] as String,
+                                  style: GoogleFonts.amiri(
+                                      fontSize: 14, color: textColor),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: sourceColor.withValues(alpha: isDark ? 0.18 : 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: sourceColor.withValues(alpha: 0.8)),
-                      ),
-                      child: Text(
-                        hadith['source'] as String,
-                        style: GoogleFonts.amiri(
-                          fontSize: 12,
-                          color: isDark ? sourceColor.withValues(alpha: 0.95) : sourceColor,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: EdgeInsets.all(compact ? 14 : 18),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF7F7F9),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE5E5EA),
-                    ),
-                  ),
-                  child: Text(
-                    hadith['text'] as String,
-                    style: GoogleFonts.amiri(
-                      fontSize: compact ? 19 : 22,
-                      color: textColor,
-                      height: 2.05,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: categoryColor.withValues(alpha: isDark ? 0.16 : 0.10),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: categoryColor.withValues(alpha: 0.25)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(
-                          color: categoryColor.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.person_outline, color: categoryColor, size: 18),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'الراوي',
-                              style: GoogleFonts.amiri(
-                                fontSize: 11,
-                                color: categoryColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              hadith['narrator'] as String,
-                              style: GoogleFonts.amiri(fontSize: 14, color: textColor),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 

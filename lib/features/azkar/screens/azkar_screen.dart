@@ -36,7 +36,8 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     final categories = _allCategories(content);
     final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
     final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
+    final appBarColor =
+        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
     final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
 
     return Scaffold(
@@ -48,6 +49,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         centerTitle: true,
         title: Text(
           'أذكار اليوم',
+          maxLines: 1,
           style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
@@ -73,7 +75,8 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
           if (isMobile) {
             return Column(
               children: [
-                _buildCategoryBar(context, isDark, sidebarColor, categories, selected),
+                _buildCategoryBar(
+                    context, isDark, sidebarColor, categories, selected),
                 Expanded(child: content),
               ],
             );
@@ -82,9 +85,17 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
             children: [
               SizedBox(
                 width: 280,
-                child: _buildSidebar(context, isDark, sidebarColor, categories, selected),
+                child: _buildSidebar(
+                    context, isDark, sidebarColor, categories, selected),
               ),
-              Expanded(child: content),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: content,
+                  ),
+                ),
+              ),
             ],
           );
         },
@@ -126,7 +137,9 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         color: sidebarColor,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE0E0E0),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFE0E0E0),
           ),
         ),
       ),
@@ -142,13 +155,17 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Material(
                 color: isSelected
-                    ? (isDark ? const Color(0xFF1565A8) : gold.withValues(alpha: 0.16))
+                    ? (isDark
+                        ? const Color(0xFF1565A8)
+                        : gold.withValues(alpha: 0.16))
                     : Colors.transparent,
                 shape: StadiumBorder(
                   side: BorderSide(
                     color: isSelected
                         ? (isDark ? gold : gold)
-                        : (isDark ? Colors.white.withValues(alpha: 0.14) : const Color(0xFFDADADA)),
+                        : (isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : const Color(0xFFDADADA)),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -156,20 +173,25 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                   customBorder: const StadiumBorder(),
                   onTap: () => setState(() => _selectedIndex = index),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(category.icon, style: const TextStyle(fontSize: 16)),
+                        Text(category.icon,
+                            style: const TextStyle(fontSize: 16)),
                         const SizedBox(width: 6),
                         Text(
                           category.name,
                           style: GoogleFonts.amiri(
                             fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            fontWeight:
+                                isSelected ? FontWeight.bold : FontWeight.w500,
                             color: isSelected
                                 ? (isDark ? Colors.white : gold)
-                                : (isDark ? Colors.white70 : const Color(0xFF444444)),
+                                : (isDark
+                                    ? Colors.white70
+                                    : const Color(0xFF444444)),
                           ),
                         ),
                       ],
@@ -205,19 +227,24 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Material(
               color: isSelected
-                  ? (isDark ? const Color(0xFF1565A8).withValues(alpha: 0.85) : gold.withValues(alpha: 0.14))
+                  ? (isDark
+                      ? const Color(0xFF1565A8).withValues(alpha: 0.85)
+                      : gold.withValues(alpha: 0.14))
                   : Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(
-                  color: isSelected ? gold.withValues(alpha: 0.8) : Colors.transparent,
+                  color: isSelected
+                      ? gold.withValues(alpha: 0.8)
+                      : Colors.transparent,
                 ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => setState(() => _selectedIndex = index),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   child: Row(
                     children: [
                       Text(category.icon, style: const TextStyle(fontSize: 22)),
@@ -229,7 +256,9 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.amiri(
                             fontSize: 16,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             color: isSelected
                                 ? (isDark ? Colors.white : gold)
                                 : muted,

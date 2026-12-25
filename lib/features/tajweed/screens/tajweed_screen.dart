@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/responsive/responsive.dart';
 
 class TajweedScreen extends StatefulWidget {
   const TajweedScreen({super.key});
@@ -8,7 +9,8 @@ class TajweedScreen extends StatefulWidget {
   State<TajweedScreen> createState() => _TajweedScreenState();
 }
 
-class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProviderStateMixin {
+class _TajweedScreenState extends State<TajweedScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -31,21 +33,22 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.auto_stories, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text('أحكام التجويد', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold)),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.auto_stories,
+          iconColor: Color(0xFFB8922A),
+          title: 'أحكام التجويد',
         ),
         centerTitle: true,
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           indicatorColor: const Color(0xFFB8922A),
           labelColor: const Color(0xFFB8922A),
           unselectedLabelColor: Colors.white54,
-          labelStyle: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold),
+          labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+          labelStyle:
+              GoogleFonts.amiri(fontSize: 13.5, fontWeight: FontWeight.bold),
           tabs: const [
             Tab(text: 'النون الساكنة'),
             Tab(text: 'المدود'),
@@ -68,10 +71,21 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
     );
   }
 
-  Widget _buildNoonSakinah() {
+  Widget _scrollPage(Widget child) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+      padding: Responsive.pageInsets(context),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoonSakinah() {
+    return _scrollPage(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('النون الساكنة والتنوين'),
@@ -110,9 +124,8 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
   }
 
   Widget _buildMadd() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return _scrollPage(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('المدود'),
@@ -151,9 +164,8 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
   }
 
   Widget _buildMeemSakinah() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return _scrollPage(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('الميم الساكنة'),
@@ -185,9 +197,8 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
   }
 
   Widget _buildLaam() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return _scrollPage(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('أحكام اللامات'),
@@ -219,9 +230,8 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
   }
 
   Widget _buildGeneralRules() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return _scrollPage(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('أحكام عامة'),
@@ -263,18 +273,21 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFFB8922A), Color(0xFF8B6914)]),
+        gradient: const LinearGradient(
+            colors: [Color(0xFFB8922A), Color(0xFF8B6914)]),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         title,
-        style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+        style: GoogleFonts.amiri(
+            fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
         textAlign: TextAlign.center,
       ),
     );
   }
 
-  Widget _buildRuleCard(String title, String definition, String letters, String example, Color color) {
+  Widget _buildRuleCard(String title, String definition, String letters,
+      String example, Color color) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -290,9 +303,12 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
             children: [
               Icon(Icons.bookmark, color: color, size: 24),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: color),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.amiri(
+                      fontSize: 20, fontWeight: FontWeight.bold, color: color),
+                ),
               ),
             ],
           ),
@@ -311,7 +327,8 @@ class _TajweedScreenState extends State<TajweedScreen> with SingleTickerProvider
       child: RichText(
         text: TextSpan(
           text: '$label ',
-          style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.bold, color: color),
+          style: GoogleFonts.amiri(
+              fontSize: 16, fontWeight: FontWeight.bold, color: color),
           children: [
             TextSpan(
               text: text,

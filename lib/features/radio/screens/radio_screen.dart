@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../../../core/responsive/responsive.dart';
 import '../data/radio_data.dart';
 
 class RadioScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _RadioScreenState extends State<RadioScreen> {
           _isLoading = true;
           _isPlaying = false;
         });
-        
+
         await _audioPlayer.stop();
         if (station.assetPath != null) {
           await _audioPlayer.play(AssetSource(station.assetPath!));
@@ -93,7 +94,7 @@ class _RadioScreenState extends State<RadioScreen> {
           _stationAvailability[_currentStation!.id] = false;
         }
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -137,16 +138,12 @@ class _RadioScreenState extends State<RadioScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.radio, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text(
-              'إذاعة القرآن الكريم',
-              style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.radio,
+          iconColor: Color(0xFFB8922A),
+          title: 'إذاعة القرآن الكريم',
+          fontSize: 22,
+          iconSize: 23,
         ),
         centerTitle: true,
         actions: [
@@ -165,111 +162,136 @@ class _RadioScreenState extends State<RadioScreen> {
         children: [
           // فلتر الدول
           Container(
-            height: 60,
+            width: double.infinity,
             color: const Color(0xFF132033),
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              itemCount: countries.length,
-              itemBuilder: (context, index) {
-                final country = countries[index];
-                final isSelected = country == _selectedCountry;
-                
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: FilterChip(
-                    label: Text(
-                      country,
-                      style: GoogleFonts.amiri(
-                        fontSize: 14,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        _selectedCountry = country;
-                      });
-                    },
-                    backgroundColor: const Color(0xFF1E3A5F),
-                    selectedColor: const Color(0xFFB8922A).withOpacity(0.3),
-                    checkmarkColor: const Color(0xFFB8922A),
-                    labelStyle: GoogleFonts.amiri(
-                      color: isSelected ? const Color(0xFFB8922A) : Colors.white70,
-                    ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Row(
+                    children: countries.map((country) {
+                      final isSelected = country == _selectedCountry;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FilterChip(
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          label: Text(
+                            country,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.amiri(
+                              fontSize: 14,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            setState(() {
+                              _selectedCountry = country;
+                            });
+                          },
+                          backgroundColor: const Color(0xFF1E3A5F),
+                          selectedColor:
+                              const Color(0xFFB8922A).withOpacity(0.3),
+                          checkmarkColor: const Color(0xFFB8922A),
+                          labelStyle: GoogleFonts.amiri(
+                            color: isSelected
+                                ? const Color(0xFFB8922A)
+                                : Colors.white70,
+                          ),
+                        ),
+                      );
+                    }).toList(),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
 
           // مؤشر الحالة
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: const Color(0xFF132033),
-            child: Row(
-              children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: const BoxDecoration(
-                    color: Colors.green,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text('متاح', style: GoogleFonts.amiri(fontSize: 12, color: Colors.white70)),
-                const SizedBox(width: 15),
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text('غير متاح', style: GoogleFonts.amiri(fontSize: 12, color: Colors.white70)),
-                const SizedBox(width: 15),
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: const BoxDecoration(
-                    color: Colors.orange,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Text('غير معروف', style: GoogleFonts.amiri(fontSize: 12, color: Colors.white70)),
-              ],
+            child: Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 6,
+                children: [
+                  _buildLegendDot(Colors.green, 'متاح'),
+                  _buildLegendDot(Colors.red, 'غير متاح'),
+                  _buildLegendDot(Colors.orange, 'غير معروف'),
+                ],
+              ),
             ),
           ),
 
           // قائمة المحطات
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(20),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 280,
-                childAspectRatio: 0.75,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final narrow = constraints.maxWidth < 380;
+                    final spacing = narrow ? 10.0 : 15.0;
+                    return GridView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        Responsive.pagePadding(context),
+                        16,
+                        Responsive.pagePadding(context),
+                        20,
+                      ),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 280,
+                        mainAxisExtent: narrow ? 286 : 300,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                      ),
+                      itemCount: filteredStations.length,
+                      itemBuilder: (context, index) {
+                        final station = filteredStations[index];
+                        final isCurrentStation =
+                            _currentStation?.id == station.id;
+                        return _buildStationCard(station, isCurrentStation);
+                      },
+                    );
+                  },
+                ),
               ),
-              itemCount: filteredStations.length,
-              itemBuilder: (context, index) {
-                final station = filteredStations[index];
-                final isCurrentStation = _currentStation?.id == station.id;
-                
-                return _buildStationCard(station, isCurrentStation);
-              },
             ),
           ),
 
           // مشغل الصوت السفلي
-          if (_currentStation != null)
-            _buildPlayerBar(),
+          if (_currentStation != null) _buildPlayerBar(),
         ],
       ),
+    );
+  }
+
+  Widget _buildLegendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(label,
+            style: GoogleFonts.amiri(fontSize: 12, color: Colors.white70)),
+      ],
     );
   }
 
@@ -306,9 +328,11 @@ class _RadioScreenState extends State<RadioScreen> {
             child: Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(15)),
                   child: Container(
-                    height: 120,
+                    width: double.infinity,
+                    height: double.infinity,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -341,7 +365,8 @@ class _RadioScreenState extends State<RadioScreen> {
                     top: 10,
                     right: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.red,
                         borderRadius: BorderRadius.circular(12),
@@ -402,7 +427,8 @@ class _RadioScreenState extends State<RadioScreen> {
                   bottom: 10,
                   left: 10,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: statusColor.withOpacity(0.8),
                       borderRadius: BorderRadius.circular(8),
@@ -458,8 +484,8 @@ class _RadioScreenState extends State<RadioScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isPlaying
                           ? Colors.green
-                          : (statusColor == Colors.red 
-                              ? Colors.grey 
+                          : (statusColor == Colors.red
+                              ? Colors.grey
                               : const Color(0xFF1565A8)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
@@ -485,13 +511,17 @@ class _RadioScreenState extends State<RadioScreen> {
                             color: Colors.white,
                           ),
                         const SizedBox(width: 5),
-                        Text(
-                          isLoading 
-                              ? 'جاري...' 
-                              : (isPlaying ? 'إيقاف' : 'استمع'),
-                          style: GoogleFonts.amiri(
-                            fontSize: 13,
-                            color: Colors.white,
+                        Flexible(
+                          child: Text(
+                            isLoading
+                                ? 'جاري...'
+                                : (isPlaying ? 'إيقاف' : 'استمع'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.amiri(
+                              fontSize: 13,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ],
@@ -519,56 +549,69 @@ class _RadioScreenState extends State<RadioScreen> {
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.radio,
-            color: const Color(0xFFB8922A),
-            size: 40,
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _currentStation!.name,
-                  style: GoogleFonts.amiri(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  _currentStation!.mosque,
-                  style: GoogleFonts.amiri(
-                    fontSize: 12,
-                    color: Colors.white70,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_isLoading)
-            const SizedBox(
-              width: 40,
-              height: 40,
-              child: CircularProgressIndicator(
-                color: Color(0xFFB8922A),
-                strokeWidth: 3,
+      child: Center(
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+          child: Row(
+            children: [
+              Icon(
+                Icons.radio,
+                color: const Color(0xFFB8922A),
+                size: Responsive.width(context) < 360 ? 30 : 40,
               ),
-            )
-          else
-            IconButton(
-              icon: Icon(
-                _isPlaying ? Icons.pause_circle : Icons.play_circle,
-                size: 50,
-                color: _isPlaying ? Colors.green : const Color(0xFFB8922A),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _currentStation!.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.amiri(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      _currentStation!.mosque,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.amiri(
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () => _playStation(_currentStation!),
-            ),
-        ],
+              if (_isLoading)
+                const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: CircularProgressIndicator(
+                    color: Color(0xFFB8922A),
+                    strokeWidth: 3,
+                  ),
+                )
+              else
+                IconButton(
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    _isPlaying ? Icons.pause_circle : Icons.play_circle,
+                    size: Responsive.width(context) < 360 ? 40 : 48,
+                    color: _isPlaying ? Colors.green : const Color(0xFFB8922A),
+                  ),
+                  onPressed: () => _playStation(_currentStation!),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

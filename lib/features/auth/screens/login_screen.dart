@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_models.dart';
 import '../../../core/auth/auth_providers.dart';
+import '../../../core/responsive/responsive.dart';
 
 /// Login is only used to enter the admin dashboard.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -81,7 +82,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(18),
+                padding: Responsive.pageInsets(context, bottom: 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: Column(
@@ -94,7 +95,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
                           label: Text(
                             'العودة للتطبيق',
-                            style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                            style:
+                                GoogleFonts.amiri(fontWeight: FontWeight.bold),
                           ),
                           style: TextButton.styleFrom(foregroundColor: blue),
                         ),
@@ -111,7 +113,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                              color: Colors.black
+                                  .withValues(alpha: isDark ? 0.35 : 0.08),
                               blurRadius: 28,
                               offset: const Offset(0, 12),
                             ),
@@ -122,14 +125,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           children: [
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+                              padding:
+                                  const EdgeInsets.fromLTRB(20, 26, 20, 20),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: isDark
-                                      ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
-                                      : const [Color(0xFF1565A8), Color(0xFF2B86D1)],
+                                      ? const [
+                                          Color(0xFF1E3A5F),
+                                          Color(0xFF0E2A3F)
+                                        ]
+                                      : const [
+                                          Color(0xFF1565A8),
+                                          Color(0xFF2B86D1)
+                                        ],
                                 ),
                               ),
                               child: Column(
@@ -139,9 +149,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     height: 68,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Colors.white.withValues(alpha: 0.14),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.14),
                                       border: Border.all(
-                                        color: const Color(0xFFD4AC4E).withValues(alpha: 0.85),
+                                        color: const Color(0xFFD4AC4E)
+                                            .withValues(alpha: 0.85),
                                         width: 2,
                                       ),
                                     ),
@@ -174,11 +186,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+                              padding:
+                                  const EdgeInsets.fromLTRB(20, 18, 20, 22),
                               child: Form(
                                 key: _formKey,
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
                                     if (_error != null) ...[
                                       Container(
@@ -190,9 +204,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           color: Colors.red.withValues(
                                             alpha: isDark ? 0.18 : 0.09,
                                           ),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                           border: Border.all(
-                                            color: Colors.red.withValues(alpha: 0.4),
+                                            color: Colors.red
+                                                .withValues(alpha: 0.4),
                                           ),
                                         ),
                                         child: Row(
@@ -223,15 +239,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       controller: _identifierController,
                                       enabled: !_loading,
                                       textInputAction: TextInputAction.next,
-                                      style: GoogleFonts.amiri(color: textColor),
+                                      style:
+                                          GoogleFonts.amiri(color: textColor),
                                       decoration: _inputDecoration(
                                         label: 'اسم المستخدم أو البريد',
                                         icon: Icons.person_outline_rounded,
                                         isDark: isDark,
                                       ),
-                                      validator: (v) => (v == null || v.trim().isEmpty)
-                                          ? 'أدخل اسم المستخدم'
-                                          : null,
+                                      validator: (v) =>
+                                          (v == null || v.trim().isEmpty)
+                                              ? 'أدخل اسم المستخدم'
+                                              : null,
                                     ),
                                     const SizedBox(height: 12),
                                     TextFormField(
@@ -240,13 +258,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       obscureText: _obscure,
                                       textInputAction: TextInputAction.done,
                                       onFieldSubmitted: (_) => _submit(),
-                                      style: GoogleFonts.amiri(color: textColor),
+                                      style:
+                                          GoogleFonts.amiri(color: textColor),
                                       decoration: _inputDecoration(
                                         label: 'كلمة المرور',
                                         icon: Icons.lock_outline_rounded,
                                         isDark: isDark,
                                         suffix: IconButton(
-                                          onPressed: () => setState(() => _obscure = !_obscure),
+                                          onPressed: () => setState(
+                                              () => _obscure = !_obscure),
                                           icon: Icon(
                                             _obscure
                                                 ? Icons.visibility_outlined
@@ -261,22 +281,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           : null,
                                     ),
                                     const SizedBox(height: 16),
-                                    SizedBox(
-                                      height: 50,
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(minHeight: 50),
                                       child: ElevatedButton.icon(
                                         onPressed: _loading ? null : _submit,
                                         icon: _loading
                                             ? const SizedBox(
                                                 width: 18,
                                                 height: 18,
-                                                child: CircularProgressIndicator(
+                                                child:
+                                                    CircularProgressIndicator(
                                                   strokeWidth: 2,
                                                   color: Colors.white,
                                                 ),
                                               )
                                             : const Icon(Icons.login_rounded),
                                         label: Text(
-                                          _loading ? 'جارٍ الدخول...' : 'دخول لوحة التحكم',
+                                          _loading
+                                              ? 'جارٍ الدخول...'
+                                              : 'دخول لوحة التحكم',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.amiri(
                                             fontSize: 17,
                                             fontWeight: FontWeight.bold,
@@ -285,15 +311,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: blue,
                                           foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12, horizontal: 12),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(14),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
                                           ),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 12),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         const Icon(Icons.info_outline_rounded,
                                             size: 15, color: gold),
@@ -348,13 +378,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(
-          color: isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFDDE2EA),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : const Color(0xFFDDE2EA),
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(
-          color: isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFDDE2EA),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : const Color(0xFFDDE2EA),
         ),
       ),
       focusedBorder: OutlineInputBorder(

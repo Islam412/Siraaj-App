@@ -1,6 +1,6 @@
 # AGENTS — Siraaj App (اقرأ هذا الملف أولاً قبل أي شيء)
 
-> **آخر تحديث:** 2026-12-25 · **الإصدار الحالي:** `1.8.0+9` · **الفرع:** `feature/siraaj-v2`
+> **آخر تحديث:** 2026-12-25 · **الإصدار الحالي:** `1.9.0+10` · **الفرع:** `feature/siraaj-v2`
 > **المشروع النشط:** `/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App`
 > **تنبيه:** مجلد `../Siraaj-App-backup` نسخة أرشيفية قديمة (`1.2.0+3`) للمرجع فقط — لا تعمل فيه.
 
@@ -22,6 +22,11 @@
   - رفع الإصدار إلى `1.8.0+9` (pubspec + `ios/Flutter/Generated.xcconfig`)، بناء APK وWeb، تحديث `releases/` وسطح المكتب وحذف نسخ 1.7.0+8.
   - تحديث `AGENTS.md` + `docs/ROADMAP.md` + `CHANGES.md` + README/PLATFORMS.
   - فرع git جديد `feature/siraaj-v2` مع commits للأساس والتحضيرات.
+- **تم في 2026-12-25 (تحديث 1.9.0+10 — Responsive كامل):**
+  - إضافة `lib/core/responsive/responsive.dart` (أدوات Responsive + `CenteredContent` + `ResponsiveAppBarTitle` + `ResponsiveSheetBody`).
+  - تحديث كل شاشات التطبيق (30 شاشة) لتعمل من 320px حتى الشاشات العريضة بدون overflow: عناوين متجاوبة، تبويبات/شرائح قابلة للتمرير، شبكات متكيفة، Sheets قابلة للتمرير ومحدودة، حوارات بعرض مقيّد، وتمركز المحتوى.
+  - رفع الإصدار إلى `1.9.0+10` (pubspec + `ios/Flutter/Generated.xcconfig`)، إعادة بناء APK وWeb، تحديث `releases/` وسطح المكتب وحذف كل نسخ 1.8.0+9.
+  - `flutter analyze`: 0 errors؛ `flutter test`: 10/10 ناجحة؛ إعادة تشغيل خادم اللاب عبر `./run.sh` والتحقق من `version.json` = 1.9.0 / build 10.
 - **التالي:** تنفيذ **المرحلة 1 فقط** (أساس البيانات Offline-first) **بعد موافقة المستخدم على الخطة** الموجودة في `docs/ROADMAP.md`، ثم التوقف لعرض الملخص. لا تبدأ أي مرحلة تالية قبل موافقة منفصلة.
 
 ## 2. قواعد العمل الإلزامية (من طلب التطوير الجديد)
@@ -50,7 +55,7 @@
 - `lib/features/contact/contact_screen.dart`: صفحة التواصل وبها صورة المطور `assets/images/developer.jpg` (المطور: مهندس اسلام حمدى).
 - `lib/features/*/data/*_data.dart`: المحتوى الحالي hardcoded (المرحلة 1 ستنقله إلى seed).
 - الأصول: `assets/icons/*` (17 أيقونة + app_icon + assistant)، `assets/images/app_banner.png`، `assets/fonts/Amiri-*.ttf`.
-- الواجهات متجاوبة عبر `SliverGridDelegateWithMaxCrossAxisExtent` (لا أعمدة ثابتة للشبكات).
+- الواجهات متجاوبة عبر `SliverGridDelegateWithMaxCrossAxisExtent` (لا أعمدة ثابتة للشبكات) + `lib/core/responsive/responsive.dart` (`Responsive`, `CenteredContent`, `ResponsiveAppBarTitle`, `ResponsiveSheetBody`) في كل الشاشات.
 - الاختبارات الحالية: `test/auth_content_test.dart`, `test/offline_test.dart`, `test/qibla_prayer_test.dart`, `test/widget_test.dart` (10 اختبارات ناجحة).
 - **ملاحظة:** `flutter analyze` يعطي 0 errors لكن به warnings/infos قديمة (deprecated `withOpacity`/Material deprecation) — لا تكسر بسببها؛ المطلوب 0 أخطاء compile.
 
@@ -80,16 +85,16 @@ flutter test             # كل الاختبارات ناجحة
 flutter build apk --release    # -> build/app/outputs/flutter-apk/app-release.apk
 flutter build web --release    # -> build/web/
 ```
-- **iOS:** الإعدادات محدثة (`pubspec.yaml` = `1.8.0+9`, Info.plist يستخدم `FLUTTER_BUILD_NAME/NUMBER`)، لكن البناء الفعلي يحتاج macOS + Xcode (`flutter build ipa --release`) — غير متاح على Linux. نفس الشيء لـ macOS. Windows يحتاج Windows + VS Build Tools. Linux desktop يحتاج clang/cmake/ninja/pkg-config/GTK3.
+- **iOS:** الإعدادات محدثة (`pubspec.yaml` = `1.9.0+10`, Info.plist يستخدم `FLUTTER_BUILD_NAME/NUMBER`)، لكن البناء الفعلي يحتاج macOS + Xcode (`flutter build ipa --release`) — غير متاح على Linux. نفس الشيء لـ macOS. Windows يحتاج Windows + VS Build Tools. Linux desktop يحتاج clang/cmake/ninja/pkg-config/GTK3.
 
 ## 6. الإصدارات والنسخ
-- الإصدار الحالي: **`1.8.0+9`** (versionName `1.8.0` / versionCode `9`).
+- الإصدار الحالي: **`1.9.0+10`** (versionName `1.9.0` / versionCode `10`).
 - `releases/`:
-  - `Siraaj-1.8.0+9-android-release.apk` (~76.1MB، SHA-256: `7f1b18d94169663ad19c83f93cdfdeea27df06122fa058f3049bb337e9f8c379`).
-  - `Siraaj-1.8.0+9-web.zip` (~31MB).
-  - `Siraaj-1.8.0+9-source.zip` (~18MB).
+  - `Siraaj-1.9.0+10-android-release.apk` (~76.2MB، SHA-256: `2a78f964eb4fdc88931555c44c7d69ca31dbe8df2ae774d3813cdb070cdb4d3e`).
+  - `Siraaj-1.9.0+10-web.zip` (~31MB، SHA-256: `7a8127f57442305676f4acd20ea291172429c269780d01616fcd496e7fd24adc`).
+  - `Siraaj-1.9.0+10-source.zip` (~18MB، SHA-256: `fc4b9a058cbcffa0ac8ce7506178527e51cd9baa0a4f2c05774983acdf0b5b96`).
   - `README.md` بتفاصيل كل ملف.
-- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-1.8.0+9-android-release.apk` (النسخ القديمة محذوفة).
+- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-1.9.0+10-android-release.apk` (كل النسخ القديمة بما فيها 1.8.0+9 محذوفة).
 - بعد اي إصدار جديد: احذف النسخ القديمة من `releases/` وسطح المكتب، وحدّث `releases/README.md` و`README.md` و`PLATFORMS.md` و`CHANGES.md` بـ SHA الجديد.
 
 ## 7. قرارات ومعلومات مهمة

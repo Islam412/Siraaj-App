@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../../core/offline/offline_quran_service.dart';
+import '../../../core/responsive/responsive.dart';
 import 'package:record/record.dart';
 import 'dart:io';
 
@@ -32,7 +33,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   bool _isPlayingRecording = false; // تشغيل تسجيل المستخدم
   String? _recordedFilePath;
   bool _hasRecording = false;
-  
+
   final List<Map<String, String>> _reciters = [
     {'name': 'مشاري راشد العفاسي', 'identifier': 'ar.alafasy'},
     {'name': 'عبد الرحمن السديس', 'identifier': 'ar.sudais'},
@@ -89,7 +90,8 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
 
   Future<void> _playReferenceAyah() async {
     try {
-      final assetPath = OfflineQuranService.audioAssetFor(_currentSurah, _currentAyah);
+      final assetPath =
+          OfflineQuranService.audioAssetFor(_currentSurah, _currentAyah);
       if (assetPath == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -125,7 +127,8 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   Future<void> _startRecording() async {
     try {
       if (await _audioRecorder.hasPermission()) {
-        final path = '${Directory.systemTemp.path}/recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        final path =
+            '${Directory.systemTemp.path}/recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
         await _audioRecorder.start(const RecordConfig(), path: path);
         setState(() {
           _isRecording = true;
@@ -133,7 +136,9 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('يرجى منح إذن الميكروفون', style: GoogleFonts.amiri())),
+          SnackBar(
+              content:
+                  Text('يرجى منح إذن الميكروفون', style: GoogleFonts.amiri())),
         );
       }
     } catch (e) {
@@ -158,7 +163,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
 
   Future<void> _playRecording() async {
     if (_recordedFilePath == null) return;
-    
+
     try {
       if (_isPlayingRecording) {
         await _audioPlayer.stop();
@@ -166,7 +171,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       } else {
         await _audioPlayer.play(DeviceFileSource(_recordedFilePath!));
         setState(() => _isPlayingRecording = true);
-        
+
         _audioPlayer.onPlayerComplete.listen((_) {
           if (mounted) setState(() => _isPlayingRecording = false);
         });
@@ -178,9 +183,9 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
 
   void _nextAyah() {
     if (_currentAyah < _ayahs.length) {
-      setState(() { 
-        _currentAyah++; 
-        _showCorrectAnswer = false; 
+      setState(() {
+        _currentAyah++;
+        _showCorrectAnswer = false;
         _isPlayingReference = false;
         _isRecording = false;
         _isPlayingRecording = false;
@@ -193,10 +198,10 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   }
 
   @override
-  void dispose() { 
+  void dispose() {
     _audioPlayer.dispose();
     _audioRecorder.dispose();
-    super.dispose(); 
+    super.dispose();
   }
 
   @override
@@ -206,15 +211,17 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
-        title: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.mic, color: Color(0xFFB8922A)),
-          const SizedBox(width: 10),
-          Text('التسميع الصوتي', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold)),
-        ]),
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.mic,
+          iconColor: Color(0xFFB8922A),
+          title: 'التسميع الصوتي',
+          fontSize: 21,
+        ),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFFB8922A)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFFB8922A)))
           : Column(
               children: [
                 _buildStatsBar(),
@@ -227,131 +234,205 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
 
   Widget _buildStatsBar() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       color: const Color(0xFF132033),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildStatItem('الآية', '$_currentAyah/${_ayahs.length}', Icons.book, const Color(0xFFB8922A)),
-          Container(width: 1, height: 40, color: Colors.white.withOpacity(0.2)),
-          _buildStatItem('السورة', _surahs.isNotEmpty ? _surahs.firstWhere((s) => s['number'] == _currentSurah)['name'] : '', Icons.menu_book, Colors.blue),
-        ],
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Row(
+            children: [
+              Expanded(
+                  child: _buildStatItem(
+                      'الآية',
+                      '$_currentAyah/${_ayahs.length}',
+                      Icons.book,
+                      const Color(0xFFB8922A))),
+              Container(
+                  width: 1, height: 40, color: Colors.white.withOpacity(0.2)),
+              Expanded(
+                  child: _buildStatItem(
+                      'السورة',
+                      _surahs.isNotEmpty
+                          ? _surahs.firstWhere(
+                              (s) => s['number'] == _currentSurah)['name']
+                          : '',
+                      Icons.menu_book,
+                      Colors.blue)),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildStatItem(String label, String value, IconData icon, Color color) {
+  Widget _buildStatItem(
+      String label, String value, IconData icon, Color color) {
     return Column(children: [
       Icon(icon, color: color, size: 24),
       const SizedBox(height: 4),
-      Text(value, style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-      Text(label, style: GoogleFonts.amiri(fontSize: 11, color: Colors.white54)),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(value,
+            maxLines: 1,
+            style: GoogleFonts.amiri(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
+      ),
+      Text(label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.amiri(fontSize: 11, color: Colors.white54)),
     ]);
   }
 
   Widget _buildControls() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(12),
       color: const Color(0xFF1E3A5F),
-      child: Row(
-        children: [
-          Expanded(
-            child: DropdownButton<int>(
-              value: _currentSurah,
-              isExpanded: true,
-              dropdownColor: const Color(0xFF132033),
-              style: GoogleFonts.amiri(fontSize: 16, color: const Color(0xFFB8922A), fontWeight: FontWeight.bold),
-              underline: const SizedBox(),
-              items: _surahs.map<DropdownMenuItem<int>>((s) => DropdownMenuItem<int>(value: s['number'] as int, child: Text(s['name']))).toList(),
-              onChanged: (v) { if (v != null) _loadAyahs(v); },
-            ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Row(
+            children: [
+              Expanded(
+                child: DropdownButton<int>(
+                  value: _currentSurah,
+                  isExpanded: true,
+                  dropdownColor: const Color(0xFF132033),
+                  style: GoogleFonts.amiri(
+                      fontSize: 16,
+                      color: const Color(0xFFB8922A),
+                      fontWeight: FontWeight.bold),
+                  underline: const SizedBox(),
+                  items: _surahs
+                      .map<DropdownMenuItem<int>>((s) => DropdownMenuItem<int>(
+                          value: s['number'] as int, child: Text(s['name'])))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) _loadAyahs(v);
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButton<String>(
+                  value: _selectedReciter,
+                  isExpanded: true,
+                  dropdownColor: const Color(0xFF132033),
+                  style: GoogleFonts.amiri(fontSize: 14, color: Colors.white),
+                  underline: const SizedBox(),
+                  items: _reciters
+                      .map<DropdownMenuItem<String>>((r) =>
+                          DropdownMenuItem<String>(
+                              value: r['name'],
+                              child: Text(r['name']!,
+                                  style: const TextStyle(fontSize: 12))))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) {
+                      setState(() => _selectedReciter = v);
+                      _loadAyahs(_currentSurah);
+                    }
+                  },
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: DropdownButton<String>(
-              value: _selectedReciter,
-              isExpanded: true,
-              dropdownColor: const Color(0xFF132033),
-              style: GoogleFonts.amiri(fontSize: 14, color: Colors.white),
-              underline: const SizedBox(),
-              items: _reciters.map<DropdownMenuItem<String>>((r) => DropdownMenuItem<String>(value: r['name'], child: Text(r['name']!, style: const TextStyle(fontSize: 12)))).toList(),
-              onChanged: (v) { if (v != null) { setState(() => _selectedReciter = v); _loadAyahs(_currentSurah); } },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildTestArea() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          // عرض الآية
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB8922A).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  'الآية ${_ayahs[_currentAyah - 1]['numberInSurah']} من سورة ${_surahs.firstWhere((s) => s['number'] == _currentSurah)['name']}',
-                  style: GoogleFonts.amiri(fontSize: 16, color: const Color(0xFFB8922A), fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
+      padding: Responsive.pageInsets(context, top: 16, bottom: 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Column(
+            children: [
+              // عرض الآية
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB8922A).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: const Color(0xFFB8922A).withOpacity(0.3)),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  _ayahs[_currentAyah - 1]['text'],
-                  style: const TextStyle(fontFamily: 'Amiri', fontSize: 28, height: 2.2, color: Colors.white),
-                  textAlign: TextAlign.center,
+                child: Column(
+                  children: [
+                    Text(
+                      'الآية ${_ayahs[_currentAyah - 1]['numberInSurah']} من سورة ${_surahs.firstWhere((s) => s['number'] == _currentSurah)['name']}',
+                      style: GoogleFonts.amiri(
+                          fontSize: 16,
+                          color: const Color(0xFFB8922A),
+                          fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      _ayahs[_currentAyah - 1]['text'],
+                      style: const TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 28,
+                          height: 2.2,
+                          color: Colors.white),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          
-          // 1. الاستماع للآية الأصلية
-          _buildSectionTitle('1. استمع للتلاوة الصحيحة'),
-          const SizedBox(height: 12),
-          _buildAudioButton(
-            'استمع للآية',
-            _isPlayingReference,
-            Icons.play_circle,
-            Icons.pause_circle,
-            _playReferenceAyah,
-            Colors.blue,
-          ),
-          const SizedBox(height: 24),
-          
-          // 2. تسجيل صوتك
-          _buildSectionTitle('2. سجل تلاوتك'),
-          const SizedBox(height: 12),
-          if (!_hasRecording)
-            _buildRecordButton()
-          else
-            _buildRecordedActions(),
-          const SizedBox(height: 24),
-          
-          // 3. التحقق
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _nextAyah,
-              icon: const Icon(Icons.arrow_forward, size: 24),
-              label: Text('الآية التالية', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4CAF50),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-            ),
+              const SizedBox(height: 24),
+
+              // 1. الاستماع للآية الأصلية
+              _buildSectionTitle('1. استمع للتلاوة الصحيحة'),
+              const SizedBox(height: 12),
+              _buildAudioButton(
+                'استمع للآية',
+                _isPlayingReference,
+                Icons.play_circle,
+                Icons.pause_circle,
+                _playReferenceAyah,
+                Colors.blue,
+              ),
+              const SizedBox(height: 24),
+
+              // 2. تسجيل صوتك
+              _buildSectionTitle('2. سجل تلاوتك'),
+              const SizedBox(height: 12),
+              if (!_hasRecording)
+                _buildRecordButton()
+              else
+                _buildRecordedActions(),
+              const SizedBox(height: 24),
+
+              // 3. التحقق
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _nextAyah,
+                  icon: const Icon(Icons.arrow_forward, size: 24),
+                  label: Text('الآية التالية',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.amiri(
+                          fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF4CAF50),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -359,22 +440,30 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   Widget _buildSectionTitle(String title) {
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFB8922A).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            title,
-            style: GoogleFonts.amiri(fontSize: 16, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A)),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFB8922A).withOpacity(0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.amiri(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFFB8922A)),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildAudioButton(String label, bool isPlaying, IconData playIcon, IconData pauseIcon, VoidCallback onTap, Color color) {
+  Widget _buildAudioButton(String label, bool isPlaying, IconData playIcon,
+      IconData pauseIcon, VoidCallback onTap, Color color) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -393,12 +482,16 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
               size: 28,
             ),
             const SizedBox(width: 12),
-            Text(
-              label,
-              style: GoogleFonts.amiri(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isPlaying ? Colors.white : color,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.amiri(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isPlaying ? Colors.white : color,
+                ),
               ),
             ),
           ],
@@ -446,8 +539,11 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   Widget _buildRecordedActions() {
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
           children: [
             _buildAudioButton(
               'استمع لتسجيلك',
@@ -457,7 +553,6 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
               _playRecording,
               Colors.green,
             ),
-            const SizedBox(width: 16),
             GestureDetector(
               onTap: () {
                 setState(() {
@@ -480,6 +575,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         const SizedBox(height: 12),
         Text(
           'يمكنك الاستماع لتسجيلك أو حذفه وتسجيل مرة أخرى',
+          textAlign: TextAlign.center,
           style: GoogleFonts.amiri(fontSize: 13, color: Colors.white54),
         ),
       ],

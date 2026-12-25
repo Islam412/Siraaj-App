@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/content/content_providers.dart';
 import '../../core/providers/prayer_providers.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/responsive/responsive.dart';
 import '../prayer/services/prayer_time_service.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -30,113 +31,114 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final prayer = ref.watch(prayerProvider);
 
     final features = <_FeatureEntry>[
-        const _FeatureEntry(
-          title: 'المساعد الذكي',
-          subtitle: 'Islamic AI',
-          iconPath: 'assets/icons/assistant.png',
-          route: '/assistant',
-        ),
-        const _FeatureEntry(
-          title: 'القرآن الكريم',
-          subtitle: 'Quran',
-          iconPath: 'assets/icons/quran.png',
-          route: '/quran',
-        ),
-        const _FeatureEntry(
-          title: 'القبلة',
-          subtitle: 'Qibla',
-          iconPath: 'assets/icons/qibla.png',
-          route: '/qibla',
-        ),
-        const _FeatureEntry(
-          title: 'أوقات الصلاة',
-          subtitle: 'Prayer Times',
-          iconPath: 'assets/icons/prayer.png',
-          route: '/prayer',
-        ),
-        const _FeatureEntry(
-          title: 'المسبحة',
-          subtitle: 'Tasbih',
-          iconPath: 'assets/icons/tasbih.png',
-          route: '/tasbih',
-        ),
-        const _FeatureEntry(
-          title: 'أذكار اليوم',
-          subtitle: 'Daily Azkar',
-          iconPath: 'assets/icons/azkar.png',
-          route: '/azkar',
-        ),
-        const _FeatureEntry(
-          title: 'الأحاديث',
-          subtitle: 'Hadith',
-          iconPath: 'assets/icons/hadith.png',
-          route: '/hadith',
-        ),
-        const _FeatureEntry(
-          title: 'الإذاعة',
-          subtitle: 'Radio',
-          iconPath: 'assets/icons/radio.png',
-          route: '/radio',
-        ),
-        const _FeatureEntry(
-          title: 'البودكاست',
-          subtitle: 'Podcast',
-          iconPath: 'assets/icons/podcast.png',
-          route: '/podcast',
-        ),
-        const _FeatureEntry(
-          title: 'المحاضرات',
-          subtitle: 'Lectures',
-          iconPath: 'assets/icons/lectures.png',
-          route: '/lectures',
-        ),
-        const _FeatureEntry(
-          title: 'الكتب',
-          subtitle: 'Books',
-          iconPath: 'assets/icons/books.png',
-          route: '/books',
-        ),
-        const _FeatureEntry(
-          title: 'أسماء الله',
-          subtitle: '99 Names',
-          iconPath: 'assets/icons/asma_allah.png',
-          route: '/asma-allah',
-        ),
-        const _FeatureEntry(
-          title: 'الزكاة',
-          subtitle: 'Zakat',
-          iconPath: 'assets/icons/zakat.png',
-          route: '/zakat',
-        ),
-        const _FeatureEntry(
-          title: 'التقويم الهجري',
-          subtitle: 'Hijri Calendar',
-          iconPath: 'assets/icons/calendar.png',
-          route: '/calendar',
-        ),
-        const _FeatureEntry(
-          title: 'قصص الأنبياء',
-          subtitle: 'Stories',
-          iconPath: 'assets/icons/stories.png',
-          route: '/stories',
-        ),
-        const _FeatureEntry(
-          title: 'أدعية مختارة',
-          subtitle: 'Duas',
-          iconPath: 'assets/icons/duas.png',
-          route: '/duas',
-        ),
-        const _FeatureEntry(
-          title: 'محاسبة النفس',
-          subtitle: 'Muhasaba',
-          iconPath: 'assets/icons/muhasaba.png',
-          route: '/muhasaba',
-        ),
+      const _FeatureEntry(
+        title: 'المساعد الذكي',
+        subtitle: 'Islamic AI',
+        iconPath: 'assets/icons/assistant.png',
+        route: '/assistant',
+      ),
+      const _FeatureEntry(
+        title: 'القرآن الكريم',
+        subtitle: 'Quran',
+        iconPath: 'assets/icons/quran.png',
+        route: '/quran',
+      ),
+      const _FeatureEntry(
+        title: 'القبلة',
+        subtitle: 'Qibla',
+        iconPath: 'assets/icons/qibla.png',
+        route: '/qibla',
+      ),
+      const _FeatureEntry(
+        title: 'أوقات الصلاة',
+        subtitle: 'Prayer Times',
+        iconPath: 'assets/icons/prayer.png',
+        route: '/prayer',
+      ),
+      const _FeatureEntry(
+        title: 'المسبحة',
+        subtitle: 'Tasbih',
+        iconPath: 'assets/icons/tasbih.png',
+        route: '/tasbih',
+      ),
+      const _FeatureEntry(
+        title: 'أذكار اليوم',
+        subtitle: 'Daily Azkar',
+        iconPath: 'assets/icons/azkar.png',
+        route: '/azkar',
+      ),
+      const _FeatureEntry(
+        title: 'الأحاديث',
+        subtitle: 'Hadith',
+        iconPath: 'assets/icons/hadith.png',
+        route: '/hadith',
+      ),
+      const _FeatureEntry(
+        title: 'الإذاعة',
+        subtitle: 'Radio',
+        iconPath: 'assets/icons/radio.png',
+        route: '/radio',
+      ),
+      const _FeatureEntry(
+        title: 'البودكاست',
+        subtitle: 'Podcast',
+        iconPath: 'assets/icons/podcast.png',
+        route: '/podcast',
+      ),
+      const _FeatureEntry(
+        title: 'المحاضرات',
+        subtitle: 'Lectures',
+        iconPath: 'assets/icons/lectures.png',
+        route: '/lectures',
+      ),
+      const _FeatureEntry(
+        title: 'الكتب',
+        subtitle: 'Books',
+        iconPath: 'assets/icons/books.png',
+        route: '/books',
+      ),
+      const _FeatureEntry(
+        title: 'أسماء الله',
+        subtitle: '99 Names',
+        iconPath: 'assets/icons/asma_allah.png',
+        route: '/asma-allah',
+      ),
+      const _FeatureEntry(
+        title: 'الزكاة',
+        subtitle: 'Zakat',
+        iconPath: 'assets/icons/zakat.png',
+        route: '/zakat',
+      ),
+      const _FeatureEntry(
+        title: 'التقويم الهجري',
+        subtitle: 'Hijri Calendar',
+        iconPath: 'assets/icons/calendar.png',
+        route: '/calendar',
+      ),
+      const _FeatureEntry(
+        title: 'قصص الأنبياء',
+        subtitle: 'Stories',
+        iconPath: 'assets/icons/stories.png',
+        route: '/stories',
+      ),
+      const _FeatureEntry(
+        title: 'أدعية مختارة',
+        subtitle: 'Duas',
+        iconPath: 'assets/icons/duas.png',
+        route: '/duas',
+      ),
+      const _FeatureEntry(
+        title: 'محاسبة النفس',
+        subtitle: 'Muhasaba',
+        iconPath: 'assets/icons/muhasaba.png',
+        route: '/muhasaba',
+      ),
     ];
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor:
+            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
         foregroundColor: Colors.white,
         elevation: 0,
         titleSpacing: 10,
@@ -199,7 +201,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
           ),
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: Colors.white, size: 22),
+            icon: const Icon(Icons.settings_outlined,
+                color: Colors.white, size: 22),
             tooltip: 'الإعدادات',
             onPressed: () => _showSettings(context),
           ),
@@ -226,41 +229,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final childAspectRatio = _getChildAspectRatio(constraints.maxWidth);
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildPrayerBanner(context, isDark, prayer),
-                  if (content.announcements.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    _buildAnnouncements(context, isDark, content),
-                  ],
-                  const SizedBox(height: 16),
-                  _buildQuickActions(context, isDark),
-                  const SizedBox(height: 18),
-                  _buildSectionHeader(isDark, features.length),
-                  const SizedBox(height: 10),
-                  GridView.count(
-                    crossAxisCount: crossAxisCount,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: childAspectRatio,
-                    children: features
-                        .map(
-                          (feature) => _buildFeatureCard(
-                            context,
-                            iconPath: feature.iconPath,
-                            title: feature.title,
-                            subtitle: feature.subtitle,
-                            iconSize: iconSize,
-                            onTap: () => context.push(feature.route),
-                          ),
-                        )
-                        .toList(),
+              padding: Responsive.pageInsets(context, top: 16, bottom: 30),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      maxWidth: Responsive.wideContentWidth),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildPrayerBanner(context, isDark, prayer),
+                      if (content.announcements.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _buildAnnouncements(context, isDark, content),
+                      ],
+                      const SizedBox(height: 16),
+                      _buildQuickActions(context, isDark),
+                      const SizedBox(height: 18),
+                      _buildSectionHeader(isDark, features.length),
+                      const SizedBox(height: 10),
+                      GridView.count(
+                        crossAxisCount: crossAxisCount,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: childAspectRatio,
+                        children: features
+                            .map(
+                              (feature) => _buildFeatureCard(
+                                context,
+                                iconPath: feature.iconPath,
+                                title: feature.title,
+                                subtitle: feature.subtitle,
+                                iconSize: iconSize,
+                                onTap: () => context.push(feature.route),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           },
@@ -272,8 +281,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildQuickActions(BuildContext context, bool isDark) {
     final items = [
       ('القبلة', Icons.explore_rounded, '/qibla', const Color(0xFFB8922A)),
-      ('أوقات الصلاة', Icons.access_time_filled_rounded, '/prayer', const Color(0xFF1565A8)),
-      ('المساعد الذكي', Icons.auto_awesome_rounded, '/assistant', const Color(0xFF2E7D32)),
+      (
+        'أوقات الصلاة',
+        Icons.access_time_filled_rounded,
+        '/prayer',
+        const Color(0xFF1565A8)
+      ),
+      (
+        'المساعد الذكي',
+        Icons.auto_awesome_rounded,
+        '/assistant',
+        const Color(0xFF2E7D32)
+      ),
     ];
     return Row(
       children: List.generate(items.length, (i) {
@@ -281,7 +300,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final surface = isDark ? const Color(0xFF132033) : Colors.white;
         return Expanded(
           child: Padding(
-            padding: EdgeInsetsDirectional.only(end: i == items.length - 1 ? 0 : 8),
+            padding:
+                EdgeInsetsDirectional.only(end: i == items.length - 1 ? 0 : 8),
             child: Material(
               color: surface,
               borderRadius: BorderRadius.circular(16),
@@ -289,7 +309,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: InkWell(
                 onTap: () => context.push(item.$3),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
@@ -309,7 +330,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: GoogleFonts.amiri(
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                          color:
+                              isDark ? Colors.white : const Color(0xFF1A1A1A),
                         ),
                       ),
                     ],
@@ -332,7 +354,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             color: const Color(0xFFB8922A).withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.grid_view_rounded, size: 17, color: Color(0xFFB8922A)),
+          child: const Icon(Icons.grid_view_rounded,
+              size: 17, color: Color(0xFFB8922A)),
         ),
         const SizedBox(width: 8),
         Text(
@@ -347,7 +370,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           decoration: BoxDecoration(
-            color: (isDark ? Colors.white : const Color(0xFF1565A8)).withValues(alpha: 0.10),
+            color: (isDark ? Colors.white : const Color(0xFF1565A8))
+                .withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
@@ -373,7 +397,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.campaign_rounded, color: Color(0xFFB8922A), size: 20),
+            const Icon(Icons.campaign_rounded,
+                color: Color(0xFFB8922A), size: 20),
             const SizedBox(width: 6),
             Text(
               'تذكيرات وإعلانات',
@@ -411,7 +436,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: GoogleFonts.amiri(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                          color:
+                              isDark ? Colors.white : const Color(0xFF1A1A1A),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -419,7 +445,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         a['body'] ?? '',
                         style: GoogleFonts.amiri(
                           fontSize: 13.5,
-                          color: isDark ? Colors.white70 : const Color(0xFF555555),
+                          color:
+                              isDark ? Colors.white70 : const Color(0xFF555555),
                           height: 1.55,
                         ),
                       ),
@@ -456,7 +483,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return 1.0;
   }
 
-  Widget _buildPrayerBanner(BuildContext context, bool isDark, PrayerState prayer) {
+  Widget _buildPrayerBanner(
+      BuildContext context, bool isDark, PrayerState prayer) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Stack(
@@ -470,7 +498,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF1565A8), Color(0xFF2180CC), Color(0xFF42A5F5)],
+                    colors: [
+                      Color(0xFF1565A8),
+                      Color(0xFF2180CC),
+                      Color(0xFF42A5F5)
+                    ],
                   ),
                 ),
               ),
@@ -482,7 +514,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x660B1623), Color(0x990B1623), Color(0xCC1565A8)],
+                  colors: [
+                    Color(0x660B1623),
+                    Color(0x990B1623),
+                    Color(0xCC1565A8)
+                  ],
                 ),
               ),
             ),
@@ -494,7 +530,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.calendar_today_rounded, color: Color(0xFFF1DBA8), size: 16),
+                    const Icon(Icons.calendar_today_rounded,
+                        color: Color(0xFFF1DBA8), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -543,11 +580,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -593,9 +632,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0xFFE1E7EF);
+    final borderColor =
+        isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF);
 
     return Semantics(
       button: true,
@@ -682,102 +720,126 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(4),
+          padding: Responsive.pageInsets(sheetContext, top: 14, bottom: 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: Responsive.sheetWidth(sheetContext, max: 640),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'الإعدادات',
-                style: GoogleFonts.amiri(
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                  color: text,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.dashboard_rounded, color: Color(0xFF1565A8)),
-                  title: Text('لوحة التحكم (دخول المشرف)', style: GoogleFonts.amiri(fontSize: 16)),
-                  subtitle: Text('إدارة المستخدمين والمحتوى والإعدادات', style: GoogleFonts.amiri(fontSize: 12)),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    context.push('/dashboard');
-                  },
-                ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.my_location, color: Color(0xFF1565A8)),
-                title: Text('تحديث الموقع', style: GoogleFonts.amiri(fontSize: 16)),
-                subtitle: Text('الحصول على الموقع الحالي', style: GoogleFonts.amiri(fontSize: 12)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  ref.read(prayerProvider.notifier).refreshLocation();
-                },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.location_city, color: Color(0xFF1565A8)),
-                title: Text('اختيار مدينة', style: GoogleFonts.amiri(fontSize: 16)),
-                subtitle: Text('تحديد مدينة يدوياً', style: GoogleFonts.amiri(fontSize: 12)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  context.push('/prayer');
-                },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.auto_awesome, color: Color(0xFFB8922A)),
-                title: Text('المساعد الذكي', style: GoogleFonts.amiri(fontSize: 16)),
-                subtitle: Text('اسأل في أساسيات الإسلام والأذكار والأدعية', style: GoogleFonts.amiri(fontSize: 12)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  context.push('/assistant');
-                },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.contact_support_outlined, color: Color(0xFFB8922A)),
-                title: Text('تواصل مع المطور', style: GoogleFonts.amiri(fontSize: 16)),
-                subtitle: Text('مهندس اسلام حمدى - معلومات التواصل والدعم', style: GoogleFonts.amiri(fontSize: 12)),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  context.push('/contact');
-                },
-              ),
-              const Divider(),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('الوضع الليلي', style: GoogleFonts.amiri(fontSize: 16)),
-                subtitle: Text('تفعيل الوضع الداكن', style: GoogleFonts.amiri(fontSize: 12)),
-                value: Theme.of(context).brightness == Brightness.dark,
-                onChanged: (value) {
-                  ref.read(themeModeProvider.notifier).toggleTheme();
-                },
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  'سراج · رفيقك اليومي إلى الخير · الإصدار 1.6.0',
-                  style: GoogleFonts.amiri(
-                    fontSize: 11.5,
-                    color: text.withValues(alpha: 0.5),
+                  const SizedBox(height: 14),
+                  Text(
+                    'الإعدادات',
+                    style: GoogleFonts.amiri(
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                      color: text,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.dashboard_rounded,
+                        color: Color(0xFF1565A8)),
+                    title: Text('لوحة التحكم (دخول المشرف)',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('إدارة المستخدمين والمحتوى والإعدادات',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/dashboard');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading:
+                        const Icon(Icons.my_location, color: Color(0xFF1565A8)),
+                    title: Text('تحديث الموقع',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('الحصول على الموقع الحالي',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      ref.read(prayerProvider.notifier).refreshLocation();
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.location_city,
+                        color: Color(0xFF1565A8)),
+                    title: Text('اختيار مدينة',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('تحديد مدينة يدوياً',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/prayer');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.auto_awesome,
+                        color: Color(0xFFB8922A)),
+                    title: Text('المساعد الذكي',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('اسأل في أساسيات الإسلام والأذكار والأدعية',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/assistant');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.contact_support_outlined,
+                        color: Color(0xFFB8922A)),
+                    title: Text('تواصل مع المطور',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('مهندس اسلام حمدى - معلومات التواصل والدعم',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/contact');
+                    },
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('الوضع الليلي',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('تفعيل الوضع الداكن',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    value: Theme.of(context).brightness == Brightness.dark,
+                    onChanged: (value) {
+                      ref.read(themeModeProvider.notifier).toggleTheme();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 1.9.0',
+                      style: GoogleFonts.amiri(
+                        fontSize: 11.5,
+                        color: text.withValues(alpha: 0.5),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
