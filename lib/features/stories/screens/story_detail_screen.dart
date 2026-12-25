@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../data/stories_data.dart';
 
 class StoryDetailScreen extends StatefulWidget {
@@ -14,7 +12,7 @@ class StoryDetailScreen extends StatefulWidget {
 }
 
 class _StoryDetailScreenState extends State<StoryDetailScreen> {
-  bool _showText = false; // false = فيديو، true = نص
+  bool _showText = true; // القصة تعمل بالقراءة أوفلاين
 
   @override
   Widget build(BuildContext context) {
@@ -154,11 +152,27 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           // الصورة المصغرة
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: CachedNetworkImage(
-              imageUrl: widget.story.thumbnailUrl,
+            child: Container(
               width: double.infinity,
-              height: 200,
-              fit: BoxFit.cover,
+              height: 180,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF1E3A5F), Color(0xFF0E2A3F)],
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Image.asset(
+                'assets/icons/stories.png',
+                width: 86,
+                height: 86,
+                errorBuilder: (_, __, ___) => const Icon(
+                  Icons.auto_stories,
+                  size: 60,
+                  color: Color(0xFFB8922A),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -259,11 +273,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'هنا سيتم وضع نص القصة كاملاً...\n\n'
-                  'يمكنك إضافة النص الكامل للقصة في حقل textContent في البيانات.\n\n'
-                  'مثال:\n'
-                  'في يوم من الأيام...\n\n'
-                  'وهكذا تستمر القصة حتى نهايتها...',
+                  widget.story.description,
                   style: GoogleFonts.amiri(
                     fontSize: 16,
                     color: Colors.white,
@@ -302,15 +312,12 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   }
 
   Future<void> _openVideo() async {
-    if (widget.story.videoUrl != null) {
-      final Uri url = Uri.parse(widget.story.videoUrl!);
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('لا يمكن فتح الفيديو'), backgroundColor: Colors.red),
-        );
-      }
-    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('الفيديو غير مضمّن في النسخة الأوفلاين — القصة متاحة للقراءة بدون إنترنت.'),
+        backgroundColor: Color(0xFFB8922A),
+      ),
+    );
   }
 }

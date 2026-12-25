@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+
+import '../../../core/offline/offline_quran_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 class SmartMemorizationScreen extends StatefulWidget {
@@ -103,46 +103,39 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah'));
-      if (response.statusCode == 200) {
-        setState(() { 
-          _surahs = json.decode(response.body)['data']; 
-          _isLoading = false; 
-        });
-        _loadAyahs(1);
-      }
-    } catch (e) { 
-      setState(() => _isLoading = false); 
+      final surahs = await OfflineQuranService.surahList();
+      if (!mounted) return;
+      setState(() {
+        _surahs = surahs;
+        _isLoading = false;
+      });
+      await _loadAyahs(1);
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _loadAyahs(int surahNumber) async {
-    setState(() { 
-      _selectedSurah = surahNumber; 
+    setState(() {
+      _selectedSurah = surahNumber;
       _isLoading = true;
       _results.clear();
       _showFinalEvaluation = false;
       _currentAyahIndex = 0;
       _selectedHizb = 0;
     });
-    
+
     try {
-      final reciterId = _reciters.firstWhere((r) => r['name'] == _selectedReciter)['identifier'];
-      final response = await http.get(
-        Uri.parse('https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,$reciterId'),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() { 
-          _ayahs = data['data'][0]['ayahs']; 
-          _recitationData = data['data'][1]['ayahs'];
-          _endAyah = _ayahs.length;
-          _isLoading = false; 
-        });
-      }
-    } catch (e) { 
-      setState(() => _isLoading = false); 
+      final ayahs = await OfflineQuranService.ayahs(surahNumber);
+      if (!mounted) return;
+      setState(() {
+        _ayahs = ayahs;
+        _recitationData = [];
+        _endAyah = _ayahs.length;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

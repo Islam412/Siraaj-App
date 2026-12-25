@@ -15,7 +15,7 @@ class _RadioScreenState extends State<RadioScreen> {
   RadioStation? _currentStation;
   bool _isPlaying = false;
   bool _isLoading = false;
-  String _selectedCountry = 'الكل';
+  String _selectedCountry = 'أوفلاين';
   Map<String, bool> _stationAvailability = {};
 
   @override
@@ -71,13 +71,17 @@ class _RadioScreenState extends State<RadioScreen> {
         });
         
         await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(station.streamUrl));
-        
-        // محاولة تشغيل الرابط البديل إذا فشل الأول
-        if (station.alternativeUrl != null && !_isPlaying) {
-          await Future.delayed(const Duration(seconds: 5));
-          if (!_isPlaying) {
-            await _audioPlayer.play(UrlSource(station.alternativeUrl!));
+        if (station.assetPath != null) {
+          await _audioPlayer.play(AssetSource(station.assetPath!));
+        } else {
+          await _audioPlayer.play(UrlSource(station.streamUrl));
+
+          // محاولة تشغيل الرابط البديل إذا فشل الأول
+          if (station.alternativeUrl != null && !_isPlaying) {
+            await Future.delayed(const Duration(seconds: 5));
+            if (!_isPlaying) {
+              await _audioPlayer.play(UrlSource(station.alternativeUrl!));
+            }
           }
         }
       }
@@ -92,7 +96,11 @@ class _RadioScreenState extends State<RadioScreen> {
       
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('عذراً، البث غير متاح حالياً لهذه المحطة'),
+          content: Text(
+            station.assetPath != null
+                ? 'تعذر تشغيل التلاوة المحفوظة'
+                : 'هذه المحطة بث مباشر وتحتاج اتصال إنترنت (المحطات الأوفلاين متاحة دائماً)',
+          ),
           backgroundColor: Colors.red,
           duration: const Duration(seconds: 3),
         ),
@@ -101,9 +109,6 @@ class _RadioScreenState extends State<RadioScreen> {
   }
 
   List<RadioStation> _getFilteredStations() {
-    if (_selectedCountry == 'الكل') {
-      return RadioData.stations;
-    }
     return RadioData.getStationsByCountry(_selectedCountry);
   }
 
@@ -123,7 +128,7 @@ class _RadioScreenState extends State<RadioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final countries = ['الكل', ...RadioData.getCountries()];
+    final countries = ['أوفلاين', 'الكل', ...RadioData.getCountries()];
     final filteredStations = _getFilteredStations();
 
     return Scaffold(

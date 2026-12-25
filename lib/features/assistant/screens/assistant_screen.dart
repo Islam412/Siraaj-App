@@ -253,9 +253,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   ],
                 ),
                 Text(
-                  'المساعد مربوط بموديلات مجانية دون مفتاح تلقائياً: LLM7 (gpt-oss:20b) ثم Pollinations. '
-                  'لو أردت سرعة واستقراراً أكثر أضف مفتاحاً مجانياً واحداً على الأقل '
-                  '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط ولا يُرسل لأي مكان آخر.',
+                  'المساعد يعمل بالإنترنت لاستدعاء موديلات ذكاء اصطناعي مجانية قوية: OpenRouter Free Router / Gemini 2.5 Flash / Groq، '
+                  'وبدون مفتاح يحاول تلقائياً LLM7 (gpt-oss:20b) ثم Pollinations. أضف مفتاحاً مجانياً واحداً على الأقل لأفضل جودة '
+                  '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط. وبدون إنترنت يجيب من المعرفة المحلية.',
                   style: GoogleFonts.amiri(fontSize: 14, color: muted, height: 1.6),
                 ),
                 const SizedBox(height: 14),

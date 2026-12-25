@@ -32,14 +32,14 @@ class _RecitationScreenState extends State<RecitationScreen> {
 
   Future<void> _playAyah() async {
     try {
-      // رابط تلاوة الآية (يمكنك استخدام API حقيقي)
-      final url = 'https://server8.mp3quran.net/afs/001.mp3';
+      // تلاوة محفوظة داخل التطبيق (تعمل بدون إنترنت)
+      const url = 'audio/surahs/1.mp3';
       
       if (_isPlaying) {
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
-        await _audioPlayer.play(UrlSource(url));
+        await _audioPlayer.play(AssetSource(url));
         setState(() => _isPlaying = true);
       }
     } catch (e) {

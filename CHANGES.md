@@ -1,5 +1,42 @@
 # CHANGES — Siraaj App
 
+## 2026-12-19 — وضع الأوفلاين الكامل + تصدير كل الإصدارات — الإصدار 1.7.0+8
+
+### عمل التطبيق بالكامل بدون إنترنت
+- **القرآن والتفسير محلياً**:
+  - إضافة `assets/quran/quran_uthmani.json` (114 سورة كاملة) و`assets/quran/tafsir_muyassar.json` (التفسير الميسر كامل).
+  - خدمة `lib/core/offline/offline_quran_service.dart` لتحميل السور والآيات والتفسير من الأصول المحلية.
+  - تحديث شاشات: قارئ القرآن (`quran_reader`), التفسير (`tafsir`), التسميع (`memorization`), التسميع الذكي (`smart_memorization`),
+    وقارئ التلاوة (`recitation`) لتعمل من البيانات المحلية بدون أي طلبات API.
+- **تلاوات صوتية محفوظة**: إضافة 37 ملف تلاوة آية (`assets/audio/quran/`) و8 سور كاملة (`assets/audio/surahs/`)
+  للفاتحة وقصار السور، وتشغيلها عبر `AssetSource`.
+- **الخطوط أوفلاين**: تعطيل جلب Google Fonts (`GoogleFonts.config.allowRuntimeFetching = false`) والاعتماد على
+  خطي Amiri المضمّنين في `assets/fonts/`.
+- **البودكاست والمحاضرات والإذاعة**:
+  - قوائم تلاوات محفوظة تعمل بدون إنترنت في `podcast_data.dart` / `lecture_data.dart` / `radio_data.dart`.
+  - إعادة تصميم شاشتي البودكاست والمحاضرات بمشغّل صوت محلي (تشغيل/إيقاف/شريط تقدم) بدون `CachedNetworkImage` أو روابط خارجية.
+  - شاشة الإذاعة تبدأ بقسم «أوفلاين» (8 تلاوات محفوظة)، مع بقاء محطات البث المباشر كخيار يتطلب إنترنت.
+- **المكتبة والقصص**: إزالة الاعتماد على الشبكة في أغلفة الكتب وصور القصص (واجهات وأغلفة محلية)،
+  وقارئ كتب محلي بدون روابط PDF خارجية، وقصص تعمل بالقراءة أوفلاين.
+- **تنظيف الاعتماديات**: حذف الحزم غير المستخدمة: `dio`, `cached_network_image`, `syncfusion_flutter_pdfviewer`,
+  `flutter_animate`, `flutter_svg`, `hive`, `hive_flutter`, `permission_handler`, `timezone`, `diff_match_patch`،
+  وحذف خدمة `quran_api_service.dart`.
+- **المساعد الذكي (إنترنت مسموح)**: تحديث الخيارات المجانية القوية: OpenRouter `openrouter/free`، Gemini 2.5 Flash،
+  Groq Llama 3.3 70B، وبدون مفتاح: LLM7 `gpt-oss:20b` ثم Pollinations، مع وضع محلي كامل عند انقطاع الإنترنت.
+  - إضافة انتظار ذكي (dynamic cooldown): قراءة مدة إعادة الضبط من رد المزوّد (مثل «retry in 25 seconds» / «Retry after 10s»)
+    بدلاً من مدة ثابتة، وتوضيح أن Pollinations Anonymous هو GPT-6 Luna (قوي، رد واحد/45 ثانية لكل شبكة).
+
+### الاختبارات والإصدارات
+- إضافة `test/offline_test.dart` (التحقق من 114 سورة، النص، التفسير، وربط ملفات الصوت المحفوظة).
+- `flutter analyze`: 0 errors — `flutter test`: 10 اختبارات ناجحة.
+- **تصدير كل الإصدارات إلى `releases/`**:
+  - `Siraaj-1.7.0+8-android-release.apk` (~73MB) + نسخة سطح المكتب.
+  - `Siraaj-1.7.0+8-web.zip` (~31MB).
+  - `Siraaj-1.7.0+8-source.zip` (المصدر الكامل لكل المنصات).
+  - `releases/README.md` يوضح كل ملف وأوامر البناء لكل منصة.
+- رفع الإصدار إلى **`1.7.0+8`** وحذف نسخة `1.6.0+7` القديمة.
+- إعادة بناء الويب `build/web/` ويعمل على `http://127.0.0.1:8080`.
+
 ## 2026-12-19 — فتح بدون تسجيل + أيقونات جديدة + تحسين الواجهة + المساعد المجاني — الإصدار 1.6.0+7
 
 ### فتح التطبيق بدون تسجيل دخول

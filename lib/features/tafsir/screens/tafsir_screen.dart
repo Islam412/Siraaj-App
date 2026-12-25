@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+
+import '../../../core/offline/offline_quran_service.dart';
 
 class TafsirScreen extends StatefulWidget {
   const TafsirScreen({super.key});
@@ -20,14 +20,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
   bool _isLoading = false;
 
   final List<Map<String, String>> _tafsirs = [
-    {'id': 'ar.muyassar', 'name': 'التفسير الميسر', 'author': 'مجمع الملك فهد'},
-    {'id': 'ar.jalalayn', 'name': 'تفسير الجلالين', 'author': 'المحلي والسيوطي'},
-    {'id': 'ar.saadi', 'name': 'تفسير السعدي', 'author': 'عبد الرحمن السعدي'},
-    {'id': 'ar.katheer', 'name': 'تفسير ابن كثير', 'author': 'ابن كثير'},
-    {'id': 'ar.qurtubi', 'name': 'تفسير القرطبي', 'author': 'القرطبي'},
-    {'id': 'ar.tabari', 'name': 'تفسير الطبري', 'author': 'ابن جرير الطبري'},
-    {'id': 'ar.baghawi', 'name': 'تفسير البغوي', 'author': 'البغوي'},
-    {'id': 'ar.fath', 'name': 'فتح القدير', 'author': 'الشوكاني'},
+    {'id': 'ar.muyassar', 'name': 'التفسير الميسر (أوفلاين)', 'author': 'مجمع الملك فهد'},
   ];
 
   @override
@@ -38,60 +31,50 @@ class _TafsirScreenState extends State<TafsirScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah'));
-      if (response.statusCode == 200) {
-        setState(() {
-          _surahs = json.decode(response.body)['data'];
-        });
-        _loadAyahs(1);
-      }
+      final surahs = await OfflineQuranService.surahList();
+      if (!mounted) return;
+      setState(() => _surahs = surahs);
+      await _loadAyahs(1);
     } catch (e) {
-      print('Error loading surahs: $e');
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _loadAyahs(int surahNumber) async {
     setState(() {
       _selectedSurah = surahNumber;
+      _selectedAyah = 1;
       _isLoading = true;
     });
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah/$surahNumber'));
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _ayahs = data['data']['ayahs'];
-          _isLoading = false;
-        });
-        _loadTafsir();
-      }
+      final ayahs = await OfflineQuranService.ayahs(surahNumber);
+      if (!mounted) return;
+      setState(() {
+        _ayahs = ayahs;
+        _isLoading = false;
+      });
+      await _loadTafsir();
     } catch (e) {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _loadTafsir() async {
     setState(() => _isLoading = true);
     try {
-      final response = await http.get(
-        Uri.parse('https://api.alquran.cloud/v1/ayah/$_selectedSurah:$_selectedAyah/editions/$_selectedTafsir'),
-      );
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+      final text = await OfflineQuranService.tafsirFor(_selectedSurah, _selectedAyah);
+      if (!mounted) return;
+      setState(() {
+        _tafsirText = text.isEmpty ? 'التفسير غير متوفر لهذه الآية' : text;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (mounted) {
         setState(() {
-          if (data['data'].isNotEmpty && data['data'][0]['tafsir'] != null) {
-            _tafsirText = data['data'][0]['tafsir']['text'];
-          } else {
-            _tafsirText = 'التفسير غير متوفر لهذه الآية';
-          }
+          _tafsirText = 'التفسير غير متوفر لهذه الآية';
           _isLoading = false;
         });
       }
-    } catch (e) {
-      setState(() {
-        _tafsirText = 'حدث خطأ في تحميل التفسير';
-        _isLoading = false;
-      });
     }
   }
 

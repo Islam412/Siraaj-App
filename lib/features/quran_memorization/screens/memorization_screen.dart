@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
+
+import '../../../core/offline/offline_quran_service.dart';
 import 'package:record/record.dart';
 import 'dart:io';
 
@@ -49,19 +49,23 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah'));
-      if (response.statusCode == 200) {
-        setState(() { _surahs = json.decode(response.body)['data']; _isLoading = false; });
-        _loadAyahs(1);
-      }
-    } catch (e) { setState(() => _isLoading = false); }
+      final surahs = await OfflineQuranService.surahList();
+      if (!mounted) return;
+      setState(() {
+        _surahs = surahs;
+        _isLoading = false;
+      });
+      await _loadAyahs(1);
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _loadAyahs(int surahNumber) async {
-    setState(() { 
-      _currentSurah = surahNumber; 
-      _currentAyah = 1; 
-      _isLoading = true; 
+    setState(() {
+      _currentSurah = surahNumber;
+      _currentAyah = 1;
+      _isLoading = true;
       _showCorrectAnswer = false;
       _isPlayingReference = false;
       _isRecording = false;
@@ -69,50 +73,59 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       _hasRecording = false;
       _recordedFilePath = null;
     });
-    
+
     try {
-      final reciterId = _reciters.firstWhere((r) => r['name'] == _selectedReciter)['identifier'];
-      final response = await http.get(
-        Uri.parse('https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,$reciterId'),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() { 
-          _ayahs = data['data'][0]['ayahs']; 
-          _recitationData = data['data'][1]['ayahs'];
-          _isLoading = false; 
-        });
-      }
-    } catch (e) { setState(() => _isLoading = false); }
+      final ayahs = await OfflineQuranService.ayahs(surahNumber);
+      if (!mounted) return;
+      setState(() {
+        _ayahs = ayahs;
+        _recitationData = [];
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _playReferenceAyah() async {
     try {
-      final audioUrl = _recitationData[_currentAyah - 1]['audio'];
-      if (audioUrl == null || audioUrl.isEmpty) return;
-      
+      final assetPath = OfflineQuranService.audioAssetFor(_currentSurah, _currentAyah);
+      if (assetPath == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'التلاوة المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). يمكنك التسميع الكتابي/الصوتي مع النص المحلي.',
+                style: GoogleFonts.amiri(),
+              ),
+              backgroundColor: const Color(0xFFB8922A),
+            ),
+          );
+        }
+        return;
+      }
+
       if (_isPlayingReference) {
         await _audioPlayer.pause();
         setState(() => _isPlayingReference = false);
       } else {
         await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(audioUrl));
+        await _audioPlayer.play(AssetSource(assetPath));
         setState(() => _isPlayingReference = true);
-        
+
         _audioPlayer.onPlayerComplete.listen((_) {
           if (mounted) setState(() => _isPlayingReference = false);
         });
       }
     } catch (e) {
-      print('Error playing reference: $e');
+      if (mounted) setState(() => _isPlayingReference = false);
     }
   }
 
   Future<void> _startRecording() async {
     try {
       if (await _audioRecorder.hasPermission()) {
-        final path = '/tmp/recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        final path = '${Directory.systemTemp.path}/recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
         await _audioRecorder.start(const RecordConfig(), path: path);
         setState(() {
           _isRecording = true;

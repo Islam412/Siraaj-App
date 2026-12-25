@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../data/stories_data.dart';
 import 'story_detail_screen.dart';
 
@@ -140,16 +138,24 @@ class _StoriesScreenState extends State<StoriesScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    CachedNetworkImage(
-                      imageUrl: story.thumbnailUrl,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: Colors.grey.shade800,
-                        child: const Center(child: CircularProgressIndicator()),
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF1E3A5F), Color(0xFF0E2A3F)],
+                        ),
                       ),
-                      errorWidget: (context, url, error) => Container(
-                        color: Colors.grey.shade800,
-                        child: const Icon(Icons.auto_stories, size: 60, color: Colors.grey),
+                      alignment: Alignment.center,
+                      child: Image.asset(
+                        'assets/icons/stories.png',
+                        width: 86,
+                        height: 86,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.auto_stories,
+                          size: 60,
+                          color: Color(0xFFB8922A),
+                        ),
                       ),
                     ),
                     // نوع المحتوى

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
+
+import '../../../core/offline/offline_quran_service.dart';
 
 class QuranReaderScreen extends StatefulWidget {
   const QuranReaderScreen({super.key});
@@ -40,10 +40,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   ];
 
   final List<Map<String, String>> _availableTafsirs = [
-    {'name': 'التفسير الميسر', 'id': 'ar.muyassar'},
-    {'name': 'تفسير الجلالين', 'id': 'ar.jalalayn'},
-    {'name': 'تفسير السعدي', 'id': 'ar.saadi'},
-    {'name': 'تفسير ابن كثير', 'id': 'ar.katheer'},
+    {'name': 'التفسير الميسر (أوفلاين)', 'id': 'ar.muyassar'},
   ];
 
   @override
@@ -54,18 +51,15 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah'));
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _surahs = data['data'];
-          _isLoading = false;
-        });
-        _loadAyahsAndTafsir(1);
-      }
+      final surahs = await OfflineQuranService.surahList();
+      if (!mounted) return;
+      setState(() {
+        _surahs = surahs;
+        _isLoading = false;
+      });
+      await _loadAyahsAndTafsir(1);
     } catch (e) {
-      print('Error loading surahs: $e');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -76,52 +70,57 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
       _isPlaying = false;
       _currentPlayingAyah = -1;
     });
-    
+
     try {
-      final reciterId = _reciters.firstWhere((r) => r['name'] == _selectedReciter)['identifier'];
-      final response = await http.get(
-        Uri.parse('https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,$reciterId,$_selectedTafsir'),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _ayahs = data['data'][0]['ayahs'];
-          _recitationData = data['data'][1]['ayahs']; // بيانات التلاوة
-          _tafsirs = data['data'][2]['ayahs'];
-          _isLoading = false;
-        });
-      }
+      final localAyahs = await OfflineQuranService.ayahs(surahNumber);
+      final localTafsirs = await OfflineQuranService.tafsirAyahs(surahNumber);
+      if (!mounted) return;
+      setState(() {
+        _ayahs = localAyahs;
+        _recitationData = [];
+        _tafsirs = localTafsirs;
+        _isLoading = false;
+      });
     } catch (e) {
-      print('Error loading ayahs: $e');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر تحميل السورة من الملفات المحلية', style: GoogleFonts.amiri())),
+        );
+      }
     }
   }
 
   Future<void> _playAyah(int ayahIndex) async {
     try {
-      final audioUrl = _recitationData[ayahIndex]['audio'];
-      
-      if (audioUrl == null || audioUrl.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('التلاوة غير متاحة', style: GoogleFonts.amiri()), backgroundColor: Colors.orange),
-        );
+      final ayahNo = (_ayahs[ayahIndex]['numberInSurah'] as int?) ?? (ayahIndex + 1);
+      final assetPath = OfflineQuranService.audioAssetFor(_currentSurah, ayahNo);
+      if (assetPath == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'التلاوة الصوتية المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). النص والتفسير متاحان لكل القرآن بدون إنترنت.',
+                style: GoogleFonts.amiri(),
+              ),
+              backgroundColor: const Color(0xFFB8922A),
+            ),
+          );
+        }
         return;
       }
-      
-      print('Playing: $audioUrl');
-      
+
       if (_isPlaying && _currentPlayingAyah == ayahIndex) {
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
         await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(audioUrl));
+        await _audioPlayer.play(AssetSource(assetPath));
         setState(() {
           _isPlaying = true;
           _currentPlayingAyah = ayahIndex;
         });
-        
+
         _audioPlayer.onPlayerComplete.listen((_) {
           if (mounted) {
             setState(() {
@@ -132,10 +131,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         });
       }
     } catch (e) {
-      print('Error playing audio: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ في التشغيل', style: GoogleFonts.amiri()), backgroundColor: Colors.red),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر تشغيل التلاوة المحفوظة', style: GoogleFonts.amiri()), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 

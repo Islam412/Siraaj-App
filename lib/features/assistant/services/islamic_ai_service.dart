@@ -17,6 +17,17 @@ class AiReply {
   });
 }
 
+/// Provider failure carrying the server-advertised retry window when present.
+class _ProviderException implements Exception {
+  final int statusCode;
+  final int? retryAfterSeconds;
+
+  const _ProviderException(this.statusCode, [this.retryAfterSeconds]);
+
+  @override
+  String toString() => 'ProviderException($statusCode, retry: $retryAfterSeconds)';
+}
+
 /// Free-first assistant service:
 /// 1. Optional free API keys entered by the user (Groq -> Gemini -> OpenRouter).
 /// 2. Keyless free models without configuration: LLM7 (gpt-oss:20b) then Pollinations.
@@ -91,7 +102,7 @@ class IslamicAiService {
     if (keys['gemini']!.isNotEmpty) {
       try {
         final text = await _callGemini(keys['gemini']!, message, recentHistory);
-        return AiReply(text: text, provider: 'Gemini (مجاني)');
+        return AiReply(text: text, provider: 'Gemini 2.5 Flash (مجاني)');
       } catch (_) {
         // Try next provider.
       }
@@ -115,21 +126,25 @@ class IslamicAiService {
       try {
         final text = await _callLlm7(message, recentHistory);
         _llm7CooldownUntil = null;
-        return AiReply(text: text, provider: 'موديل مجاني دون مفتاح (LLM7 · gpt-oss:20b)');
-      } catch (_) {
-        // Free allowance/network issue: wait a minute before retrying LLM7.
-        _llm7CooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+        return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (LLM7 · gpt-oss:20b)');
+      } catch (e) {
+        // Free allowance/network issue: retry when the server says it resets.
+        final retry = e is _ProviderException ? e.retryAfterSeconds : null;
+        final wait = (retry ?? 60).clamp(5, 180);
+        _llm7CooldownUntil = DateTime.now().add(Duration(seconds: wait));
       }
     }
 
-    // Keyless free model #2: Pollinations (fallback).
+    // Keyless free model #2: Pollinations (GPT-6 Luna, 1 reply / 45s anonymous).
     if (!_isCoolingDown(_pollinationsCooldownUntil)) {
       try {
         final text = await _callPollinations(message, recentHistory);
         _pollinationsCooldownUntil = null;
-        return AiReply(text: text, provider: 'موديل مجاني دون مفتاح (Pollinations)');
-      } catch (_) {
-        _pollinationsCooldownUntil = DateTime.now().add(const Duration(seconds: 45));
+        return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (Pollinations · GPT-6 Luna)');
+      } catch (e) {
+        final retry = e is _ProviderException ? e.retryAfterSeconds : null;
+        final wait = (retry ?? 45).clamp(5, 120);
+        _pollinationsCooldownUntil = DateTime.now().add(Duration(seconds: wait));
       }
     }
 
@@ -177,14 +192,14 @@ class IslamicAiService {
   ) async {
     return _openAiCompatible(
       uri: Uri.parse('https://openrouter.ai/api/v1/chat/completions'),
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'openrouter/free',
       headers: {
         'Authorization': 'Bearer $key',
         'HTTP-Referer': 'https://siraaj.app',
         'X-Title': 'Siraaj Assistant',
       },
       body: {
-        'model': 'meta-llama/llama-3.3-70b-instruct:free',
+        'model': 'openrouter/free',
         'messages': _messages(message, history),
         'temperature': 0.4,
         'max_tokens': 900,
@@ -247,7 +262,10 @@ class IslamicAiService {
         )
         .timeout(timeout);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('HTTP ${response.statusCode}');
+      throw _ProviderException(
+        response.statusCode,
+        _parseRetrySeconds(response.body),
+      );
     }
     final data = jsonDecode(response.body);
     final choices = data is Map ? data['choices'] : null;
@@ -258,6 +276,21 @@ class IslamicAiService {
       if (text.isNotEmpty && text != 'null') return text;
     }
     throw Exception('Empty response');
+  }
+
+  /// Extracts retry windows like "retry in 25 seconds" / "Retry after 10s"
+  /// from a provider error body so cooldowns follow the server's own reset.
+  int? _parseRetrySeconds(String body) {
+    final patterns = [
+      RegExp(r'retry\s+(?:in|after)\s+(\d+)\s*(?:seconds?|secs?|s)\b', caseSensitive: false),
+      RegExp(r'wait\s+(\d+)\s*(?:seconds?|secs?|s)\b', caseSensitive: false),
+    ];
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(body);
+      final value = int.tryParse(match?.group(1) ?? '');
+      if (value != null && value > 0) return value;
+    }
+    return null;
   }
 
   Future<String> _callGemini(
@@ -280,7 +313,7 @@ class IslamicAiService {
     final response = await http
         .post(
           Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
           ),
           headers: {
             'Content-Type': 'application/json',
