@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/content/content_providers.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../data/azkar_data.dart';
 import '../widgets/azkar_list_widget.dart';
@@ -32,9 +31,6 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final content = ref.watch(contentProvider);
-    final categories = _allCategories(content);
-    final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
     final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
     final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
     final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
@@ -66,14 +62,13 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         builder: (context, constraints) {
           final isMobile = constraints.maxWidth < 760;
           final content = AzkarListWidget(
-            key: ValueKey('${categories[selected].name}_$selected'),
-            category: categories[selected],
+            category: AzkarData.categories[_selectedIndex],
             onAllCompleted: _handleAllCompleted,
           );
           if (isMobile) {
             return Column(
               children: [
-                _buildCategoryBar(context, isDark, sidebarColor, categories, selected),
+                _buildCategoryBar(context, isDark, sidebarColor),
                 Expanded(child: content),
               ],
             );
@@ -82,7 +77,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
             children: [
               SizedBox(
                 width: 280,
-                child: _buildSidebar(context, isDark, sidebarColor, categories, selected),
+                child: _buildSidebar(context, isDark, sidebarColor),
               ),
               Expanded(child: content),
             ],
@@ -92,34 +87,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     );
   }
 
-  List<AzkarCategory> _allCategories(ContentState content) {
-    final list = <AzkarCategory>[...AzkarData.categories];
-    if (content.azkar.isNotEmpty) {
-      final custom = <Map<String, dynamic>>[];
-      for (final z in content.azkar) {
-        custom.add({
-          'text': z['text'] ?? '',
-          'arabic': z['arabic'] ?? '',
-          'count': int.tryParse(z['count'] ?? '1') ?? 1,
-          'virtue': (z['virtue'] ?? '').trim().isEmpty ? null : z['virtue'],
-        });
-      }
-      list.add(AzkarCategory(
-        name: 'أذكار مضافة',
-        icon: '✨',
-        azkar: custom,
-      ));
-    }
-    return list;
-  }
-
-  Widget _buildCategoryBar(
-    BuildContext context,
-    bool isDark,
-    Color sidebarColor,
-    List<AzkarCategory> categories,
-    int selectedIndex,
-  ) {
+  Widget _buildCategoryBar(BuildContext context, bool isDark, Color sidebarColor) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -134,9 +102,9 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
-          children: List.generate(categories.length, (index) {
-            final category = categories[index];
-            final isSelected = index == selectedIndex;
+          children: List.generate(AzkarData.categories.length, (index) {
+            final category = AzkarData.categories[index];
+            final isSelected = index == _selectedIndex;
             const gold = Color(0xFFB8922A);
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -184,22 +152,16 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     );
   }
 
-  Widget _buildSidebar(
-    BuildContext context,
-    bool isDark,
-    Color sidebarColor,
-    List<AzkarCategory> categories,
-    int selectedIndex,
-  ) {
+  Widget _buildSidebar(BuildContext context, bool isDark, Color sidebarColor) {
     final muted = isDark ? Colors.white70 : const Color(0xFF555555);
     return Container(
       color: sidebarColor,
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-        itemCount: categories.length,
+        itemCount: AzkarData.categories.length,
         itemBuilder: (context, index) {
-          final category = categories[index];
-          final isSelected = index == selectedIndex;
+          final category = AzkarData.categories[index];
+          final isSelected = index == _selectedIndex;
           const gold = Color(0xFFB8922A);
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),

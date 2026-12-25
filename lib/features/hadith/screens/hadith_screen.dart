@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/content/content_providers.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../data/hadith_data.dart';
 
@@ -21,10 +20,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
     final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
     final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
-    final content = ref.watch(contentProvider);
-    final categories = _allCategories(content);
-    final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
-    final category = categories[selected];
+    final category = HadithData.categories[_selectedIndex];
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -56,7 +52,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           if (isMobile) {
             return Column(
               children: [
-                _buildCategoryBar(context, isDark, sidebarColor, categories, selected),
+                _buildCategoryBar(context, isDark, sidebarColor),
                 Expanded(child: content),
               ],
             );
@@ -65,7 +61,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
             children: [
               SizedBox(
                 width: 300,
-                child: _buildSidebar(context, isDark, sidebarColor, appBarColor, categories, selected),
+                child: _buildSidebar(context, isDark, sidebarColor, appBarColor),
               ),
               Expanded(child: content),
             ],
@@ -75,38 +71,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     );
   }
 
-  List<HadithCategory> _allCategories(ContentState content) {
-    final list = <HadithCategory>[...HadithData.categories];
-    if (content.hadiths.isNotEmpty) {
-      final custom = <Map<String, dynamic>>[];
-      for (var i = 0; i < content.hadiths.length; i++) {
-        final h = content.hadiths[i];
-        final title = (h['title'] ?? '').trim();
-        final body = (h['text'] ?? '').trim();
-        custom.add({
-          'number': i + 1,
-          'text': title.isEmpty ? body : '$title\n$body',
-          'narrator': h['narrator'] ?? '',
-          'source': (h['source'] ?? '').trim().isEmpty ? 'متفق عليه' : h['source']!,
-        });
-      }
-      list.add(HadithCategory(
-        name: 'أحاديث مضافة',
-        icon: '✨',
-        color: '0xFF1565A8',
-        hadiths: custom,
-      ));
-    }
-    return list;
-  }
-
-  Widget _buildCategoryBar(
-    BuildContext context,
-    bool isDark,
-    Color sidebarColor,
-    List<HadithCategory> categories,
-    int selectedIndex,
-  ) {
+  Widget _buildCategoryBar(BuildContext context, bool isDark, Color sidebarColor) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -121,9 +86,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
-          children: List.generate(categories.length, (index) {
-            final category = categories[index];
-            final isSelected = index == selectedIndex;
+          children: List.generate(HadithData.categories.length, (index) {
+            final category = HadithData.categories[index];
+            final isSelected = index == _selectedIndex;
             final color = Color(int.parse(category.color));
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -178,8 +143,6 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     bool isDark,
     Color sidebarColor,
     Color appBarColor,
-    List<HadithCategory> categories,
-    int selectedIndex,
   ) {
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final muted = isDark ? Colors.white70 : const Color(0xFF666666);
@@ -216,10 +179,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              itemCount: categories.length,
+              itemCount: HadithData.categories.length,
               itemBuilder: (context, index) {
-                final category = categories[index];
-                final isSelected = index == selectedIndex;
+                final category = HadithData.categories[index];
+                final isSelected = index == _selectedIndex;
                 final color = Color(int.parse(category.color));
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

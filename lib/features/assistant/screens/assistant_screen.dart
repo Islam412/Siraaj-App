@@ -253,8 +253,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   ],
                 ),
                 Text(
-                  'المساعد مربوط بموديلات مجانية دون مفتاح تلقائياً: LLM7 (gpt-oss:20b) ثم Pollinations. '
-                  'لو أردت سرعة واستقراراً أكثر أضف مفتاحاً مجانياً واحداً على الأقل '
+                  'المساعد يحاول استخدام موديل مجاني بدون مفتاح تلقائياً. '
+                  'لو أردت سرعة واستقراراً أكثر، أضف مفتاحاً مجانياً واحداً على الأقل '
                   '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط ولا يُرسل لأي مكان آخر.',
                   style: GoogleFonts.amiri(fontSize: 14, color: muted, height: 1.6),
                 ),
@@ -482,7 +482,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           const SizedBox(height: 8),
           Text(
             'اسألني عن أساسيات الإسلام، الأدعية، الأذكار، أو أي تذكير يعينك على الخير.'
-            '\nالمساعد مربوط بموديل مجاني بدون مفتاح (LLM7/Pollinations)، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
+            '\nيعمل المساعد بموديل مجاني، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
             textAlign: TextAlign.center,
             style: GoogleFonts.amiri(fontSize: 15, color: muted, height: 1.7),
           ),

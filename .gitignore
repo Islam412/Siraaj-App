@@ -80,4 +80,4 @@ windows/flutter/ephemeral/
 .widget_preview/
 releases/*.apk
 *.apk
-*.apk
+releases/*.apk
