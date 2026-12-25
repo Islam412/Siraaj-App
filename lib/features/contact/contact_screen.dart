@@ -225,23 +225,44 @@ class ContactScreen extends StatelessWidget {
   Widget _buildHero(BuildContext context, bool isDark, double width) {
     final compact = width < 520;
     final avatar = Container(
-      width: 74,
-      height: 74,
+      width: 80,
+      height: 80,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: 0.18),
         border: Border.all(
-          color: const Color(0xFFD4AC4E).withValues(alpha: 0.85),
+          color: const Color(0xFFD4AC4E).withValues(alpha: 0.9),
           width: 2,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      alignment: Alignment.center,
-      child: Text(
-        'إ',
-        style: TextStyle(fontFamily: 'Amiri', 
-          fontSize: 36,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
+      child: ClipOval(
+        child: Image.asset(
+          'assets/images/developer.jpg',
+          width: 74,
+          height: 74,
+          fit: BoxFit.cover,
+          semanticLabel: 'صورة $developerName',
+          errorBuilder: (_, __, ___) => Container(
+            color: const Color(0xFF1565A8),
+            alignment: Alignment.center,
+            child: Text(
+              'إ',
+              style: TextStyle(
+                fontFamily: 'Amiri',
+                fontSize: 36,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
         ),
       ),
     );

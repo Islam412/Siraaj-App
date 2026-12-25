@@ -1,22 +1,106 @@
-# AGENTS — Siraaj App
+# AGENTS — Siraaj App (اقرأ هذا الملف أولاً قبل أي شيء)
 
-> إلزامي عند فتح هذا المشروع في opencode: اقرأ `CHANGES.md` أولاً لمعرفة آخر التطورات
-> والملفات المحذوفة/المضافة، ثم راجع `README.md` لمعرفة المنصات وأوامر البناء والتواصل.
+> **آخر تحديث:** 2026-12-25 · **الإصدار الحالي:** `1.8.0+9` · **الفرع:** `feature/siraaj-v2`
+> **المشروع النشط:** `/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App`
+> **تنبيه:** مجلد `../Siraaj-App-backup` نسخة أرشيفية قديمة (`1.2.0+3`) للمرجع فقط — لا تعمل فيه.
 
-- الكود المشترك لكل المنصات في `lib/`؛ المنصات: android, ios, linux, windows, macos, web.
-- الإصدار الحالي: `1.7.0+8`، والهوية الموحدة: `com.siraaj.app` واسم التطبيق `Siraaj`.
-- المساعد الذكي الإسلامي: `lib/features/assistant/` (موديلات مجانية + وضع محلي احتياطي) وroute `/assistant`.
-- القبلة والمواقيت: مصدر مشترك `lib/core/providers/prayer_providers.dart` (الرئيسية + الصلاة + القبلة) وتصحيح `qibla_service.dart`؛
-  حزمة `flutter_compass` للبوصلة، والتقويم الهجري يظهر تحت الميلادي.
-- الأوفلاين: `lib/core/offline/offline_quran_service.dart` + `assets/quran/*.json` + `assets/audio/` (القرآن/التفسير/تلاوات محفوظة).
-  الخطوط Amiri محلية مع `GoogleFonts.config.allowRuntimeFetching=false`. البودكاست/المحاضرات/الإذاعة/المكتبة/القصص تعمل محلياً.
-  المساعد الذكي مسموح له بالإنترنت (موديلات مجانية قوية) مع وضع محلي عند عدم الاتصال. الإصدارات في `releases/`.
-- الحسابات والصلاحيات ولوحة التحكم: `lib/core/auth/` + `lib/core/content/` + `lib/features/auth/` + `lib/features/admin/`.
-  التطبيق العادي يفتح بدون دخول؛ الدخول للوحة التحكم فقط (`DashboardGate`). حساب المشرف الافتراضي غير معروض على الشاشة.
-  `login_screen.dart` للدخول فقط بدون تسجيل، وأي حساب جديد في لوحة التحكم دوره `user` بصلاحيات مشاهدة فقط.
-- أماكن مجلدات المنصات ومخرجات البناء لكل منصة في `PLATFORMS.md`.
-- الهوية البصرية: حزمة أيقونات موحّدة في `assets/icons/*.png` (17 قسماً + app_icon + assistant) وصورة `assets/images/app_banner.png` (مطبقة على كل المنصات).
-- نسخة الموبايل الجاهزة للتجربة: `releases/Siraaj-1.7.0+8-android-release.apk`.
-- صفحة التواصل: `lib/features/contact/contact_screen.dart` (المطور: مهندس اسلام حمدى).
+## 0. اقرأ بهذا الترتيب
+1. `AGENTS.md` (هذا الملف).
+2. `docs/ROADMAP.md` — الطلب الكامل للمستخدم + المتطلبات العرضية + المراحل 1..8 + **خطة المرحلة 1 التفصيلية** وحالة الموافقة.
+3. `CHANGES.md` — سجل كل التغييرات حتى آخر إصدار.
+4. `README.md` و`PLATFORMS.md` — المنصات والبناء والتواصل.
+5. ثم افحص `lib/` و`assets/` و`test/` حسب الحاجة.
+
+## 1. حالة سريعة (مهمة لتفادي إعادة العمل)
+- التطبيق Flutter إسلامي: `Riverpod + go_router + shared_preferences` (بدون Hive حالياً — أُزيل في 1.7.0).
+- المنصات: Android / iOS / Linux / Windows / macOS / Web — الكود المشترك في `lib/` والأصول في `assets/`.
+- الهوية: `com.siraaj.app` واسم التطبيق `Siraaj`.
+- **مكتمل حتى 1.7.0+8:** أوفلاين كامل (قرآن 114 سورة + تفسير + صوت محفوظ + خطوط Amiri محلية + أحاديث/أذكار/أدعية/قصص/كتب/بودكاست/محاضرات/إذاعة/تقويم/مواقيت/قبلة/زكاة/مسبحة)، مساعد ذكي بموديلات مجانية + وضع محلي، قبلة حقيقية، لوحة تحكم محلية قديمة وحسابات محلية.
+- **تم في 2026-12-25 (تحضير 1.8.0+9):**
+  - `run.sh` لتشغيل نسخة الويب على اللاب + فتح المتصفح/`--build`/`--stop`.
+  - صورة المطور `assets/images/developer.jpg` مستخدمة في `lib/features/contact/contact_screen.dart`.
+  - رفع الإصدار إلى `1.8.0+9` (pubspec + `ios/Flutter/Generated.xcconfig`)، بناء APK وWeb، تحديث `releases/` وسطح المكتب وحذف نسخ 1.7.0+8.
+  - تحديث `AGENTS.md` + `docs/ROADMAP.md` + `CHANGES.md` + README/PLATFORMS.
+  - فرع git جديد `feature/siraaj-v2` مع commits للأساس والتحضيرات.
+- **التالي:** تنفيذ **المرحلة 1 فقط** (أساس البيانات Offline-first) **بعد موافقة المستخدم على الخطة** الموجودة في `docs/ROADMAP.md`، ثم التوقف لعرض الملخص. لا تبدأ أي مرحلة تالية قبل موافقة منفصلة.
+
+## 2. قواعد العمل الإلزامية (من طلب التطوير الجديد)
+- نفّذ **مرحلة واحدة فقط** ثم قف، واعرض ملخصاً وخطوات التجربة، وانتظر الموافقة.
+- قبل المرحلة 1 اعرض خطة (البنية، الجداول، الملفات) وانتظر الموافقة — الخطة جاهزة في `docs/ROADMAP.md` قسم 4.
+- اعمل على git branch جديد (الحالي: `feature/siraaj-v2`) واعمل commit بعد كل مرحلة.
+- لا تحذف أي ميزة موجودة، ولا تعمل rewrite كامل.
+- بعد كل مرحلة: شغّل `flutter analyze` و`flutter test` وحدّث `CHANGES.md`.
+- لا تكتب مفاتيح أو كلمات سر في الكود (لا `service_role` في التطبيق نهائياً).
+- لا تختلق روابط أو محتوى ديني (آيات/أحاديث/فتاوى/أذكار). لو المصدر ناقص اسأل المستخدم.
+- كل شيء يجب أن يعمل لو Supabase غير مضبوط.
+
+## 3. المتطلبات العرضية (ملخص — التفاصيل في `docs/ROADMAP.md` قسم 2)
+- **Supabase هو المصدر الرسمي للمحتوى والإعدادات:** مزامنة عند الفتح/الرجوع من الخلفية/عودة الإنترنت/سحب للتحديث + Realtime؛ أوفلاين بآخر نسخة + طابور تعديلات؛ incremental بـ `updated_at`/version + soft delete؛ RLS قراءة عامة للمنشور فقط والمسودات مخفية؛ عدم مسح تخصيص المستخدم؛ تحديث/حذف الملفات المحملة؛ `min_version`/`latest_version` لتنبيه التحديث؛ اختبار جهازين.
+- **أوفلاين كامل:** كل الشاشات تعمل في الطيران؛ كل النصوص/الصور/الأيقونات/الخطوط مضمّنة؛ تحميل الكل + تحميل تلقائي Wi-Fi مع الحجم؛ المستخدم يبقى مسجلاً offline؛ طابور تعديلات offline مع تحقق السيرفر من الصلاحيات ومعالجة التعارض (إنشاء الحسابات يحتاج إنترنت)؛ رسائل واضحة + بديل محلي للراديو/البث/YouTube/المساعد السحابي؛ Web PWA + service worker.
+- **المراحل:** (1) أساس البيانات Offline-first، (2) حسابات وصلاحيات (`super_admin/admin/editor/user` + أدوار مخصصة + Permissions Matrix + RLS + Edge Function لإنشاء الحسابات + أول super_admin بخطوة موثقة بدون كلمة سر افتراضية)، (3) لوحة `/admin` + CRUD + ترتيب + إعدادات + audit log + Branding (`branding.edit`) + script لتوليد الأيقونة وnative splash، (4) الميديا (رفع/روابط/PDF/YouTube + validation/تقدم/إلغاء/إعادة + تحميل offline)، (5) تحقق الأوفلاين (114 سورة/6236 آية...)، (6) تخصيص واجهة لكل مستخدم، (7) Design system في `lib/core/theme` وتحسين الشاشات (البدء بالرئيسية وقارئ القرآن وعرضهما قبل الباقي)، (8) اختبارات وتوثيق وشرح Supabase وتقليل حجم APK.
+
+## 4. البنية الحالية المهمة
+- `lib/main.dart`: نقطة الدخول (`GoogleFonts.config.allowRuntimeFetching = false`).
+- `lib/core/router/app_router.dart`: المسارات (منها `/assistant`, `/dashboard`).
+- `lib/core/theme/*`: الثيم والخطوط (Amiri).
+- `lib/core/offline/offline_quran_service.dart` + `assets/quran/quran_uthmani.json` + `assets/quran/tafsir_muyassar.json` + `assets/audio/` (تلاوات محفوظة).
+- `lib/core/providers/prayer_providers.dart` + `lib/features/qibla/services/qibla_service.dart`: مصدر مشترك للموقع/المواقيت/القبلة.
+- `lib/core/auth/*` + `lib/core/content/*` + `lib/features/auth/` + `lib/features/admin/screens/admin_dashboard_screen.dart`: نظام الحسابات المحلي القديم ولوحة التحكم (سيُطوّر في المرحلتين 2 و3 مع الحفاظ على عدم كسر التطبيق).
+- `lib/features/assistant/services/islamic_ai_service.dart`: سلسلة الموديلات المجانية + dynamic cooldown + وضع محلي.
+- `lib/features/contact/contact_screen.dart`: صفحة التواصل وبها صورة المطور `assets/images/developer.jpg` (المطور: مهندس اسلام حمدى).
+- `lib/features/*/data/*_data.dart`: المحتوى الحالي hardcoded (المرحلة 1 ستنقله إلى seed).
+- الأصول: `assets/icons/*` (17 أيقونة + app_icon + assistant)، `assets/images/app_banner.png`، `assets/fonts/Amiri-*.ttf`.
 - الواجهات متجاوبة عبر `SliverGridDelegateWithMaxCrossAxisExtent` (لا أعمدة ثابتة للشبكات).
-- بعد أي تغيير: حدّث `CHANGES.md` وشغّل `flutter analyze` و`flutter test`.
+- الاختبارات الحالية: `test/auth_content_test.dart`, `test/offline_test.dart`, `test/qibla_prayer_test.dart`, `test/widget_test.dart` (10 اختبارات ناجحة).
+- **ملاحظة:** `flutter analyze` يعطي 0 errors لكن به warnings/infos قديمة (deprecated `withOpacity`/Material deprecation) — لا تكسر بسببها؛ المطلوب 0 أخطاء compile.
+
+## 5. التشغيل والبناء والاختبار
+**البيئة (Linux):**
+```bash
+export JAVA_HOME=/home/islam/.cache/siraaj-jdk17
+export ANDROID_HOME=/home/islam/Android/Sdk
+export PATH="/home/islam/development/flutter/bin:$JAVA_HOME/bin:$PATH"
+```
+**تشغيل اللاب (Web):**
+```bash
+cd "/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App"
+./run.sh                 # يشغّل build/web على http://127.0.0.1:8080 ويفتح المتصفح
+./run.sh --build         # يعيد بناء web ثم يشغّل
+./run.sh --stop          # يوقف السيرفر
+```
+- خادم الويب يديره `run.sh` عبر `python3 -m http.server 8080 --bind 127.0.0.1 --directory build/web` (PID في `.run.pid` والسجل في `.run.log`).
+**الاختبارات:**
+```bash
+flutter pub get
+flutter analyze          # يجب 0 errors
+flutter test             # كل الاختبارات ناجحة
+```
+**البناء:**
+```bash
+flutter build apk --release    # -> build/app/outputs/flutter-apk/app-release.apk
+flutter build web --release    # -> build/web/
+```
+- **iOS:** الإعدادات محدثة (`pubspec.yaml` = `1.8.0+9`, Info.plist يستخدم `FLUTTER_BUILD_NAME/NUMBER`)، لكن البناء الفعلي يحتاج macOS + Xcode (`flutter build ipa --release`) — غير متاح على Linux. نفس الشيء لـ macOS. Windows يحتاج Windows + VS Build Tools. Linux desktop يحتاج clang/cmake/ninja/pkg-config/GTK3.
+
+## 6. الإصدارات والنسخ
+- الإصدار الحالي: **`1.8.0+9`** (versionName `1.8.0` / versionCode `9`).
+- `releases/`:
+  - `Siraaj-1.8.0+9-android-release.apk` (~76.1MB، SHA-256: `7f1b18d94169663ad19c83f93cdfdeea27df06122fa058f3049bb337e9f8c379`).
+  - `Siraaj-1.8.0+9-web.zip` (~31MB).
+  - `Siraaj-1.8.0+9-source.zip` (~18MB).
+  - `README.md` بتفاصيل كل ملف.
+- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-1.8.0+9-android-release.apk` (النسخ القديمة محذوفة).
+- بعد اي إصدار جديد: احذف النسخ القديمة من `releases/` وسطح المكتب، وحدّث `releases/README.md` و`README.md` و`PLATFORMS.md` و`CHANGES.md` بـ SHA الجديد.
+
+## 7. قرارات ومعلومات مهمة
+- المساعد الذكي مسموح له بالإنترنت: مفاتيح مجانية اختيارية (Gemini 2.5 Flash / Groq Llama 3.3 70B / OpenRouter `openrouter/free`)، وبدون مفتاح LLM7 `gpt-oss:20b` ثم Pollinations (`openai-fast` / GPT-6 Luna) مع dynamic cooldown ووضع محلي احتياطي. لا مفاتيح مكتوبة في الكود.
+- الحساب المحلي القديم: `admin` / `admin123` (يُستبدل في المرحلة 2 بخطوة إعداد موثقة بدون كلمة سر افتراضية؛ لا تعرض بيانات دخول على الشاشة).
+- صورة المطور: `assets/images/developer.jpg` (نسخة من صورة المطور الموجودة في مشروع `canadian_institute_app/assets/images/islam_hamdy.jpg`)؛ إن أرسل المستخدم صورة أحدث استبدلها بنفس الاسم.
+- `Siraaj-App-backup/AGENTS.md` يشير إلى هذا المشروع النشط.
+- تفاصيل خطة المرحلة 1 (Drift، الجداول، الملفات، معايير القبول) في `docs/ROADMAP.md` — **لا تبدأ التنفيذ قبل موافقة المستخدم**.
+
+## 8. عند إعادة فتح الجلسة / الاستئناف
+1. اقرأ هذا الملف و`docs/ROADMAP.md` (قسم الحالة + خطة المرحلة 1).
+2. تحقق من `git branch --show-current` (يجب `feature/siraaj-v2`) و`git status`.
+3. إن وافق المستخدم على المرحلة 1: نفّذ نطاقها فقط، شغّل analyze/test، ابنِ APK/Web، حدّث `CHANGES.md` و`releases/`، اعمل commit، واعرض الملخص وخطوات التجربة ثم توقف.
+4. لا تنتقل لمرحلة تالية إلا بموافقة جديدة من المستخدم.

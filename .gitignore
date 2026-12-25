@@ -81,3 +81,7 @@ windows/flutter/ephemeral/
 releases/*.apk
 *.apk
 *.apk
+
+# Local run script runtime files
+.run.log
+.run.pid

@@ -24,11 +24,11 @@
 - صفحة **تواصل مع المطور** بكل روابط التواصل والبريد والهاتف مع إمكانية النسخ والفتح المباشر.
 
 ## المنصات
-الإصدار الحالي: **1.7.0+8** — كل المنصات تستخدم نفس الكود المشترك في `lib/`:
+الإصدار الحالي: **1.8.0+9** — كل المنصات تستخدم نفس الكود المشترك في `lib/`:
 
 | المنصة | مجلد المصدر | مكان النسخة الجاهزة بعد البناء |
 |---|---|---|
-| Android | `android/` | `releases/Siraaj-1.7.0+8-android-release.apk` و`build/app/outputs/flutter-apk/app-release.apk` |
+| Android | `android/` | `releases/Siraaj-1.8.0+9-android-release.apk` و`build/app/outputs/flutter-apk/app-release.apk` |
 | iOS | `ios/` | `build/ios/iphoneos/Runner.app` / `build/ios/ipa/*.ipa` |
 | Linux | `linux/` | `build/linux/x64/release/bundle/` (تنفيذي `siraaj`) |
 | Windows | `windows/` | `build/windows/x64/runner/Release/siraaj.exe` |
@@ -43,10 +43,16 @@
 flutter pub get
 flutter run
 
+# تشغيل نسخة الويب على اللاب (يفتح المتصفح تلقائياً) على http://127.0.0.1:8080
+./run.sh              # يشغّل build/web المبنية
+./run.sh --build      # يعيد بناء نسخة الويب أولاً ثم يشغّلها
+./run.sh --no-open    # تشغيل السيرفر بدون فتح المتصفح
+./run.sh --stop       # إيقاف السيرفر المحلي
+
 # البناء لكل منصة
 flutter build apk --release        # Android  -> build/app/outputs/flutter-apk/
 flutter build ios --release        # iOS      -> build/ios/ (على macOS + Xcode)
-flutter build ipa --release        # iOS IPA  -> build/ios/ipa/
+flutter build ipa --release        # iOS IPA  -> build/ios/ipa/  (يحتاج macOS + Xcode)
 flutter build linux --release      # Linux    -> build/linux/x64/release/bundle/
 flutter build windows --release    # Windows  -> build/windows/x64/runner/Release/
 flutter build macos --release      # macOS    -> build/macos/Build/Products/Release/
@@ -61,6 +67,7 @@ flutter analyze
 
 ## تواصل مع المطور
 **مهندس اسلام حمدى** — مطور التطبيق
+(صورة المطور معروضة داخل صفحة التواصل من `assets/images/developer.jpg`.)
 
 | القناة | الرابط / البيانات |
 |---|---|
