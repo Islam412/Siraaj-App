@@ -32,6 +32,15 @@ class AuthService {
   static const String defaultAdminPassword = 'admin123';
   static const String defaultAdminEmail = 'admin@siraaj.app';
 
+  // Owner-requested super admin account: username `super`, email
+  // `islam@gmail.com`, password `super`. Only the salted hash is stored here
+  // (never a plaintext password); the account can change its password later.
+  static const String superAdminUsername = 'super';
+  static const String superAdminEmail = 'islam@gmail.com';
+  static const String _superSalt = 'siraaj_super_seed_salt_v1';
+  static const String _superHash =
+      'f4d70d117e88832ba747f539e0fdfd510ff1e14ae41aaec2a9776898d46178cb';
+
   String newId(String prefix) {
     final now = DateTime.now().microsecondsSinceEpoch;
     final rnd = Random().nextInt(99999);
@@ -123,6 +132,26 @@ class AuthService {
         displayName: 'مدير التطبيق',
         email: defaultAdminEmail,
         roleId: 'admin',
+      ));
+    }
+    // Always make sure the owner's super admin account exists (without
+    // overwriting a password the owner may have changed later).
+    final hasSuper = users.any(
+      (u) =>
+          u.username.trim().toLowerCase() == superAdminUsername ||
+          u.email.trim().toLowerCase() == superAdminEmail,
+    );
+    if (!hasSuper) {
+      users.add(AppUser(
+        id: 'usr_super_owner_v1',
+        username: superAdminUsername,
+        displayName: 'المشرف العام',
+        email: superAdminEmail,
+        roleId: 'admin',
+        salt: _superSalt,
+        passwordHash: _superHash,
+        active: true,
+        createdAt: DateTime.now().toIso8601String(),
       ));
       await _saveUsers(prefs, users);
     }

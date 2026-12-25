@@ -85,3 +85,6 @@ releases/*.apk
 # Local run script runtime files
 .run.log
 .run.pid
+
+# Local sync server database
+/data/

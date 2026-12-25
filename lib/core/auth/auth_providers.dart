@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../content/content_providers.dart';
+import '../sync/sync_client.dart';
+import '../sync/sync_client_provider.dart';
 import 'auth_models.dart';
 import 'auth_service.dart';
 
@@ -68,10 +73,13 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final AuthService _service;
+  final Ref? _ref;
 
-  AuthNotifier(this._service) : super(const AuthState()) {
+  AuthNotifier(this._service, [this._ref]) : super(const AuthState()) {
     _init();
   }
+
+  SyncClient? get _sync => _ref?.read(syncClientProvider);
 
   Future<void> _init() async {
     final snap = await _service.load();
@@ -133,8 +141,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void _validatePassword(String password) {
-    if (password.length < 6) {
-      _fail('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+    if (password.length < 4) {
+      _fail('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
     }
   }
 
@@ -142,6 +150,124 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final value = email.trim();
     if (value.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
       _fail('صيغة البريد الإلكتروني غير صحيحة');
+    }
+  }
+
+  Future<void> _enqueue(
+    String collection,
+    String op,
+    String id,
+    Map<String, dynamic>? data,
+  ) async {
+    await _sync?.enqueue(
+      collection: collection,
+      op: op,
+      id: id,
+      data: data,
+    );
+  }
+
+  /// Applies a full state snapshot received from the sync server.
+  Future<void> applySyncedState({
+    required List<Map<String, dynamic>> users,
+    required List<Map<String, dynamic>> roles,
+    Map<String, dynamic>? settings,
+  }) async {
+    if (users.isEmpty) return;
+    final parsedUsers = users.map(AppUser.fromJson).toList();
+    final parsedRoles = roles.map(AppRole.fromJson).toList();
+    if (!parsedRoles.any((r) => r.id == 'admin')) {
+      parsedRoles.add(AppRole.adminRole());
+    }
+    if (!parsedRoles.any((r) => r.id == 'user')) {
+      parsedRoles.add(AppRole.regularRole());
+    }
+    final currentId = state.currentUser?.id;
+    AppUser? nextCurrent;
+    if (currentId != null) {
+      for (final user in parsedUsers) {
+        if (user.id == currentId && user.active) {
+          nextCurrent = user;
+          break;
+        }
+      }
+    }
+    final nextSettings = settings != null
+        ? AppSettings.fromJson(settings)
+        : state.settings;
+
+    await _service.saveUsers(parsedUsers);
+    await _service.saveRoles(parsedRoles);
+    await _service.saveSettings(nextSettings);
+    if (currentId != null && nextCurrent == null) {
+      await _service.saveSession(null);
+    }
+    if (!mounted) return;
+    state = state.copyWith(
+      initialized: true,
+      users: parsedUsers,
+      roles: parsedRoles,
+      settings: nextSettings,
+      currentUser: nextCurrent,
+      clearUser: nextCurrent == null,
+    );
+  }
+
+  Future<void> _applyServerAuthResult(
+    SyncLoginResult result, {
+    AppUser? userOverride,
+  }) async {
+    final remoteState = result.state;
+    final rawUsers = remoteState['users'];
+    final rawRoles = remoteState['roles'];
+    final settings = remoteState['settings'];
+    if (rawUsers is List && rawRoles is List) {
+      await applySyncedState(
+        users: rawUsers
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList(),
+        roles: rawRoles
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList(),
+        settings:
+            settings is Map ? Map<String, dynamic>.from(settings) : null,
+      );
+    }
+    final rawContent = remoteState;
+    if (_ref != null && rawContent['announcements'] is List) {
+      List<Map<String, String>> norm(dynamic value) {
+        if (value is! List) return const [];
+        return value
+            .whereType<Map>()
+            .map((e) => e.map((k, v) => MapEntry('$k', '$v')))
+            .toList();
+      }
+
+      await _ref!.read(contentProvider.notifier).applyRemoteContent(
+            announcements: norm(rawContent['announcements']),
+            hadiths: norm(rawContent['hadiths']),
+            azkar: norm(rawContent['azkar']),
+          );
+    }
+    if (userOverride != null) {
+      await _service.saveSession(userOverride.id);
+      if (mounted) {
+        state = state.copyWith(currentUser: userOverride, clearUser: false);
+      }
+    }
+  }
+
+  Future<void> _tryServerLogin(String identifier, String password) async {
+    final client = _sync;
+    if (client == null) return;
+    try {
+      final url = await client.syncUrl();
+      if (url.isEmpty) return;
+      await client.login(identifier: identifier, password: password);
+    } catch (_) {
+      // Offline/local login still works without a server token.
     }
   }
 
@@ -158,15 +284,40 @@ class AuthNotifier extends StateNotifier<AuthState> {
         break;
       }
     }
-    if (found == null || !_service.verifyPassword(found, password)) {
-      _fail('اسم المستخدم أو كلمة المرور غير صحيحة');
+    if (found != null && _service.verifyPassword(found, password)) {
+      if (!found.active) {
+        _fail('هذا الحساب موقوف من قِبل الإدارة');
+      }
+      await _service.saveSession(found.id);
+      state = state.copyWith(currentUser: found);
+      // Fetch a sync token in the background so the local login is instant
+      // even when the sync server is unreachable.
+      unawaited(_tryServerLogin(identifier, password));
+      return found;
     }
-    if (!found!.active) {
-      _fail('هذا الحساب موقوف من قِبل الإدارة');
+
+    // Local login failed: if a sync server is configured, try it. This lets a
+    // fresh device sign in with users created on another device.
+    final client = _sync;
+    if (client != null) {
+      try {
+        final url = await client.syncUrl();
+        if (url.isNotEmpty) {
+          final result = await client.login(
+            identifier: identifier,
+            password: password,
+          );
+          final remoteUser = AppUser.fromJson(result.user);
+          await _applyServerAuthResult(result, userOverride: remoteUser);
+          return remoteUser;
+        }
+      } on SyncException catch (e) {
+        if (e.statusCode != null) _fail(e.message);
+      } catch (_) {
+        // Fall through to the local error message.
+      }
     }
-    await _service.saveSession(found.id);
-    state = state.copyWith(currentUser: found);
-    return found;
+    _fail('اسم المستخدم أو كلمة المرور غير صحيحة');
   }
 
   Future<AppUser> signup({
@@ -184,6 +335,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (_usernameTaken(username)) _fail('اسم المستخدم مستخدم بالفعل');
     if (_emailTaken(email)) _fail('البريد الإلكتروني مستخدم بالفعل');
 
+    final client = _sync;
+    if (client != null) {
+      final url = await client.syncUrl();
+      if (url.isNotEmpty) {
+        try {
+          final result = await client.signup(
+            username: username.trim(),
+            password: password,
+            displayName: displayName.trim().isEmpty
+                ? username.trim()
+                : displayName.trim(),
+            email: email.trim(),
+          );
+          final user = AppUser.fromJson(result.user);
+          await _applyServerAuthResult(result, userOverride: user);
+          return user;
+        } on SyncException catch (e) {
+          if (e.network) {
+            _fail('إنشاء الحساب يحتاج اتصالاً بخادم المزامنة');
+          }
+          _fail(e.message);
+        }
+      }
+    }
+
     final user = _service.buildUser(
       username: username,
       password: password,
@@ -200,6 +376,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     await _service.saveSession(null);
+    await _sync?.clearToken();
     state = state.copyWith(clearUser: true);
   }
 
@@ -235,6 +412,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final users = [...state.users, user];
     await _service.saveUsers(users);
     state = state.copyWith(users: users);
+    await _enqueue('users', 'upsert', user.id, user.toJson());
     return user;
   }
 
@@ -293,6 +471,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } else {
       state = state.copyWith(users: users);
     }
+    await _enqueue('users', 'upsert', target.id, target.toJson());
   }
 
   Future<void> deleteUser(String userId) async {
@@ -314,6 +493,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } else {
       state = state.copyWith(users: users);
     }
+    await _enqueue('users', 'delete', userId, null);
   }
 
   Future<void> saveRole(AppRole role) async {
@@ -343,6 +523,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     await _service.saveRoles(roles);
     state = state.copyWith(roles: roles);
+    await _enqueue('roles', 'upsert', normalized.id, normalized.toJson());
   }
 
   Future<void> deleteRole(String roleId) async {
@@ -353,12 +534,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (role == null) _fail('الدور غير موجود');
     if (role!.builtIn) _fail('لا يمكن حذف الأدوار الأساسية');
     final roles = state.roles.where((r) => r.id != roleId).toList();
+    final affectedIds = state.users
+        .where((u) => u.roleId == roleId)
+        .map((u) => u.id)
+        .toSet();
     final users = state.users
         .map((u) => u.roleId == roleId ? u.copyWith(roleId: 'user') : u)
         .toList();
     await _service.saveRoles(roles);
     await _service.saveUsers(users);
     state = state.copyWith(roles: roles, users: users);
+    await _enqueue('roles', 'delete', roleId, null);
+    for (final user in users) {
+      if (affectedIds.contains(user.id)) {
+        await _enqueue('users', 'upsert', user.id, user.toJson());
+      }
+    }
   }
 
   AppRole createEmptyRole() => AppRole(
@@ -374,10 +565,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     await _service.saveSettings(settings);
     state = state.copyWith(settings: settings);
+    await _enqueue('settings', 'upsert', 'app', settings.toJson());
   }
 }
 
 final authProvider =
     StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.read(authServiceProvider));
+  return AuthNotifier(ref.read(authServiceProvider), ref);
 });

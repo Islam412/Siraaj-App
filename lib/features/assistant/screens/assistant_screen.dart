@@ -1,13 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../reminders/providers/reminders_provider.dart';
+import '../services/assistant_command_service.dart';
 import '../services/islamic_ai_service.dart';
 
 class _ChatMessage {
@@ -52,8 +57,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<_ChatMessage> _messages = [];
+  final stt.SpeechToText _speech = stt.SpeechToText();
   bool _sending = false;
   bool _loadingHistory = true;
+  bool _speechInitialized = false;
+  bool _listening = false;
 
   @override
   void initState() {
@@ -66,9 +74,135 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
   @override
   void dispose() {
+    unawaited(_speech.stop());
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleListening() async {
+    if (_listening) {
+      try {
+        await _speech.stop();
+      } catch (_) {}
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    try {
+      if (!_speechInitialized) {
+        _speechInitialized = await _speech.initialize(
+          onStatus: (status) {
+            if (mounted &&
+                (status == 'done' ||
+                    status == 'notListening' ||
+                    status == 'unavailable')) {
+              setState(() => _listening = false);
+            }
+          },
+          onError: (error) {
+            if (mounted) setState(() => _listening = false);
+            if (mounted && error.permanent) {
+              _speechInitialized = false;
+            }
+          },
+        );
+      }
+      if (!_speechInitialized) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'التعرف على الصوت غير متاح على هذا الجهاز حالياً',
+                style: GoogleFonts.amiri(),
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _listening = true);
+      await _speech.listen(
+        localeId: 'ar_SA',
+        listenFor: const Duration(seconds: 20),
+        pauseFor: const Duration(seconds: 3),
+        partialResults: true,
+        cancelOnError: true,
+        onResult: (result) {
+          if (!mounted) return;
+          final words = result.recognizedWords.trim();
+          _controller.text = words;
+          _controller.selection = TextSelection.fromPosition(
+            TextPosition(offset: _controller.text.length),
+          );
+          setState(() {});
+          if (result.finalResult && words.isNotEmpty) {
+            unawaited(_speech.stop());
+            setState(() => _listening = false);
+            _sendMessage(words);
+          }
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _listening = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر بدء الإدخال الصوتي، تأكد من إذن الميكروفون',
+              style: GoogleFonts.amiri(),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<({String reply, String? route})> _executeCommand(
+    AssistantCommand command,
+  ) async {
+    switch (command.type) {
+      case AssistantActionType.setTheme:
+        final notifier = ref.read(themeModeProvider.notifier);
+        if (command.themeMode == 'toggle') {
+          notifier.toggleTheme();
+        } else {
+          await notifier.setThemeMode(
+            command.themeMode == 'dark' ? ThemeMode.dark : ThemeMode.light,
+          );
+        }
+        return (reply: command.reply, route: null);
+      case AssistantActionType.adhanOn:
+        final granted = await ref
+            .read(remindersProvider.notifier)
+            .setAdhanEnabled(true);
+        return (
+          reply: granted
+              ? command.reply
+              : '${command.reply}\nملاحظة: لم يتم منح إذن الإشعارات بعد، يمكنك السماح به من إعدادات الجهاز أو من شاشة الأذان والتذكيرات.',
+          route: null,
+        );
+      case AssistantActionType.adhanOff:
+        await ref.read(remindersProvider.notifier).setAdhanEnabled(false);
+        return (reply: command.reply, route: null);
+      case AssistantActionType.addReminder:
+        final text = command.reminderText;
+        if (text == null || text.trim().isEmpty) {
+          return (reply: command.reply, route: null);
+        }
+        await ref.read(remindersProvider.notifier).addCustomReminder(
+              text: text,
+              intervalMinutes: command.intervalMinutes ?? 60,
+              soundId: command.soundId ?? 'chime_golden',
+              enabled: true,
+            );
+        return (
+          reply:
+              '${command.reply}\nيمكنك تعديله أو إيقافه أو تغيير صوته من شاشة الأذان والتذكيرات.',
+          route: null,
+        );
+      case AssistantActionType.navigate:
+        return (reply: command.reply, route: command.route);
+    }
   }
 
   Future<void> _loadHistory() async {
@@ -135,6 +269,33 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       _sending = true;
     });
     _scrollToBottom();
+
+    final command = AssistantCommandService.parse(text);
+    if (command != null) {
+      final result = await _executeCommand(command);
+      if (!mounted) return;
+      setState(() {
+        _messages.add(
+          _ChatMessage(
+            isUser: false,
+            text: result.reply,
+            provider: 'تحكم في التطبيق',
+          ),
+        );
+        _sending = false;
+      });
+      await _saveHistory();
+      _scrollToBottom();
+      if (result.route != null && mounted) {
+        final route = result.route!;
+        if (route == '/') {
+          context.go(route);
+        } else {
+          context.push(route);
+        }
+      }
+      return;
+    }
 
     try {
       final reply = await _service.ask(message: text, history: history);
@@ -504,7 +665,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'اسألني عن أساسيات الإسلام، الأدعية، الأذكار، أو أي تذكير يعينك على الخير.'
+                'اسألني عن أساسيات الإسلام، الأدعية، والأذكار، أو اطلب مني التحكم في التطبيق.'
+                '\nجرّب: «افتح قسم القرآن»، «فعّل الوضع الليلي»، «فعّل الأذان»، أو «ذكرني كل ساعة بسبحان الله وبحمده».'
                 '\nالمساعد مربوط بموديل مجاني بدون مفتاح (LLM7/Pollinations)، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
                 textAlign: TextAlign.center,
                 style:
@@ -791,7 +953,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: _listening ? 'إيقاف الاستماع' : 'الإدخال الصوتي',
+                  onPressed: _sending ? null : _toggleListening,
+                  icon: Icon(
+                    _listening ? Icons.stop_circle_rounded : Icons.mic_rounded,
+                    color: _listening ? Colors.redAccent : gold,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 2),
                 SizedBox(
                   width: 48,
                   height: 48,
