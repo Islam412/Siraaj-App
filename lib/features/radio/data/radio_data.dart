@@ -8,6 +8,7 @@ class RadioStation {
   final String flagEmoji;
   final bool isLive;
   final String? alternativeUrl;
+  final String? assetPath;
 
   const RadioStation({
     required this.id,
@@ -19,10 +20,23 @@ class RadioStation {
     required this.flagEmoji,
     this.isLive = true,
     this.alternativeUrl,
+    this.assetPath,
   });
 }
 
 class RadioData {
+  /// Fully offline recitations bundled inside the app (no internet needed).
+  static const List<RadioStation> offlineStations = [
+    RadioStation(id: 'off1', name: 'تلاوة سورة الفاتحة', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/1.mp3'),
+    RadioStation(id: 'off2', name: 'تلاوة سورة الإخلاص', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/112.mp3'),
+    RadioStation(id: 'off3', name: 'تلاوة سورة الفلق', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/113.mp3'),
+    RadioStation(id: 'off4', name: 'تلاوة سورة الناس', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/114.mp3'),
+    RadioStation(id: 'off5', name: 'تلاوة سورة الكوثر', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/108.mp3'),
+    RadioStation(id: 'off6', name: 'تلاوة سورة العصر', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/103.mp3'),
+    RadioStation(id: 'off7', name: 'تلاوة سورة النصر', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/110.mp3'),
+    RadioStation(id: 'off8', name: 'تلاوة سورة الكافرون', country: 'أوفلاين', city: 'محفوظة على الجهاز', mosque: 'مشاري راشد العفاسي', streamUrl: '', flagEmoji: '🎧', isLive: false, assetPath: 'audio/surahs/109.mp3'),
+  ];
+
   static const List<RadioStation> stations = [
     // السعودية - روابط موثوقة
     RadioStation(
@@ -266,6 +280,8 @@ class RadioData {
   ];
 
   static List<RadioStation> getStationsByCountry(String country) {
+    if (country == 'أوفلاين') return offlineStations;
+    if (country == 'الكل') return [...offlineStations, ...stations];
     return stations.where((s) => s.country == country).toList();
   }
 

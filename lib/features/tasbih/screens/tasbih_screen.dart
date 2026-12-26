@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
+import '../../../core/responsive/responsive.dart';
+
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
 
@@ -16,12 +18,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
   int _totalCount = 0;
   int _selectedIndex = 0;
   List<Map<String, dynamic>> _customAzkar = [];
-  
+
   final List<Map<String, dynamic>> _defaultAzkar = [
     {
       'text': 'سُبْحَانَ اللَّهِ',
       'translation': 'SubhanAllah',
-      'virtue': 'من قالها مائة مرة حين يأوي إلى فراشه، غُفرت له ذنوبه وإن كانت مثل زبد البحر',
+      'virtue':
+          'من قالها مائة مرة حين يأوي إلى فراشه، غُفرت له ذنوبه وإن كانت مثل زبد البحر',
       'target': 33,
     },
     {
@@ -74,7 +77,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
     },
   ];
 
-  List<Map<String, dynamic>> get _allAzkar => [..._defaultAzkar, ..._customAzkar];
+  List<Map<String, dynamic>> get _allAzkar =>
+      [..._defaultAzkar, ..._customAzkar];
 
   @override
   void initState() {
@@ -84,7 +88,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     final customAzkarJson = prefs.getStringList('custom_azkar') ?? [];
     setState(() {
       _customAzkar = customAzkarJson.map((json) {
@@ -105,12 +109,12 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
   Future<void> _saveData() async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     final customAzkarJson = _customAzkar.map((zikr) {
       return jsonEncode(zikr);
     }).toList();
     await prefs.setStringList('custom_azkar', customAzkarJson);
-    
+
     await prefs.setInt('tasbih_selected_index', _selectedIndex);
     await prefs.setInt('tasbih_count', _count);
     await prefs.setInt('tasbih_total_count', _totalCount);
@@ -140,11 +144,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFFB8922A), size: 30),
+            const Icon(Icons.check_circle, color: Color(0xFFB8922A), size: 28),
             const SizedBox(width: 10),
-            Text(
-              'ما شاء الله!',
-              style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            Expanded(
+              child: Text(
+                'ما شاء الله!',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.amiri(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -159,7 +170,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
               Navigator.pop(context);
               _moveToNextZikr();
             },
-            child: Text('التالي', style: GoogleFonts.amiri(color: const Color(0xFFB8922A), fontWeight: FontWeight.bold)),
+            child: Text('التالي',
+                style: GoogleFonts.amiri(
+                    color: const Color(0xFFB8922A),
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -171,15 +185,14 @@ class _TasbihScreenState extends State<TasbihScreen> {
     if (nextIndex >= _allAzkar.length) {
       nextIndex = 0;
     }
-    
+
     setState(() {
       _selectedIndex = nextIndex;
       _count = 0;
     });
-    
+
     _saveData();
-    
-    final currentZikr = _allAzkar[_selectedIndex];
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -220,7 +233,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Text(
           'إضافة ذكر جديد',
-          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+          style: GoogleFonts.amiri(
+              fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -234,7 +248,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 maxLines: 2,
               ),
@@ -247,7 +262,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 maxLines: 3,
               ),
@@ -260,7 +276,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 keyboardType: TextInputType.number,
               ),
@@ -270,7 +287,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+            child:
+                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -281,18 +299,21 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   'virtue': virtueController.text,
                   'target': int.tryParse(targetController.text) ?? 33,
                 };
-                
+
                 setState(() {
                   _customAzkar.add(newZikr);
                   _selectedIndex = _allAzkar.length - 1;
                   _count = 0;
                 });
-                
+
                 _saveData();
                 Navigator.pop(context);
               }
             },
-            child: Text('إضافة', style: GoogleFonts.amiri(color: const Color(0xFFB8922A), fontWeight: FontWeight.bold)),
+            child: Text('إضافة',
+                style: GoogleFonts.amiri(
+                    color: const Color(0xFFB8922A),
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -303,7 +324,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final zikr = _customAzkar[index - _defaultAzkar.length];
     final textController = TextEditingController(text: zikr['text']);
     final virtueController = TextEditingController(text: zikr['virtue'] ?? '');
-    final targetController = TextEditingController(text: zikr['target'].toString());
+    final targetController =
+        TextEditingController(text: zikr['target'].toString());
 
     showDialog(
       context: context,
@@ -312,7 +334,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Text(
           'تعديل الذكر',
-          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+          style: GoogleFonts.amiri(
+              fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -326,7 +349,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 maxLines: 2,
               ),
@@ -339,7 +363,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 maxLines: 3,
               ),
@@ -352,7 +377,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   labelStyle: GoogleFonts.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 keyboardType: TextInputType.number,
               ),
@@ -362,7 +388,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+            child:
+                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -379,7 +406,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 Navigator.pop(context);
               }
             },
-            child: Text('حفظ', style: GoogleFonts.amiri(color: const Color(0xFFB8922A), fontWeight: FontWeight.bold)),
+            child: Text('حفظ',
+                style: GoogleFonts.amiri(
+                    color: const Color(0xFFB8922A),
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -394,11 +424,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            const Icon(Icons.warning, color: Colors.amber, size: 28),
+            const Icon(Icons.warning, color: Colors.amber, size: 26),
             const SizedBox(width: 10),
-            Text(
-              'حذف الذكر',
-              style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+            Expanded(
+              child: Text(
+                'حذف الذكر',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.amiri(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -409,7 +446,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+            child:
+                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -422,15 +460,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
               });
               _saveData();
               Navigator.pop(context);
-              
+
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('تم حذف الذكر', style: GoogleFonts.amiri(fontSize: 16)),
+                  content: Text('تم حذف الذكر',
+                      style: GoogleFonts.amiri(fontSize: 16)),
                   backgroundColor: Colors.green,
                 ),
               );
             },
-            child: Text('حذف', style: GoogleFonts.amiri(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: Text('حذف',
+                style: GoogleFonts.amiri(
+                    color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -444,8 +485,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => Container(
+      builder: (sheetContext) => ResponsiveSheetBody(
         padding: const EdgeInsets.all(20),
+        maxWidth: 520,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -460,7 +502,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
             const SizedBox(height: 20),
             ListTile(
               leading: const Icon(Icons.edit, color: Color(0xFFB8922A)),
-              title: Text('تعديل', style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
+              title: Text('تعديل',
+                  style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _showEditZikrDialog(index);
@@ -468,7 +511,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.red),
-              title: Text('حذف', style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
+              title: Text('حذف',
+                  style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _showDeleteZikrDialog(index);
@@ -491,7 +535,12 @@ class _TasbihScreenState extends State<TasbihScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
-        title: Text('المسبحة', style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold)),
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.touch_app_rounded,
+          iconColor: Color(0xFFB8922A),
+          title: 'المسبحة',
+          fontSize: 22,
+        ),
         centerTitle: true,
         actions: [
           IconButton(
@@ -504,224 +553,270 @@ class _TasbihScreenState extends State<TasbihScreen> {
       body: Column(
         children: [
           Container(
-            height: 100,
+            width: double.infinity,
             color: const Color(0xFF132033),
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              itemCount: _allAzkar.length,
-              itemBuilder: (context, index) {
-                final isSelected = index == _selectedIndex;
-                final zikr = _allAzkar[index];
-                final isCustom = index >= _defaultAzkar.length;
-                
-                return GestureDetector(
-                  onTap: () => _selectZikr(index),
-                  onLongPress: isCustom ? () => _showManageZikrDialog(index) : null,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF1565A8) : Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(
-                        color: isSelected ? const Color(0xFFB8922A) : Colors.white.withOpacity(0.3),
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          zikr['text'] as String,
-                          style: GoogleFonts.amiri(
-                            fontSize: 16,
-                            color: isSelected ? Colors.white : Colors.white70,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                        if (isCustom) ...[
-                          const SizedBox(width: 5),
-                          Icon(
-                            Icons.edit,
-                            size: 14,
-                            color: isSelected ? Colors.white.withOpacity(0.7) : Colors.white.withOpacity(0.4),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Text(
-                    'المسبحة الإلكترونية',
-                    style: GoogleFonts.amiri(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFFB8922A),
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        width: 280,
-                        height: 280,
-                        child: CircularProgressIndicator(
-                          value: progress > 1 ? 1 : progress,
-                          strokeWidth: 8,
-                          backgroundColor: Colors.white.withOpacity(0.1),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFB8922A)),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: _incrementCount,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                  child: Row(
+                    children: List.generate(_allAzkar.length, (index) {
+                      final isSelected = index == _selectedIndex;
+                      final zikr = _allAzkar[index];
+                      final isCustom = index >= _defaultAzkar.length;
+                      return GestureDetector(
+                        onTap: () => _selectZikr(index),
+                        onLongPress: isCustom
+                            ? () => _showManageZikrDialog(index)
+                            : null,
                         child: Container(
-                          width: 180,
-                          height: 180,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 9),
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF1565A8), Color(0xFF2180CC)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                            color: isSelected
+                                ? const Color(0xFF1565A8)
+                                : Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFFB8922A)
+                                  : Colors.white.withOpacity(0.3),
+                              width: 2,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF1565A8).withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                '$_count',
-                                style: GoogleFonts.amiri(
-                                  fontSize: 64,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Text(
-                                'اضغط',
-                                style: GoogleFonts.amiri(
-                                  fontSize: 18,
-                                  color: Colors.white.withOpacity(0.9),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          currentZikr['text'] as String,
-                          style: GoogleFonts.amiri(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            height: 1.8,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        if (currentZikr['virtue'] != null && (currentZikr['virtue'] as String).isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFB8922A).withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.info_outline, color: Color(0xFFB8922A)),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'فضل الذكر:',
-                                        style: GoogleFonts.amiri(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: const Color(0xFFB8922A),
-                                        ),
-                                      ),
-                                      Text(
-                                        currentZikr['virtue'] as String,
-                                        style: GoogleFonts.amiri(
-                                          fontSize: 14,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
+                              ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 180),
+                                child: Text(
+                                  zikr['text'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.amiri(
+                                    fontSize: 16,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.white70,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                                   ),
                                 ),
+                              ),
+                              if (isCustom) ...[
+                                const SizedBox(width: 5),
+                                Icon(
+                                  Icons.edit,
+                                  size: 14,
+                                  color: isSelected
+                                      ? Colors.white.withOpacity(0.7)
+                                      : Colors.white.withOpacity(0.4),
+                                ),
                               ],
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: Responsive.pageInsets(context, top: 20, bottom: 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Column(
+                    children: [
+                      Text(
+                        'المسبحة الإلكترونية',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.amiri(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFFB8922A),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Builder(builder: (context) {
+                        final diameter = (Responsive.width(context) - 80)
+                            .clamp(180.0, 280.0);
+                        final inner = diameter * 0.64;
+                        final countSize = diameter < 220 ? 48.0 : 64.0;
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: diameter,
+                              height: diameter,
+                              child: CircularProgressIndicator(
+                                value: progress > 1 ? 1 : progress,
+                                strokeWidth: 8,
+                                backgroundColor: Colors.white.withOpacity(0.1),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Color(0xFFB8922A)),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _incrementCount,
+                              child: Container(
+                                width: inner,
+                                height: inner,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF1565A8),
+                                      Color(0xFF2180CC)
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF1565A8)
+                                          .withOpacity(0.4),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 10),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      '$_count',
+                                      style: GoogleFonts.amiri(
+                                        fontSize: countSize,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      'اضغط',
+                                      style: GoogleFonts.amiri(
+                                        fontSize: 18,
+                                        color: Colors.white.withOpacity(0.9),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                      const SizedBox(height: 24),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                              color: const Color(0xFFB8922A).withOpacity(0.3)),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              currentZikr['text'] as String,
+                              style: GoogleFonts.amiri(
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                height: 1.8,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            if (currentZikr['virtue'] != null &&
+                                (currentZikr['virtue'] as String)
+                                    .isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color(0xFFB8922A).withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.info_outline,
+                                        color: Color(0xFFB8922A)),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'فضل الذكر:',
+                                            style: GoogleFonts.amiri(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              color: const Color(0xFFB8922A),
+                                            ),
+                                          ),
+                                          Text(
+                                            currentZikr['virtue'] as String,
+                                            style: GoogleFonts.amiri(
+                                              fontSize: 14,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$target / $_count',
+                            style: GoogleFonts.amiri(
+                              fontSize: 20,
+                              color: const Color(0xFFB8922A),
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$target / $_count',
-                        style: GoogleFonts.amiri(
-                          fontSize: 20,
-                          color: const Color(0xFFB8922A),
-                          fontWeight: FontWeight.bold,
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        onPressed: _resetCount,
+                        icon: const Icon(Icons.refresh),
+                        label: Text('إعادة',
+                            style: GoogleFonts.amiri(fontSize: 16)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white.withOpacity(0.1),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 30, vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-
-                  ElevatedButton.icon(
-                    onPressed: _resetCount,
-                    icon: const Icon(Icons.refresh),
-                    label: Text('إعادة', style: GoogleFonts.amiri(fontSize: 16)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white.withOpacity(0.1),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

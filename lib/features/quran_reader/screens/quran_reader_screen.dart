@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
+
+import '../../../core/offline/offline_quran_service.dart';
+import '../../../core/responsive/responsive.dart';
 
 class QuranReaderScreen extends StatefulWidget {
   const QuranReaderScreen({super.key});
@@ -24,7 +25,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   String _selectedTafsir = 'ar.muyassar';
   int _currentPlayingAyah = -1;
   double _fontSize = 36.0; // حجم الخط الافتراضي
-  
+
   final List<Map<String, String>> _reciters = [
     {'name': 'مشاري راشد العفاسي', 'identifier': 'ar.alafasy'},
     {'name': 'عبد الرحمن السديس', 'identifier': 'ar.sudais'},
@@ -40,10 +41,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   ];
 
   final List<Map<String, String>> _availableTafsirs = [
-    {'name': 'التفسير الميسر', 'id': 'ar.muyassar'},
-    {'name': 'تفسير الجلالين', 'id': 'ar.jalalayn'},
-    {'name': 'تفسير السعدي', 'id': 'ar.saadi'},
-    {'name': 'تفسير ابن كثير', 'id': 'ar.katheer'},
+    {'name': 'التفسير الميسر (أوفلاين)', 'id': 'ar.muyassar'},
   ];
 
   @override
@@ -54,18 +52,15 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final response = await http.get(Uri.parse('https://api.alquran.cloud/v1/surah'));
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _surahs = data['data'];
-          _isLoading = false;
-        });
-        _loadAyahsAndTafsir(1);
-      }
+      final surahs = await OfflineQuranService.surahList();
+      if (!mounted) return;
+      setState(() {
+        _surahs = surahs;
+        _isLoading = false;
+      });
+      await _loadAyahsAndTafsir(1);
     } catch (e) {
-      print('Error loading surahs: $e');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -76,52 +71,61 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
       _isPlaying = false;
       _currentPlayingAyah = -1;
     });
-    
+
     try {
-      final reciterId = _reciters.firstWhere((r) => r['name'] == _selectedReciter)['identifier'];
-      final response = await http.get(
-        Uri.parse('https://api.alquran.cloud/v1/surah/$surahNumber/editions/quran-uthmani,$reciterId,$_selectedTafsir'),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        setState(() {
-          _ayahs = data['data'][0]['ayahs'];
-          _recitationData = data['data'][1]['ayahs']; // بيانات التلاوة
-          _tafsirs = data['data'][2]['ayahs'];
-          _isLoading = false;
-        });
-      }
+      final localAyahs = await OfflineQuranService.ayahs(surahNumber);
+      final localTafsirs = await OfflineQuranService.tafsirAyahs(surahNumber);
+      if (!mounted) return;
+      setState(() {
+        _ayahs = localAyahs;
+        _recitationData = [];
+        _tafsirs = localTafsirs;
+        _isLoading = false;
+      });
     } catch (e) {
-      print('Error loading ayahs: $e');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('تعذر تحميل السورة من الملفات المحلية',
+                  style: GoogleFonts.amiri())),
+        );
+      }
     }
   }
 
   Future<void> _playAyah(int ayahIndex) async {
     try {
-      final audioUrl = _recitationData[ayahIndex]['audio'];
-      
-      if (audioUrl == null || audioUrl.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('التلاوة غير متاحة', style: GoogleFonts.amiri()), backgroundColor: Colors.orange),
-        );
+      final ayahNo =
+          (_ayahs[ayahIndex]['numberInSurah'] as int?) ?? (ayahIndex + 1);
+      final assetPath =
+          OfflineQuranService.audioAssetFor(_currentSurah, ayahNo);
+      if (assetPath == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'التلاوة الصوتية المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). النص والتفسير متاحان لكل القرآن بدون إنترنت.',
+                style: GoogleFonts.amiri(),
+              ),
+              backgroundColor: const Color(0xFFB8922A),
+            ),
+          );
+        }
         return;
       }
-      
-      print('Playing: $audioUrl');
-      
+
       if (_isPlaying && _currentPlayingAyah == ayahIndex) {
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
         await _audioPlayer.stop();
-        await _audioPlayer.play(UrlSource(audioUrl));
+        await _audioPlayer.play(AssetSource(assetPath));
         setState(() {
           _isPlaying = true;
           _currentPlayingAyah = ayahIndex;
         });
-        
+
         _audioPlayer.onPlayerComplete.listen((_) {
           if (mounted) {
             setState(() {
@@ -132,30 +136,37 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         });
       }
     } catch (e) {
-      print('Error playing audio: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ في التشغيل', style: GoogleFonts.amiri()), backgroundColor: Colors.red),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('تعذر تشغيل التلاوة المحفوظة',
+                  style: GoogleFonts.amiri()),
+              backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
   void _showTafsirDialog(int ayahIndex) {
     if (_tafsirs.isEmpty || ayahIndex >= _tafsirs.length) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('التفسير غير متوفر', style: GoogleFonts.amiri())),
+        SnackBar(
+            content: Text('التفسير غير متوفر', style: GoogleFonts.amiri())),
       );
       return;
     }
-    
+
     final tafsir = _tafsirs[ayahIndex]['text'];
     final ayahNumber = _ayahs[ayahIndex]['numberInSurah'];
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF132033),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Container(
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => ResponsiveSheetBody(
         padding: const EdgeInsets.all(24),
+        maxWidth: 640,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -164,7 +175,9 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
               child: Container(
                 width: 50,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(2)),
               ),
             ),
             const SizedBox(height: 20),
@@ -172,11 +185,21 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: const Color(0xFFB8922A).withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
-                  child: Text('$ayahNumber', style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A))),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Text('$ayahNumber',
+                      style: GoogleFonts.amiri(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFFB8922A))),
                 ),
                 const Spacer(),
-                Text('التفسير', style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A))),
+                Text('التفسير',
+                    style: GoogleFonts.amiri(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFB8922A))),
               ],
             ),
             const SizedBox(height: 16),
@@ -185,11 +208,13 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+                border:
+                    Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
               ),
               child: Text(
                 tafsir,
-                style: GoogleFonts.amiri(fontSize: 16, color: Colors.white, height: 2),
+                style: GoogleFonts.amiri(
+                    fontSize: 16, color: Colors.white, height: 2),
                 textAlign: TextAlign.right,
               ),
             ),
@@ -203,77 +228,110 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   void _showSurahSelector() {
     if (_surahs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('جاري تحميل السور...', style: GoogleFonts.amiri())),
+        SnackBar(
+            content: Text('جاري تحميل السور...', style: GoogleFonts.amiri())),
       );
       return;
     }
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF132033),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        height: 500,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 50,
-                height: 4,
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text('اختر السورة', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A))),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _surahs.length,
-                itemBuilder: (context, index) {
-                  final surah = _surahs[index];
-                  final isSelected = surah['number'] == _currentSurah;
-                  final ayahsCount = surah['ayahs'] != null ? surah['ayahs'].length : 0;
-                  final revelationType = surah['revelationType'] ?? '';
-                  
-                  return ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFB8922A) : const Color(0xFFB8922A).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${surah['number']}',
-                          style: GoogleFonts.amiri(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : const Color(0xFFB8922A),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (sheetContext) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: Responsive.sheetWidth(sheetContext, max: 640),
+            maxHeight:
+                Responsive.sheetHeight(sheetContext, fraction: 0.78, max: 600),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 50,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text('اختر السورة',
+                    style: GoogleFonts.amiri(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFB8922A))),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: _surahs.length,
+                    itemBuilder: (context, index) {
+                      final surah = _surahs[index];
+                      final isSelected = surah['number'] == _currentSurah;
+                      final ayahsCount =
+                          surah['ayahs'] != null ? surah['ayahs'].length : 0;
+                      final revelationType = surah['revelationType'] ?? '';
+
+                      return ListTile(
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFFB8922A)
+                                : const Color(0xFFB8922A).withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${surah['number']}',
+                              style: GoogleFonts.amiri(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFFB8922A),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    title: Text(
-                      surah['name'] ?? '',
-                      style: GoogleFonts.amiri(fontSize: 18, color: Colors.white, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
-                    ),
-                    subtitle: Text(
-                      '$ayahsCount آية - ${revelationType == 'Meccan' ? 'مكية' : 'مدنية'}',
-                      style: GoogleFonts.amiri(fontSize: 12, color: Colors.white54),
-                    ),
-                    trailing: isSelected ? const Icon(Icons.check, color: Color(0xFFB8922A)) : null,
-                    onTap: () {
-                      _loadAyahsAndTafsir(surah['number']);
-                      Navigator.pop(context);
+                        title: Text(
+                          surah['name'] ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              fontSize: 18,
+                              color: Colors.white,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal),
+                        ),
+                        subtitle: Text(
+                          '$ayahsCount آية - ${revelationType == 'Meccan' ? 'مكية' : 'مدنية'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              fontSize: 12, color: Colors.white54),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(Icons.check, color: Color(0xFFB8922A))
+                            : null,
+                        onTap: () {
+                          _loadAyahsAndTafsir(surah['number']);
+                          Navigator.pop(context);
+                        },
+                      );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -283,53 +341,82 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF132033),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        height: 500,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 50,
-                height: 4,
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text('اختر القارئ', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFFB8922A))),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _reciters.length,
-                itemBuilder: (context, index) {
-                  final reciter = _reciters[index];
-                  final isSelected = reciter['name'] == _selectedReciter;
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: isSelected ? const Color(0xFFB8922A) : const Color(0xFFB8922A).withOpacity(0.2),
-                      child: Icon(Icons.record_voice_over, color: isSelected ? Colors.white : const Color(0xFFB8922A)),
-                    ),
-                    title: Text(
-                      reciter['name']!,
-                      style: GoogleFonts.amiri(fontSize: 16, color: Colors.white, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
-                    ),
-                    trailing: isSelected ? const Icon(Icons.check, color: Color(0xFFB8922A)) : null,
-                    onTap: () {
-                      setState(() {
-                        _selectedReciter = reciter['name']!;
-                        _isPlaying = false;
-                        _currentPlayingAyah = -1;
-                      });
-                      _loadAyahsAndTafsir(_currentSurah);
-                      Navigator.pop(context);
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (sheetContext) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: Responsive.sheetWidth(sheetContext, max: 640),
+            maxHeight:
+                Responsive.sheetHeight(sheetContext, fraction: 0.7, max: 520),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 50,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text('اختر القارئ',
+                    style: GoogleFonts.amiri(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFB8922A))),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: _reciters.length,
+                    itemBuilder: (context, index) {
+                      final reciter = _reciters[index];
+                      final isSelected = reciter['name'] == _selectedReciter;
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: isSelected
+                              ? const Color(0xFFB8922A)
+                              : const Color(0xFFB8922A).withOpacity(0.2),
+                          child: Icon(Icons.record_voice_over,
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFFB8922A)),
+                        ),
+                        title: Text(
+                          reciter['name']!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              fontSize: 16,
+                              color: Colors.white,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(Icons.check, color: Color(0xFFB8922A))
+                            : null,
+                        onTap: () {
+                          setState(() {
+                            _selectedReciter = reciter['name']!;
+                            _isPlaying = false;
+                            _currentPlayingAyah = -1;
+                          });
+                          _loadAyahsAndTafsir(_currentSurah);
+                          Navigator.pop(context);
+                        },
+                      );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -349,14 +436,16 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.menu_book, color: Color(0xFFB8922A)),
-          const SizedBox(width: 10),
-          Text('قراءة القرآن', style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold)),
-        ]),
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.menu_book,
+          iconColor: Color(0xFFB8922A),
+          title: 'قراءة القرآن',
+          fontSize: 21,
+        ),
         actions: [
           IconButton(
-            icon: Icon(_fontSize > 28 ? Icons.zoom_out : Icons.zoom_in, color: Colors.white),
+            icon: Icon(_fontSize > 28 ? Icons.zoom_out : Icons.zoom_in,
+                color: Colors.white),
             onPressed: () {
               setState(() {
                 if (_fontSize > 20) {
@@ -380,9 +469,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 value: tafsir['id'],
                 child: Row(
                   children: [
-                    if (_selectedTafsir == tafsir['id']) const Icon(Icons.check, color: Color(0xFFB8922A)),
+                    if (_selectedTafsir == tafsir['id'])
+                      const Icon(Icons.check, color: Color(0xFFB8922A)),
                     const SizedBox(width: 8),
-                    Text(tafsir['name']!, style: GoogleFonts.amiri(color: Colors.white)),
+                    Text(tafsir['name']!,
+                        style: GoogleFonts.amiri(color: Colors.white)),
                   ],
                 ),
               );
@@ -392,11 +483,25 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFFB8922A)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFFB8922A)))
           : Column(
               children: [
                 _buildTopControls(),
-                Expanded(child: ListView.builder(padding: const EdgeInsets.all(16), itemCount: _ayahs.length, itemBuilder: (context, index) => _buildAyahCard(_ayahs[index], index))),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 900),
+                      child: ListView.builder(
+                        padding:
+                            Responsive.pageInsets(context, top: 16, bottom: 24),
+                        itemCount: _ayahs.length,
+                        itemBuilder: (context, index) =>
+                            _buildAyahCard(_ayahs[index], index),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
     );
@@ -412,12 +517,15 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     } else {
       currentSurahData = {'name': '', 'ayahs': []};
     }
-    
-    final ayahsCount = currentSurahData['ayahs'] != null ? currentSurahData['ayahs'].length : 0;
+
+    final ayahsCount = currentSurahData['ayahs'] != null
+        ? currentSurahData['ayahs'].length
+        : 0;
     final surahName = currentSurahData['name'] ?? '';
-    
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: EdgeInsets.all(Responsive.isCompact(context) ? 14 : 16),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -425,49 +533,68 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
           colors: [Color(0xFF1E3A5F), Color(0xFF1565A8)],
         ),
       ),
-      child: Column(
-        children: [
-          Text(
-            'سورة $surahName',
-            style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          Text(
-            '$ayahsCount آية',
-            style: GoogleFonts.amiri(fontSize: 14, color: Colors.white.withOpacity(0.8)),
-          ),
-          const SizedBox(height: 16),
-          Row(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Column(
             children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _showSurahSelector,
-                  icon: const Icon(Icons.menu_book, size: 20),
-                  label: Text('فهرس السور', style: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFB8922A),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                ),
+              Text(
+                'سورة $surahName',
+                style: GoogleFonts.amiri(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _showReciterSelector,
-                  icon: const Icon(Icons.record_voice_over, size: 20),
-                  label: Text('القراء', style: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.2),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              Text(
+                '$ayahsCount آية',
+                style: GoogleFonts.amiri(
+                    fontSize: 14, color: Colors.white.withOpacity(0.8)),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _showSurahSelector,
+                      icon: const Icon(Icons.menu_book, size: 20),
+                      label: Text('فهرس السور',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              fontSize: 14, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFB8922A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _showReciterSelector,
+                      icon: const Icon(Icons.record_voice_over, size: 20),
+                      label: Text('القراء',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              fontSize: 14, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.2),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -475,7 +602,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   Widget _buildAyahCard(dynamic ayah, int index) {
     final isPlaying = _isPlaying && _currentPlayingAyah == index;
     final ayahText = ayah['text'] ?? '';
-    
+
     return GestureDetector(
       onTap: () => _showTafsirDialog(index),
       child: Container(
@@ -484,8 +611,17 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isPlaying ? const Color(0xFFB8922A) : const Color(0xFFB8922A).withOpacity(0.3), width: isPlaying ? 2 : 1),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+          border: Border.all(
+              color: isPlaying
+                  ? const Color(0xFFB8922A)
+                  : const Color(0xFFB8922A).withOpacity(0.3),
+              width: isPlaying ? 2 : 1),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4))
+          ],
         ),
         child: Column(
           children: [
@@ -494,7 +630,9 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isPlaying ? const Color(0xFFB8922A) : const Color(0xFFB8922A).withOpacity(0.1),
+                    color: isPlaying
+                        ? const Color(0xFFB8922A)
+                        : const Color(0xFFB8922A).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -510,7 +648,9 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 IconButton(
                   icon: Icon(
                     isPlaying ? Icons.pause_circle : Icons.play_circle,
-                    color: isPlaying ? const Color(0xFFB8922A) : const Color(0xFFB8922A),
+                    color: isPlaying
+                        ? const Color(0xFFB8922A)
+                        : const Color(0xFFB8922A),
                     size: 36,
                   ),
                   onPressed: () => _playAyah(index),
@@ -531,11 +671,15 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.auto_stories, color: const Color(0xFFB8922A).withOpacity(0.7), size: 16),
+                Icon(Icons.auto_stories,
+                    color: const Color(0xFFB8922A).withOpacity(0.7), size: 16),
                 const SizedBox(width: 6),
                 Text(
                   'اضغط لعرض التفسير',
-                  style: GoogleFonts.amiri(fontSize: 12, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                  style: GoogleFonts.amiri(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                      fontStyle: FontStyle.italic),
                 ),
               ],
             ),

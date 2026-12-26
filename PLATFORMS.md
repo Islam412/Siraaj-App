@@ -1,4 +1,4 @@
-# منصات التشغيل وحالة النسخ — Siraaj 1.2.0+3
+# منصات التشغيل وحالة النسخ — Siraaj 1.9.0+10
 
 كل المنصات تستخدم نفس الكود المشترك في `lib/` ونفس الأصول في `assets/` ونفس الاختبارات في `test/`.
 
@@ -6,7 +6,7 @@
 
 | المنصة | مجلد المشروع (المصدر/الإعدادات) | ملفات التشغيل داخل المجلد | مكان النسخة الجاهزة بعد البناء | أمر البناء |
 |---|---|---|---|---|
-| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-1.2.0+3-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
+| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-1.9.0+10-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
 | **iOS** | `ios/` | `ios/Runner/Info.plist`، `ios/Runner.xcodeproj/project.pbxproj`، `ios/Runner/AppDelegate.swift` | `build/ios/iphoneos/Runner.app` أو `build/ios/ipa/*.ipa` | `flutter build ipa --release` (على macOS + Xcode) |
 | **Linux** | `linux/` | `linux/CMakeLists.txt`، `linux/runner/my_application.cc`، `linux/com.siraaj.app.desktop`، `linux/siraaj.png` | `build/linux/x64/release/bundle/` (الملف التنفيذي `siraaj`) | `flutter build linux --release` |
 | **Windows** | `windows/` | `windows/CMakeLists.txt`، `windows/runner/main.cpp`، `windows/runner/Runner.rc` | `build/windows/x64/runner/Release/siraaj.exe` | `flutter build windows --release` |
@@ -22,7 +22,7 @@
   - macOS: `PRODUCT_BUNDLE_IDENTIFIER` = `com.siraaj.app` واسم التطبيق `Siraaj.app`
   - Linux: `APPLICATION_ID` = `com.siraaj.app` و`BINARY_NAME` = `siraaj`
   - Windows: الملف التنفيذي `siraaj.exe` واسم المنتج `Siraaj`
-- الإصدار: **1.2.0+3** (versionName 1.2.0 / versionCode 3)
+- الإصدار: **1.9.0+10** (versionName 1.9.0 / versionCode 10)
 
 ## الأذونات والإعدادات المضافة لكل منصة
 
@@ -38,7 +38,7 @@
 - `flutter analyze`: 0 أخطاء compile.
 - `flutter test`: كل الاختبارات ناجحة.
 - **Android APK**: آخر بناء بعد إصلاح شاشتي الأحاديث والأذكار (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
-  `releases/Siraaj-1.2.0+3-android-release.apk` (حوالي 119MB، الحزمة `com.siraaj.app`، الإصدار `1.2.0`، versionCode 3، موقّعة بـ debug keys للتجربة).
+  `releases/Siraaj-1.9.0+10-android-release.apk` (حوالي 73MB، الحزمة `com.siraaj.app`، الإصدار `1.9.0`، versionCode 10، موقّعة بـ debug keys للتجربة).
   كما توجد النسخة الأصلية في `build/app/outputs/flutter-apk/app-release.apk`.
   تم تحديث Android Gradle Plugin إلى `9.1.1` وGradle Wrapper إلى `9.5.0` ليتوافق مع Flutter 3.50.3.
 - **Web**: تم بناء `flutter build web --release` بنجاح والنسخة في `build/web/`، وتم تشغيلها محلياً على
@@ -59,3 +59,89 @@
 ## ملاحظة مهمة قبل النشر
 
 - نسخة Android الحالية توقّع بـ debug keys (إعداد Flutter الافتراضي في `android/app/build.gradle.kts`). للنشر على Google Play أنشئ keystore وأضف `signingConfig` للإصدار.
+
+
+## الحسابات والصلاحيات (1.3.0+4)
+
+- أول تشغيل ينشئ حساب **المشرف العام**: `admin` / `admin123` (البريد `admin@siraaj.app`) — يُنصح بتغيير كلمة المرور من لوحة التحكم.
+- أي حساب جديد (تسجيل ذاتي أو من لوحة التحكم بدور «مستخدم عادي») يحصل على صلاحيات **مشاهدة كل المحتوى فقط**: القرآن، الأحاديث، الأذكار، الأدعية، الصلاة، القبلة، الزكاة، وغيرها — بدون صلاحيات إدارة.
+- لوحة التحكم (`/dashboard`) تظهر لحساب المشرف فقط (أو لأي دور يُمنح صلاحية `dashboard.view`):
+  - **نظرة عامة**: إحصائيات كل البيانات (المستخدمون، النشطون، الأدوار، الصلاحيات، الإعلانات، الأحاديث/الأذكار المضافة والأصلية).
+  - **المستخدمون**: إنشاء/تعديل (الاسم، البريد، الدور، كلمة المرور، التفعيل)/حذف.
+  - **الأدوار والصلاحيات**: إنشاء أدوار مخصصة، تعديل صلاحيات كل دور، حذف الأدوار (مع نقل المستخدمين لدور مستخدم عادي).
+  - **المحتوى**: إضافة/تعديل/حذف إعلانات وتذكيرات (تظهر في الرئيسية)، أحاديث مضافة (تظهر في شاشة الأحاديث)، وأذكار مضافة (تظهر في شاشة الأذكار).
+  - **الإعدادات**: تفعيل/إيقاف التسجيل الذاتي، وإدارة حساب المشرف.
+- كلمات المرور تُخزَّن كـ Salt + SHA-256 عبر حزمة `crypto`، والبيانات محفوظة محلياً في `SharedPreferences`.
+
+
+## تحديث القبلة ومواقيت الصلاة والتقويم (كان في 1.4.0+5)
+
+- `lib/features/qibla/services/qibla_service.dart`: تصحيح معادلة اتجاه القبلة (كانت تحسب الاتجاه من الكعبة إلى المستخدم بالعكس) — الآن تعطي bearing الصحيح من موقع المستخدم إلى الكعبة.
+- `lib/core/providers/prayer_providers.dart`: مصدر واحد مشترك (`prayerProvider`) للموقع ومواقيت الصلاة والتقويم:
+  - يحفظ الموقع/المدينة المختارة تلقائياً ويستخدمه في الرئيسية وشاشة الصلاة والقبلة.
+  - يحسب الصلاة التالية والعدّاد المتبقي لحظياً (ويتعامل مع ما بعد العشاء بالانتقال لفجر الغد).
+  - يحسب اتجاه القبلة والمسافة للكعبة من نفس الموقع.
+- `lib/features/home/home_screen.dart`: بطاقة الصلاة تقرأ من المصدر المشترك، وتعرض التاريخ الميلادي وتحته الهجري.
+- `lib/features/prayer/screens/prayer_screen.dart`: إعادة تصميم شاشة الصلاة متجاوبة ومربوطة بنفس المصدر (تحديث الموقع، اختيار مدينة، نظام 12/24 ساعة، تمييز الصلاة التالية).
+- `lib/features/qibla/screens/qibla_screen.dart`: شاشة قبلة جديدة بالبوصلة الحقيقية (flutter_compass مع fallback للمغناطيسية) تدور مع الهاتف، مؤشر الكعبة الذهبي، تنبيه عند محاذاة القبلة، المسافة للكعبة، واختيار المدينة/تحديث الموقع.
+- `lib/features/calendar/screens/calendar_screen.dart`: عرض التقويم الميلادي أولاً وتحتَه التاريخ الهجري (في الترويسة وبطاقة اليوم).
+- إضافة `flutter_compass` واختبارات `test/qibla_prayer_test.dart` (اتجاه القبلة من القاهرة/مكة، ترتيب المواقيت، الحالة المشتركة).
+
+
+## تحديث الأيقونات والواجهة والمساعد (1.5.0+6 / 1.6.0+7)
+
+- **فتح التطبيق بدون تسجيل دخول**: شاشة الدخول مقتصرة على لوحة التحكم فقط، وتم إخفاء التسجيل وبيانات الدخول من الشاشة.
+  التطبيق العادي (القرآن، الصلاة، القبلة، المساعد، الأذكار...) يفتح مباشرة منذ أول تشغيل.
+- **حزمة أيقونات جديدة موحّدة**: 17 أيقونة أقسام + أيقونة التطبيق الرئيسية (خلفيات متدرجة كحلي/تركواز + ذهبي،
+  رسم متجهي نظيف) مطبقة على Android/iOS/macOS/Windows/Web/Linux. حجم `assets/icons` انخفض من ~50MB إلى ~2MB،
+  وحجم APK انخفض من ~124MB إلى ~72MB.
+- **تحسين الواجهة والثيم العام**: خط Amiri افتراضياً، أزرار/حقول/سنيك بار/انتقالات Cupertino محسّنة،
+  بطاقات أقسام جديدة بلمسة متدرجة، اختصارات سريعة (القبلة، الصلاة، المساعد)، عنوان قسم وعدد الأقسام،
+  وتذييل إصدار في الإعدادات.
+- **المساعد الذكي**: ربط بموديل مجاني بدون مفتاح (LLM7 · gpt-oss:20b) ثم Pollinations كبديل، مع مفاتيح Groq/Gemini/OpenRouter
+  المجانية الاختيارية والوضع المحلي عند تعذر الاتصال.
+- **القبلة**: حركة انسيابية للبوصلة (TweenAnimationBuilder بأقصر مسار زاوي) مع اهتزاز عند الوصول للاتجاه الصحيح.
+- **النسخة الحالية**: 1.6.0+7 — APK في `releases/Siraaj-1.9.0+10-android-release.apk` وحجمه حوالي 72MB.
+
+
+## وضع الأوفلاين الكامل والإصدارات المنشورة
+
+- **محتوى محلي داخل التطبيق**:
+  - `assets/quran/quran_uthmani.json`: القرآن كاملاً (114 سورة) مع بيانات السور والآيات.
+  - `assets/quran/tafsir_muyassar.json`: التفسير الميسر كاملاً.
+  - `assets/audio/quran/` (37 آية) و`assets/audio/surahs/` (8 سور كاملة): تلاوات محفوظة للفاتحة وقصار السور للمصحف/التسميع/البودكاست/المحاضرات/الإذاعة.
+  - `assets/fonts/Amiri-*.ttf` + `GoogleFonts.config.allowRuntimeFetching = false`: لا يتم جلب أي خطوط من الإنترنت.
+- **شاشات تعمل أوفلاين بالكامل**:
+  - القرآن (`quran_reader`)، التفسير (`tafsir`)، التسميع/الحفظ (`memorization` + `smart_memorization`)، الورد اليومي (`quran_tracker`).
+  - البودكاست (`podcast`) والمحاضرات (`lecture`) والإذاعة (`radio`) بقوائم تلاوات محفوظة داخل الجهاز.
+  - المكتبة (`books`) بواجهة محلية بدون روابط PDF خارجية، القصص (`stories`) بصور محلية بدون إنترنت، والمساعد الذكي بوضع محلي عند عدم توفر الشبكة.
+  - الحديث والأذكار والأدعية والزكاة والتقويم والأسماء الحسنى والمسبحة والمحاسبة والمواقيت والقبلة تعمل محلياً.
+- **المساعد الذكي (يُسمح له بالإنترنت)**: موديلات مجانية قوية عند توفر الشبكة: OpenRouter Free Router (`openrouter/free`) / Gemini 2.5 Flash / Groq، مع LLM7 (`gpt-oss:20b`) ثم Pollinations بدون مفتاح، ووضع محلي احتياطي بدون إنترنت.
+- **الحزم المنشورة في `releases/`**:
+  - `Siraaj-1.9.0+10-android-release.apk` (~73MB) — مبني فعلياً.
+  - `Siraaj-1.9.0+10-web.zip` (~31MB) — مبني فعلياً.
+  - `Siraaj-1.9.0+10-source.zip` — المصدر الكامل لكل المنصات.
+  - تفاصيل كل منصة وأوامر البناء في `releases/README.md`.
+- **المنصات التي تحتاج جهازها للبناء**: iOS/macOS (macOS + Xcode)، Windows (Windows + VS Build Tools)، Linux (clang + cmake + ninja + pkg-config + GTK3).
+
+
+## تحديث 1.8.0+9 (2026-12-25) — سابق
+
+- أُضيف `run.sh` لتشغيل نسخة الويب على `http://127.0.0.1:8080` (`--build` / `--no-open` / `--stop`).
+- أُضيفت صورة المطور `assets/images/developer.jpg` في صفحة التواصل.
+- أُنشئت وثائق `AGENTS.md` و`docs/ROADMAP.md` للمراحل 1..8.
+- استُبدلت جميع مخرجات `1.8.0+9` بمخرجات `1.9.0+10` أدناه.
+
+
+## تحديث 1.9.0+10 (2026-12-25) — Responsive كامل لكل الشاشات
+- إضافة `lib/core/responsive/responsive.dart`: `Responsive` (نقاط توقف 600/1024، حشوات، حدود حوارات/Sheets)، `CenteredContent`، `ResponsiveAppBarTitle`، `ResponsiveSheetBody`.
+- تحديث 30 شاشة لدعم 320px حتى الشاشات العريضة بدون overflow: عناوين AppBar بخط واحد ellipsis، شرائط تبويبات/تصنيفات قابلة للتمرير، شبكات متكيفة، Bottom Sheets قابلة للتمرير ومحدودة، حوارات بعرض مقيّد، تمركز المحتوى للشاشات العريضة.
+- الإصدار الحالي: **1.9.0+10** (versionName `1.9.0` / versionCode `10`) على Android وiOS (إعدادات iOS جاهزة للبناء على macOS + Xcode).
+- المخرجات المبنية:
+  - `releases/Siraaj-1.9.0+10-android-release.apk` (~76.2MB) — SHA-256: `2a78f964eb4fdc88931555c44c7d69ca31dbe8df2ae774d3813cdb070cdb4d3e`.
+  - `releases/Siraaj-1.9.0+10-web.zip` (~31MB) — SHA-256: `7a8127f57442305676f4acd20ea291172429c269780d01616fcd496e7fd24adc`.
+  - `releases/Siraaj-1.9.0+10-source.zip` (~18MB) — SHA-256: `fc4b9a058cbcffa0ac8ce7506178527e51cd9baa0a4f2c05774983acdf0b5b96`.
+  - `/home/islam/Desktop/Siraaj-1.9.0+10-android-release.apk`.
+  - `build/web/version.json` = `1.9.0` / build `10`.
+- حذف نسخ `1.8.0+9` القديمة من `releases/` ومن سطح المكتب.
+- `flutter analyze`: 0 أخطاء compile؛ `flutter test`: 10 اختبارات ناجحة.

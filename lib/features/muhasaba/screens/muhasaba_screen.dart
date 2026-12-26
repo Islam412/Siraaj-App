@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import '../../../core/responsive/responsive.dart';
 import '../data/muhasaba_data.dart';
 
 class MuhasabaScreen extends StatefulWidget {
@@ -44,7 +45,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
   Future<void> _loadTodayData() async {
     final prefs = await SharedPreferences.getInstance();
     final savedData = prefs.getString('muhasaba_$_todayKey');
-    
+
     if (savedData != null) {
       setState(() {
         _answers = Map<String, String>.from(jsonDecode(savedData));
@@ -54,7 +55,8 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
 
     // تحميل النصوص المحفوظة
     _notesController.text = prefs.getString('muhasaba_notes_$_todayKey') ?? '';
-    _gratitudeController.text = prefs.getString('muhasaba_gratitude_$_todayKey') ?? '';
+    _gratitudeController.text =
+        prefs.getString('muhasaba_gratitude_$_todayKey') ?? '';
     _goalController.text = prefs.getString('muhasaba_goal_$_todayKey') ?? '';
   }
 
@@ -76,12 +78,13 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
   Future<void> _saveAllData() async {
     setState(() => _isSaving = true);
     final prefs = await SharedPreferences.getInstance();
-    
+
     await prefs.setString('muhasaba_$_todayKey', jsonEncode(_answers));
     await prefs.setString('muhasaba_notes_$_todayKey', _notesController.text);
-    await prefs.setString('muhasaba_gratitude_$_todayKey', _gratitudeController.text);
+    await prefs.setString(
+        'muhasaba_gratitude_$_todayKey', _gratitudeController.text);
     await prefs.setString('muhasaba_goal_$_todayKey', _goalController.text);
-    
+
     // تحديث عدد الأيام المكتملة
     if (_answers.length == MuhasabaData.questions.length) {
       final totalDays = (prefs.getInt('muhasaba_total_days') ?? 0) + 1;
@@ -90,7 +93,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     }
 
     setState(() => _isSaving = false);
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('تم حفظ محاسبة اليوم بنجاح', style: GoogleFonts.amiri()),
@@ -128,110 +131,133 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.account_balance, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text(
-              'محاسبة النفس',
-              style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.account_balance,
+          iconColor: Color(0xFFB8922A),
+          title: 'محاسبة النفس',
+          fontSize: 23,
         ),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
-          _buildStatsCard(),
-          
-          Container(
-            height: 60,
-            color: const Color(0xFF132033),
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
-                final isSelected = category == _selectedCategory;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selectedCategory = category),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFB8922A) : const Color(0xFF1E3A5F),
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(
-                          color: isSelected ? const Color(0xFFB8922A) : Colors.white.withOpacity(0.3),
-                          width: 2,
-                        ),
-                      ),
-                      child: Text(
-                        category,
-                        style: GoogleFonts.amiri(
-                          fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? Colors.white : Colors.white70,
-                        ),
-                      ),
+      body: SingleChildScrollView(
+        padding: Responsive.pageInsets(context, bottom: 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildStatsCard(),
+
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFF132033),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
+                    child: Row(
+                      children: categories.map((category) {
+                        final isSelected = category == _selectedCategory;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: GestureDetector(
+                            onTap: () =>
+                                setState(() => _selectedCategory = category),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFFB8922A)
+                                    : const Color(0xFF1E3A5F),
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFFB8922A)
+                                      : Colors.white.withOpacity(0.3),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Text(
+                                category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.amiri(
+                                  fontSize: 14,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.white70,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ),
-                );
-              },
-            ),
-          ),
+                ),
 
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+                const SizedBox(height: 12),
+
                 // قائمة الأسئلة
                 ...questions.map((q) => _buildQuestionCard(q)).toList(),
-                
-                const SizedBox(height: 20),
-                
+
+                const SizedBox(height: 8),
+
                 // الحقول الإضافية
                 _buildExtraFieldsCard(),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // زر الحفظ
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: _isSaving ? null : _saveAllData,
-                    icon: _isSaving 
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    icon: _isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.save, size: 24),
                     label: Text(
                       _isSaving ? 'جاري الحفظ...' : 'حفظ محاسبة اليوم',
-                      style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.amiri(
+                          fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFB8922A),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 16, horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 12),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildStatsCard() {
+    final compact = Responsive.isCompact(context);
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 20, vertical: compact ? 16 : 20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -248,25 +274,42 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildStatItem('الحسنات', _goodDeeds.toString(), Icons.check_circle, Colors.green),
+          Expanded(
+              child: _buildStatItem('الحسنات', _goodDeeds.toString(),
+                  Icons.check_circle, Colors.green)),
           Container(width: 1, height: 50, color: Colors.white.withOpacity(0.3)),
-          _buildStatItem('السيئات', _badDeeds.toString(), Icons.cancel, Colors.red),
+          Expanded(
+              child: _buildStatItem(
+                  'السيئات', _badDeeds.toString(), Icons.cancel, Colors.red)),
           Container(width: 1, height: 50, color: Colors.white.withOpacity(0.3)),
-          _buildStatItem('أيام المحاسبة', _totalDays.toString(), Icons.calendar_today, const Color(0xFFB8922A)),
+          Expanded(
+              child: _buildStatItem('أيام المحاسبة', _totalDays.toString(),
+                  Icons.calendar_today, const Color(0xFFB8922A))),
         ],
       ),
     );
   }
 
-  Widget _buildStatItem(String label, String value, IconData icon, Color color) {
+  Widget _buildStatItem(
+      String label, String value, IconData icon, Color color) {
     return Column(
       children: [
         Icon(icon, color: color, size: 28),
         const SizedBox(height: 8),
-        Text(value, style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
-        Text(label, style: GoogleFonts.amiri(fontSize: 12, color: Colors.white.withOpacity(0.8))),
+        Text(value,
+            style: GoogleFonts.amiri(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.amiri(
+              fontSize: 12, color: Colors.white.withOpacity(0.8)),
+        ),
       ],
     );
   }
@@ -295,7 +338,8 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                     color: color.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(question.icon, style: const TextStyle(fontSize: 24)),
+                  child:
+                      Text(question.icon, style: const TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -303,20 +347,25 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: color.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           question.category,
-                          style: GoogleFonts.amiri(fontSize: 11, color: color, fontWeight: FontWeight.bold),
+                          style: GoogleFonts.amiri(
+                              fontSize: 11,
+                              color: color,
+                              fontWeight: FontWeight.bold),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         question.question,
-                        style: GoogleFonts.amiri(fontSize: 16, color: Colors.white, height: 1.5),
+                        style: GoogleFonts.amiri(
+                            fontSize: 16, color: Colors.white, height: 1.5),
                       ),
                     ],
                   ),
@@ -327,11 +376,13 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _buildAnswerButton('نعم', answer == 'good', Colors.green, () => _saveAnswer(question.id, 'good')),
+                  child: _buildAnswerButton('نعم', answer == 'good',
+                      Colors.green, () => _saveAnswer(question.id, 'good')),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _buildAnswerButton('لا', answer == 'bad', Colors.red, () => _saveAnswer(question.id, 'bad')),
+                  child: _buildAnswerButton('لا', answer == 'bad', Colors.red,
+                      () => _saveAnswer(question.id, 'bad')),
                 ),
               ],
             ),
@@ -341,7 +392,8 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     );
   }
 
-  Widget _buildAnswerButton(String text, bool isSelected, Color color, VoidCallback onTap) {
+  Widget _buildAnswerButton(
+      String text, bool isSelected, Color color, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -371,7 +423,8 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF132033),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
+        border: Border.all(
+            color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,21 +433,24 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
             children: [
               const Icon(Icons.edit_note, color: Color(0xFFB8922A), size: 24),
               const SizedBox(width: 10),
-              Text(
-                'تأملات وخواطر اليوم',
-                style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+              Expanded(
+                child: Text(
+                  'تأملات وخواطر اليوم',
+                  style: GoogleFonts.amiri(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          
           _buildTextField(
             controller: _gratitudeController,
             label: '🌟 ماذا أشكر الله عليه اليوم؟',
             hint: 'اكتب 3 نعم تشعر بالامتنان لها...',
           ),
           const SizedBox(height: 12),
-          
           _buildTextField(
             controller: _notesController,
             label: '📝 ملاحظات أو ذنوب أستغفر الله منها',
@@ -402,7 +458,6 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
             maxLines: 3,
           ),
           const SizedBox(height: 12),
-          
           _buildTextField(
             controller: _goalController,
             label: '🎯 هدفي وغداً',
@@ -424,7 +479,10 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.amiri(fontSize: 14, color: const Color(0xFFB8922A), fontWeight: FontWeight.bold),
+          style: GoogleFonts.amiri(
+              fontSize: 14,
+              color: const Color(0xFFB8922A),
+              fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -442,9 +500,11 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFB8922A), width: 1.5),
+              borderSide:
+                  const BorderSide(color: Color(0xFFB8922A), width: 1.5),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
           onChanged: (_) {
             // حفظ تلقائي عند الكتابة (اختياري)

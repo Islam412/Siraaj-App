@@ -17,21 +17,40 @@ class AiReply {
   });
 }
 
+/// Provider failure carrying the server-advertised retry window when present.
+class _ProviderException implements Exception {
+  final int statusCode;
+  final int? retryAfterSeconds;
+
+  const _ProviderException(this.statusCode, [this.retryAfterSeconds]);
+
+  @override
+  String toString() => 'ProviderException($statusCode, retry: $retryAfterSeconds)';
+}
+
 /// Free-first assistant service:
 /// 1. Optional free API keys entered by the user (Groq -> Gemini -> OpenRouter).
-/// 2. Keyless free model (Pollinations) with a short timeout.
+/// 2. Keyless free models without configuration: LLM7 (gpt-oss:20b) then Pollinations.
 /// 3. Local Islamic helper so the assistant still helps offline.
 class IslamicAiService {
   static const String groqKeyPref = 'assistant_groq_key';
   static const String geminiKeyPref = 'assistant_gemini_key';
   static const String openRouterKeyPref = 'assistant_openrouter_key';
 
+  DateTime? _llm7CooldownUntil;
+  DateTime? _pollinationsCooldownUntil;
+
+  bool _isCoolingDown(DateTime? until) =>
+      until != null && DateTime.now().isBefore(until);
+
   static const List<String> suggestions = [
     'ما هي أركان الإسلام؟',
+    'افتح قسم القرآن',
+    'فعّل الوضع الليلي',
+    'فعّل الأذان',
+    'ذكرني كل ساعة بسبحان الله وبحمده',
     'علمني خطوات الوضوء والصلاة',
     'اكتب لي دعاءً للأهل',
-    'كيف ألتزم بأذكار الصباح والمساء؟',
-    'ما فضل قراءة القرآن؟',
     'اقترح عليّ حديثاً قصيراً أحفظه',
   ];
 
@@ -42,7 +61,8 @@ class IslamicAiService {
       'واذكر الأدلة أو السور والأحاديث عندما تكون واثقاً منها، ولا تختلق نصاً قرآنياً أو حديثاً. '
       'في المسائل الفقهية الخلافية اذكر أن المسألة فيها خلاف وأن الأفضل سؤال أهل العلم الموثوقين في بلد المستخدم. '
       'شجّع المستخدم على الطاعات والأخلاق الحسنة، ولا تقدم فتاوى في النوازل أو الأحكام الشخصية الدقيقة. '
-      'يمكنك الإشارة إلى أقسام التطبيق: القرآن الكريم، الأحاديث، الأذكار، الأدعية، القبلة، أوقات الصلاة، الزكاة، المسبحة.';
+      'يمكنك الإشارة إلى أقسام التطبيق: القرآن الكريم، الأحاديث، الأذكار، الأدعية، القبلة، أوقات الصلاة، الزكاة، المسبحة، الأذان والتذكيرات. '
+      'المستخدم يستطيع أيضاً أن يطلب منك بأوامر مباشرة فتح قسم أو تفعيل الوضع الليلي أو تفعيل الأذان أو إضافة تذكير متكرر.';
 
   Future<Map<String, String>> loadKeys() async {
     final prefs = await SharedPreferences.getInstance();
@@ -85,7 +105,7 @@ class IslamicAiService {
     if (keys['gemini']!.isNotEmpty) {
       try {
         final text = await _callGemini(keys['gemini']!, message, recentHistory);
-        return AiReply(text: text, provider: 'Gemini (مجاني)');
+        return AiReply(text: text, provider: 'Gemini 2.5 Flash (مجاني)');
       } catch (_) {
         // Try next provider.
       }
@@ -104,12 +124,31 @@ class IslamicAiService {
       }
     }
 
-    // Keyless free model attempt (works without any configuration when reachable).
-    try {
-      final text = await _callPollinations(message, recentHistory);
-      return AiReply(text: text, provider: 'موديل مجاني بدون مفتاح');
-    } catch (_) {
-      // Offline / rate-limited: use the built-in helper.
+    // Keyless free model #1: LLM7 (gpt-oss:20b) — no key required.
+    if (!_isCoolingDown(_llm7CooldownUntil)) {
+      try {
+        final text = await _callLlm7(message, recentHistory);
+        _llm7CooldownUntil = null;
+        return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (LLM7 · gpt-oss:20b)');
+      } catch (e) {
+        // Free allowance/network issue: retry when the server says it resets.
+        final retry = e is _ProviderException ? e.retryAfterSeconds : null;
+        final wait = (retry ?? 60).clamp(5, 180);
+        _llm7CooldownUntil = DateTime.now().add(Duration(seconds: wait));
+      }
+    }
+
+    // Keyless free model #2: Pollinations (GPT-6 Luna, 1 reply / 45s anonymous).
+    if (!_isCoolingDown(_pollinationsCooldownUntil)) {
+      try {
+        final text = await _callPollinations(message, recentHistory);
+        _pollinationsCooldownUntil = null;
+        return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (Pollinations · GPT-6 Luna)');
+      } catch (e) {
+        final retry = e is _ProviderException ? e.retryAfterSeconds : null;
+        final wait = (retry ?? 45).clamp(5, 120);
+        _pollinationsCooldownUntil = DateTime.now().add(Duration(seconds: wait));
+      }
     }
 
     return AiReply(
@@ -156,19 +195,37 @@ class IslamicAiService {
   ) async {
     return _openAiCompatible(
       uri: Uri.parse('https://openrouter.ai/api/v1/chat/completions'),
-      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      model: 'openrouter/free',
       headers: {
         'Authorization': 'Bearer $key',
         'HTTP-Referer': 'https://siraaj.app',
         'X-Title': 'Siraaj Assistant',
       },
       body: {
-        'model': 'meta-llama/llama-3.3-70b-instruct:free',
+        'model': 'openrouter/free',
         'messages': _messages(message, history),
         'temperature': 0.4,
         'max_tokens': 900,
       },
       timeout: const Duration(seconds: 25),
+    );
+  }
+
+  Future<String> _callLlm7(
+    String message,
+    List<Map<String, String>> history,
+  ) async {
+    return _openAiCompatible(
+      uri: Uri.parse('https://api.llm7.io/v1/chat/completions'),
+      model: 'gpt-oss:20b',
+      headers: {},
+      body: {
+        'model': 'gpt-oss:20b',
+        'messages': _messages(message, history),
+        'temperature': 0.4,
+        'max_tokens': 900,
+      },
+      timeout: const Duration(seconds: 30),
     );
   }
 
@@ -208,7 +265,10 @@ class IslamicAiService {
         )
         .timeout(timeout);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('HTTP ${response.statusCode}');
+      throw _ProviderException(
+        response.statusCode,
+        _parseRetrySeconds(response.body),
+      );
     }
     final data = jsonDecode(response.body);
     final choices = data is Map ? data['choices'] : null;
@@ -219,6 +279,21 @@ class IslamicAiService {
       if (text.isNotEmpty && text != 'null') return text;
     }
     throw Exception('Empty response');
+  }
+
+  /// Extracts retry windows like "retry in 25 seconds" / "Retry after 10s"
+  /// from a provider error body so cooldowns follow the server's own reset.
+  int? _parseRetrySeconds(String body) {
+    final patterns = [
+      RegExp(r'retry\s+(?:in|after)\s+(\d+)\s*(?:seconds?|secs?|s)\b', caseSensitive: false),
+      RegExp(r'wait\s+(\d+)\s*(?:seconds?|secs?|s)\b', caseSensitive: false),
+    ];
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(body);
+      final value = int.tryParse(match?.group(1) ?? '');
+      if (value != null && value > 0) return value;
+    }
+    return null;
   }
 
   Future<String> _callGemini(
@@ -241,7 +316,7 @@ class IslamicAiService {
     final response = await http
         .post(
           Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
           ),
           headers: {
             'Content-Type': 'application/json',
@@ -305,7 +380,7 @@ class IslamicAiService {
     }
 
     if (has(['من انت', 'مين انت', 'انت مين', 'من أنت'])) {
-      return 'أنا "سراج"، مساعد إسلامي داخل تطبيق سراج. أحاول مساعدتك في الأساسيات والذكر والدعاء والتذكير بالخير، وأجيب محلياً عندما لا يتوفر اتصال بالموديل المجاني.';
+      return 'أنا "سراج"، مساعد إسلامي داخل تطبيق سراج. أحاول مساعدتك في الأساسيات والذكر والدعاء والتذكير بالخير، وأجيب من المعرفة المحلية لو تعذر الاتصال بالموديل المجاني حالياً.';
     }
 
     if (has(['اركان الاسلام', 'أركان الإسلام'])) {
@@ -360,6 +435,6 @@ class IslamicAiService {
       return 'باب التوبة مفتوح دائماً؛ قال تعالى: ﴿وَتُوبُوا إِلَى اللَّهِ جَمِيعًا أَيُّهَ الْمُؤْمِنُونَ لَعَلَّكُمْ تُفْلِحُونَ﴾. أكثر من الاستغفار، واقطع الذنب، واعزم على عدم العودة، واجعل مكانه طاعة. وقسم "محاسبة النفس" يساعدك على المتابعة.';
     }
 
-    return 'أنا في وضع المساعدة المحلية حالياً، ويمكنني مساعدتك في:\n• أركان الإسلام، الوضوء، الصلاة، الصيام، الزكاة، الحج\n• فضل القرآن، الأذكار، الأدعية، الأحاديث\n• توجيهك لأقسام التطبيق (القرآن، الأحاديث، الأذكار، القبلة، المسبحة)\n\nلو أردت إجابات أوسع من موديل ذكاء اصطناعي مجاني، افتح إعدادات المساعد (زر المفتاح أعلى الشاشة) وأضف مفتاحاً مجانياً من Groq أو Google AI Studio أو OpenRouter، وسيعمل الموديل مباشرة.\n\nوللمسائل الفقهية الدقيقة راجع أهل العلم الموثوقين.';
+    return 'أنا في وضع المساعدة المحلية حالياً (الموديل المجاني مشغول مؤقتاً أو لا يوجد اتصال)، ويمكنني مساعدتك في:\n• أركان الإسلام، الوضوء، الصلاة، الصيام، الزكاة، الحج\n• فضل القرآن، الأذكار، الأدعية، الأحاديث\n• التحكم في التطبيق: «افتح قسم القرآن»، «فعّل الوضع الليلي»، «فعّل الأذان»، «ذكرني كل ساعة بسبحان الله وبحمده»\n\nالمساعد يحاول تلقائياً موديلات مجانية بدون مفتاح (LLM7 ثم Pollinations). جرّب مرة أخرى بعد دقيقة، أو افتح إعدادات المساعد (زر المفتاح أعلى الشاشة) وأضف مفتاحاً مجانياً من Groq أو Google Studio أو OpenRouter لاستجابة أسرع وأكثر استقراراً.\n\nوللمسائل الفقهية الدقيقة راجع أهل العلم الموثوقين.';
   }
 }

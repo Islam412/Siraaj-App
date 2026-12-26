@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/providers/prayer_providers.dart';
+import '../../../core/responsive/responsive.dart';
 import '../data/cities_data.dart';
 import '../services/prayer_time_service.dart';
 
@@ -75,15 +76,17 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: Text(
-          'أوقات الصلاة',
-          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
+        title: const ResponsiveAppBarTitle(
+          title: 'أوقات الصلاة',
+          fontSize: 20,
         ),
         actions: [
           IconButton(
             tooltip: _is24HourFormat ? 'نظام 12 ساعة' : 'نظام 24 ساعة',
             icon: Icon(
-              _is24HourFormat ? Icons.access_time_filled_rounded : Icons.access_time_rounded,
+              _is24HourFormat
+                  ? Icons.access_time_filled_rounded
+                  : Icons.access_time_rounded,
               color: const Color(0xFFD4AC4E),
             ),
             onPressed: _toggleTimeFormat,
@@ -108,7 +111,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 680),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
+                  padding: Responsive.pageInsets(context, top: 14, bottom: 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -125,7 +128,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 15, color: gold),
+                          const Icon(Icons.info_outline_rounded,
+                              size: 15, color: gold),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
@@ -133,7 +137,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                               textAlign: TextAlign.center,
                               style: GoogleFonts.amiri(
                                 fontSize: 12,
-                                color: isDark ? Colors.white70 : const Color(0xFF555555),
+                                color: isDark
+                                    ? Colors.white70
+                                    : const Color(0xFF555555),
                               ),
                             ),
                           ),
@@ -187,6 +193,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               children: [
                 Text(
                   label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.amiri(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -194,7 +202,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   ),
                 ),
                 Text(
-                  hasCity ? 'موقع مختار يدوياً' : 'يُستخدم نفس الموقع في الرئيسية والقبلة',
+                  hasCity
+                      ? 'موقع مختار يدوياً'
+                      : 'يُستخدم نفس الموقع في الرئيسية والقبلة',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.amiri(fontSize: 12, color: muted),
                 ),
               ],
@@ -221,7 +233,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded, color: Colors.orange, size: 18),
+          const Icon(Icons.info_outline_rounded,
+              color: Colors.orange, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -254,7 +267,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.access_time_filled_rounded, color: Colors.white70, size: 30),
+          const Icon(Icons.access_time_filled_rounded,
+              color: Colors.white70, size: 30),
           const SizedBox(height: 6),
           Text(
             'الصلاة التالية',
@@ -323,7 +337,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         color: surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE2E6ED),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFE2E6ED),
         ),
       ),
       child: Column(
@@ -336,13 +352,16 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: isNext
-                  ? const Color(0xFF1565A8).withValues(alpha: isDark ? 0.35 : 0.12)
+                  ? const Color(0xFF1565A8)
+                      .withValues(alpha: isDark ? 0.35 : 0.12)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isNext
                     ? const Color(0xFF1565A8)
-                    : (isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFEDF0F5)),
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : const Color(0xFFEDF0F5)),
                 width: isNext ? 1.5 : 1,
               ),
             ),
@@ -367,7 +386,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 if (isNext)
                   Container(
                     margin: const EdgeInsetsDirectional.only(end: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: gold,
                       borderRadius: BorderRadius.circular(8),
@@ -385,6 +405,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   time != null
                       ? PrayerTimeService.formatTime(time, _is24HourFormat)
                       : '--:--',
+                  maxLines: 1,
                   style: GoogleFonts.amiri(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
@@ -429,8 +450,8 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
       backgroundColor: surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: SizedBox(
-        width: MediaQuery.sizeOf(context).width * 0.92,
-        height: MediaQuery.sizeOf(context).height * 0.7,
+        width: Responsive.dialogWidth(context, 520),
+        height: Responsive.sheetHeight(context, fraction: 0.7, max: 620),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -443,6 +464,8 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
                   Expanded(
                     child: Text(
                       'اختر المدينة',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.amiri(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
@@ -495,14 +518,21 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
                         itemBuilder: (context, index) {
                           final city = _filteredCities[index];
                           return ListTile(
-                            leading: const Icon(Icons.location_on_rounded, color: gold),
+                            leading: const Icon(Icons.location_on_rounded,
+                                color: gold),
                             title: Text(
                               city.name,
-                              style: GoogleFonts.amiri(fontSize: 16, color: text),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  GoogleFonts.amiri(fontSize: 16, color: text),
                             ),
                             subtitle: Text(
                               city.country,
-                              style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.amiri(
+                                  fontSize: 12.5, color: muted),
                             ),
                             onTap: () => Navigator.pop(context, {
                               'name': city.name,

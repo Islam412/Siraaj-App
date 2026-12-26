@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/responsive/responsive.dart';
 import '../data/asma_allah_data.dart';
 
 class AsmaAllahScreen extends StatefulWidget {
@@ -22,16 +23,10 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
         backgroundColor: const Color(0xFF1E3A5F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.star, color: Color(0xFFB8922A)),
-            const SizedBox(width: 10),
-            Text(
-              'أسماء الله الحسنى',
-              style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.star,
+          iconColor: Color(0xFFB8922A),
+          title: 'أسماء الله الحسنى',
         ),
         centerTitle: true,
       ),
@@ -39,40 +34,58 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
         children: [
           // شريط البحث
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              onChanged: (value) => setState(() => _searchQuery = value),
-              style: GoogleFonts.amiri(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'ابحث عن اسم أو معنى...',
-                hintStyle: GoogleFonts.amiri(color: Colors.white54),
-                prefixIcon: const Icon(Icons.search, color: Color(0xFFB8922A)),
-                filled: true,
-                fillColor: const Color(0xFF132033),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
+            padding: Responsive.pageInsets(context, top: 12, bottom: 4),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: TextField(
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  style: GoogleFonts.amiri(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: 'ابحث عن اسم أو معنى...',
+                    hintStyle: GoogleFonts.amiri(color: Colors.white54),
+                    prefixIcon:
+                        const Icon(Icons.search, color: Color(0xFFB8922A)),
+                    filled: true,
+                    fillColor: const Color(0xFF132033),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 15),
               ),
             ),
           ),
 
           // شبكة الأسماء
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 240,
-                childAspectRatio: 1.2,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: Responsive.wideContentWidth),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final spacing = constraints.maxWidth < 360 ? 10.0 : 15.0;
+                    return GridView.builder(
+                      padding:
+                          Responsive.pageInsets(context, top: 12, bottom: 16),
+                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 240,
+                        mainAxisExtent: constraints.maxWidth < 360 ? 112 : 126,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                      ),
+                      itemCount: filteredNames.length,
+                      itemBuilder: (context, index) {
+                        final asma = filteredNames[index];
+                        return _buildAsmaCard(asma);
+                      },
+                    );
+                  },
+                ),
               ),
-              itemCount: filteredNames.length,
-              itemBuilder: (context, index) {
-                final asma = filteredNames[index];
-                return _buildAsmaCard(asma);
-              },
             ),
           ),
         ],
@@ -91,7 +104,8 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
             colors: [Color(0xFF132033), Color(0xFF1E3A5F)],
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
+          border: Border.all(
+              color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
@@ -100,38 +114,49 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // الرقم
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFB8922A).withOpacity(0.2),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                _toArabicNumbers(asma.number),
-                style: GoogleFonts.amiri(
-                  fontSize: 14,
-                  color: const Color(0xFFB8922A),
-                  fontWeight: FontWeight.bold,
-                ),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // الرقم
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _toArabicNumbers(asma.number),
+                      style: GoogleFonts.amiri(
+                        fontSize: 14,
+                        color: const Color(0xFFB8922A),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // الاسم
+                  Text(
+                    asma.name,
+                    maxLines: 1,
+                    style: GoogleFonts.amiri(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Icon(Icons.remove, color: Color(0xFFB8922A), size: 20),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            // الاسم
-            Text(
-              asma.name,
-              style: GoogleFonts.amiri(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Icon(Icons.remove, color: Color(0xFFB8922A), size: 20),
-          ],
+          ),
         ),
       ),
     );
@@ -140,12 +165,12 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
   void _showDetails(AsmaAllah asma) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF132033),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24),
+      builder: (context) => ResponsiveSheetBody(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -158,17 +183,21 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              asma.name,
-              style: GoogleFonts.amiri(
-                fontSize: 42,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFFB8922A),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                asma.name,
+                style: GoogleFonts.amiri(
+                  fontSize: 42,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFFB8922A),
+                ),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'الرقم ${_toArabicNumbers(asma.number)} من أسماء الله الحسنى',
+              textAlign: TextAlign.center,
               style: GoogleFonts.amiri(
                 fontSize: 16,
                 color: Colors.white54,
@@ -180,7 +209,8 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+                border:
+                    Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
               ),
               child: Text(
                 asma.meaning,

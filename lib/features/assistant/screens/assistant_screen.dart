@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../../core/providers/settings_provider.dart';
+import '../../../core/responsive/responsive.dart';
+import '../../reminders/providers/reminders_provider.dart';
+import '../services/assistant_command_service.dart';
 import '../services/islamic_ai_service.dart';
 
 class _ChatMessage {
@@ -50,8 +57,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<_ChatMessage> _messages = [];
+  final stt.SpeechToText _speech = stt.SpeechToText();
   bool _sending = false;
   bool _loadingHistory = true;
+  bool _speechInitialized = false;
+  bool _listening = false;
 
   @override
   void initState() {
@@ -64,9 +74,135 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
   @override
   void dispose() {
+    unawaited(_speech.stop());
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleListening() async {
+    if (_listening) {
+      try {
+        await _speech.stop();
+      } catch (_) {}
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    try {
+      if (!_speechInitialized) {
+        _speechInitialized = await _speech.initialize(
+          onStatus: (status) {
+            if (mounted &&
+                (status == 'done' ||
+                    status == 'notListening' ||
+                    status == 'unavailable')) {
+              setState(() => _listening = false);
+            }
+          },
+          onError: (error) {
+            if (mounted) setState(() => _listening = false);
+            if (mounted && error.permanent) {
+              _speechInitialized = false;
+            }
+          },
+        );
+      }
+      if (!_speechInitialized) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'التعرف على الصوت غير متاح على هذا الجهاز حالياً',
+                style: GoogleFonts.amiri(),
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _listening = true);
+      await _speech.listen(
+        localeId: 'ar_SA',
+        listenFor: const Duration(seconds: 20),
+        pauseFor: const Duration(seconds: 3),
+        partialResults: true,
+        cancelOnError: true,
+        onResult: (result) {
+          if (!mounted) return;
+          final words = result.recognizedWords.trim();
+          _controller.text = words;
+          _controller.selection = TextSelection.fromPosition(
+            TextPosition(offset: _controller.text.length),
+          );
+          setState(() {});
+          if (result.finalResult && words.isNotEmpty) {
+            unawaited(_speech.stop());
+            setState(() => _listening = false);
+            _sendMessage(words);
+          }
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _listening = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر بدء الإدخال الصوتي، تأكد من إذن الميكروفون',
+              style: GoogleFonts.amiri(),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<({String reply, String? route})> _executeCommand(
+    AssistantCommand command,
+  ) async {
+    switch (command.type) {
+      case AssistantActionType.setTheme:
+        final notifier = ref.read(themeModeProvider.notifier);
+        if (command.themeMode == 'toggle') {
+          notifier.toggleTheme();
+        } else {
+          await notifier.setThemeMode(
+            command.themeMode == 'dark' ? ThemeMode.dark : ThemeMode.light,
+          );
+        }
+        return (reply: command.reply, route: null);
+      case AssistantActionType.adhanOn:
+        final granted = await ref
+            .read(remindersProvider.notifier)
+            .setAdhanEnabled(true);
+        return (
+          reply: granted
+              ? command.reply
+              : '${command.reply}\nملاحظة: لم يتم منح إذن الإشعارات بعد، يمكنك السماح به من إعدادات الجهاز أو من شاشة الأذان والتذكيرات.',
+          route: null,
+        );
+      case AssistantActionType.adhanOff:
+        await ref.read(remindersProvider.notifier).setAdhanEnabled(false);
+        return (reply: command.reply, route: null);
+      case AssistantActionType.addReminder:
+        final text = command.reminderText;
+        if (text == null || text.trim().isEmpty) {
+          return (reply: command.reply, route: null);
+        }
+        await ref.read(remindersProvider.notifier).addCustomReminder(
+              text: text,
+              intervalMinutes: command.intervalMinutes ?? 60,
+              soundId: command.soundId ?? 'chime_golden',
+              enabled: true,
+            );
+        return (
+          reply:
+              '${command.reply}\nيمكنك تعديله أو إيقافه أو تغيير صوته من شاشة الأذان والتذكيرات.',
+          route: null,
+        );
+      case AssistantActionType.navigate:
+        return (reply: command.reply, route: command.route);
+    }
   }
 
   Future<void> _loadHistory() async {
@@ -87,7 +223,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     setState(() {
       _messages
         ..clear()
-        ..addAll(loaded.length > 40 ? loaded.sublist(loaded.length - 40) : loaded);
+        ..addAll(
+            loaded.length > 40 ? loaded.sublist(loaded.length - 40) : loaded);
       _loadingHistory = false;
     });
   }
@@ -132,6 +269,33 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       _sending = true;
     });
     _scrollToBottom();
+
+    final command = AssistantCommandService.parse(text);
+    if (command != null) {
+      final result = await _executeCommand(command);
+      if (!mounted) return;
+      setState(() {
+        _messages.add(
+          _ChatMessage(
+            isUser: false,
+            text: result.reply,
+            provider: 'تحكم في التطبيق',
+          ),
+        );
+        _sending = false;
+      });
+      await _saveHistory();
+      _scrollToBottom();
+      if (result.route != null && mounted) {
+        final route = result.route!;
+        if (route == '/') {
+          context.go(route);
+        } else {
+          context.push(route);
+        }
+      }
+      return;
+    }
 
     try {
       final reply = await _service.ask(message: text, history: history);
@@ -205,7 +369,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     if (!mounted) return;
     final groqController = TextEditingController(text: keys['groq']);
     final geminiController = TextEditingController(text: keys['gemini']);
-    final openRouterController = TextEditingController(text: keys['openrouter']);
+    final openRouterController =
+        TextEditingController(text: keys['openrouter']);
 
     await showModalBottomSheet<void>(
       context: context,
@@ -220,101 +385,111 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
         final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
         final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            18,
-            20,
-            MediaQuery.of(context).viewInsets.bottom + 22,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        return SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth: Responsive.sheetWidth(sheetContext, max: 620)),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  18,
+                  20,
+                  MediaQuery.of(sheetContext).viewInsets.bottom + 22,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(Icons.vpn_key_rounded, color: Color(0xFFB8922A)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'إعدادات الموديل المجاني',
+                    Row(
+                      children: [
+                        const Icon(Icons.vpn_key_rounded,
+                            color: Color(0xFFB8922A)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'إعدادات الموديل المجاني',
+                            style: GoogleFonts.amiri(
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                              color: textColor,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(sheetContext),
+                          icon: Icon(Icons.close, color: muted),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'المساعد يعمل بالإنترنت لاستدعاء موديلات ذكاء اصطناعي مجانية قوية: OpenRouter Free Router / Gemini 2.5 Flash / Groq، '
+                      'وبدون مفتاح يحاول تلقائياً LLM7 (gpt-oss:20b) ثم Pollinations. أضف مفتاحاً مجانياً واحداً على الأقل لأفضل جودة '
+                      '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط. وبدون إنترنت يجيب من المعرفة المحلية.',
+                      style: GoogleFonts.amiri(
+                          fontSize: 14, color: muted, height: 1.6),
+                    ),
+                    const SizedBox(height: 14),
+                    _buildKeyField(
+                      sheetContext,
+                      controller: groqController,
+                      label: 'Groq API Key (مجاني)',
+                      hint: 'gsk_...',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildKeyField(
+                      sheetContext,
+                      controller: geminiController,
+                      label: 'Google AI Studio Key (مجاني)',
+                      hint: 'AIza...',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildKeyField(
+                      sheetContext,
+                      controller: openRouterController,
+                      label: 'OpenRouter API Key (موديل :free)',
+                      hint: 'sk-or-...',
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        await _service.saveKeys(
+                          groq: groqController.text,
+                          gemini: geminiController.text,
+                          openrouter: openRouterController.text,
+                        );
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'تم حفظ إعدادات الموديل المجاني',
+                                style: GoogleFonts.amiri(fontSize: 15),
+                              ),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.save_rounded),
+                      label: Text(
+                        'حفظ الإعدادات',
                         style: GoogleFonts.amiri(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: textColor,
+                            fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1565A8),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(sheetContext),
-                      icon: Icon(Icons.close, color: muted),
-                    ),
                   ],
                 ),
-                Text(
-                  'المساعد يحاول استخدام موديل مجاني بدون مفتاح تلقائياً. '
-                  'لو أردت سرعة واستقراراً أكثر، أضف مفتاحاً مجانياً واحداً على الأقل '
-                  '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط ولا يُرسل لأي مكان آخر.',
-                  style: GoogleFonts.amiri(fontSize: 14, color: muted, height: 1.6),
-                ),
-                const SizedBox(height: 14),
-                _buildKeyField(
-                  sheetContext,
-                  controller: groqController,
-                  label: 'Groq API Key (مجاني)',
-                  hint: 'gsk_...',
-                ),
-                const SizedBox(height: 10),
-                _buildKeyField(
-                  sheetContext,
-                  controller: geminiController,
-                  label: 'Google AI Studio Key (مجاني)',
-                  hint: 'AIza...',
-                ),
-                const SizedBox(height: 10),
-                _buildKeyField(
-                  sheetContext,
-                  controller: openRouterController,
-                  label: 'OpenRouter API Key (موديل :free)',
-                  hint: 'sk-or-...',
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () async {
-                    await _service.saveKeys(
-                      groq: groqController.text,
-                      gemini: geminiController.text,
-                      openrouter: openRouterController.text,
-                    );
-                    if (sheetContext.mounted) Navigator.pop(sheetContext);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'تم حفظ إعدادات الموديل المجاني',
-                            style: GoogleFonts.amiri(fontSize: 15),
-                          ),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.save_rounded),
-                  label: Text(
-                    'حفظ الإعدادات',
-                    style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1565A8),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         );
@@ -335,7 +510,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     return TextField(
       controller: controller,
       obscureText: true,
-      style: TextStyle(color: isDark ? Colors.white : const Color(0xFF1A1A1A), fontSize: 14),
+      style: TextStyle(
+          color: isDark ? Colors.white : const Color(0xFF1A1A1A), fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -355,7 +531,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBarColor = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
+    final appBarColor =
+        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
     final surface = isDark ? const Color(0xFF132033) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final muted = isDark ? Colors.white70 : const Color(0xFF555555);
@@ -368,16 +545,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.auto_awesome, color: Color(0xFFD4AC4E), size: 22),
-            const SizedBox(width: 8),
-            Text(
-              'المساعد الذكي',
-              style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const ResponsiveAppBarTitle(
+          icon: Icons.auto_awesome,
+          iconColor: Color(0xFFD4AC4E),
+          title: 'المساعد الذكي',
+          fontSize: 20,
+          iconSize: 21,
         ),
         actions: [
           IconButton(
@@ -406,24 +579,31 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             child: _loadingHistory
                 ? const Center(child: CircularProgressIndicator())
                 : _messages.isEmpty
-                    ? _buildWelcome(context, isDark, surface, textColor, muted, gold)
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
-                        itemCount: _messages.length + (_sending ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index == _messages.length) {
-                            return _buildTypingBubble(isDark, surface, muted);
-                          }
-                          return _buildMessageBubble(
-                            _messages[index],
-                            isDark,
-                            surface,
-                            textColor,
-                            muted,
-                            gold,
-                          );
-                        },
+                    ? _buildWelcome(
+                        context, isDark, surface, textColor, muted, gold)
+                    : Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 900),
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+                            itemCount: _messages.length + (_sending ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == _messages.length) {
+                                return _buildTypingBubble(
+                                    isDark, surface, muted);
+                              }
+                              return _buildMessageBubble(
+                                _messages[index],
+                                isDark,
+                                surface,
+                                textColor,
+                                muted,
+                                gold,
+                              );
+                            },
+                          ),
+                        ),
                       ),
           ),
           if (_messages.isNotEmpty) _buildSuggestions(isDark, muted),
@@ -442,124 +622,145 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     Color gold,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1565A8).withValues(alpha: 0.25),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
+      padding: Responsive.pageInsets(context, top: 20, bottom: 20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1565A8).withValues(alpha: 0.25),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Image.asset(
-              'assets/icons/assistant.png',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
-                color: const Color(0xFF1565A8),
-                child: const Icon(Icons.auto_awesome, color: Color(0xFFD4AC4E), size: 46),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            'أهلاً بك في مساعد سراج 🌙',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.amiri(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'اسألني عن أساسيات الإسلام، الأدعية، الأذكار، أو أي تذكير يعينك على الخير.'
-            '\nيعمل المساعد بموديل مجاني، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.amiri(fontSize: 15, color: muted, height: 1.7),
-          ),
-          const SizedBox(height: 22),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: IslamicAiService.suggestions.map((suggestion) {
-              return _SuggestionChip(
-                label: suggestion,
-                isDark: isDark,
-                surface: surface,
-                textColor: textColor,
-                gold: gold,
-                onTap: () => _sendMessage(suggestion),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: gold.withValues(alpha: isDark ? 0.14 : 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.info_outline, size: 17, color: gold),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    'المسائل الفقهية الدقيقة يُرجع فيها إلى أهل العلم الموثوقين.',
-                    style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  'assets/icons/assistant.png',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: const Color(0xFF1565A8),
+                    child: const Icon(Icons.auto_awesome,
+                        color: Color(0xFFD4AC4E), size: 46),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'أهلاً بك في مساعد سراج 🌙',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.amiri(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'اسألني عن أساسيات الإسلام، الأدعية، والأذكار، أو اطلب مني التحكم في التطبيق.'
+                '\nجرّب: «افتح قسم القرآن»، «فعّل الوضع الليلي»، «فعّل الأذان»، أو «ذكرني كل ساعة بسبحان الله وبحمده».'
+                '\nالمساعد مربوط بموديل مجاني بدون مفتاح (LLM7/Pollinations)، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
+                textAlign: TextAlign.center,
+                style:
+                    GoogleFonts.amiri(fontSize: 15, color: muted, height: 1.7),
+              ),
+              const SizedBox(height: 22),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: IslamicAiService.suggestions.map((suggestion) {
+                  return _SuggestionChip(
+                    label: suggestion,
+                    isDark: isDark,
+                    surface: surface,
+                    textColor: textColor,
+                    gold: gold,
+                    onTap: () => _sendMessage(suggestion),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: isDark ? 0.14 : 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.info_outline, size: 17, color: gold),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        'المسائل الفقهية الدقيقة يُرجع فيها إلى أهل العلم الموثوقين.',
+                        style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildSuggestions(bool isDark, Color muted) {
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        itemCount: IslamicAiService.suggestions.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final suggestion = IslamicAiService.suggestions[index];
-          return Material(
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white,
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : const Color(0xFFDADADA),
-              ),
-            ),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: _sending ? null : () => _sendMessage(suggestion),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Text(
-                  suggestion,
-                  style: GoogleFonts.amiri(fontSize: 13, color: muted),
-                ),
-              ),
-            ),
-          );
-        },
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(
+            children: [
+              for (int index = 0;
+                  index < IslamicAiService.suggestions.length;
+                  index++) ...[
+                if (index > 0) const SizedBox(width: 8),
+                Builder(builder: (context) {
+                  final suggestion = IslamicAiService.suggestions[index];
+                  return Material(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : Colors.white,
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : const Color(0xFFDADADA),
+                      ),
+                    ),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: _sending ? null : () => _sendMessage(suggestion),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        child: Text(
+                          suggestion,
+                          style: GoogleFonts.amiri(fontSize: 13, color: muted),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -573,18 +774,21 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     Color gold,
   ) {
     final isUser = message.isUser;
-    final bubbleColor = isUser
-        ? gold.withValues(alpha: isDark ? 0.26 : 0.16)
-        : surface;
+    final bubbleColor =
+        isUser ? gold.withValues(alpha: isDark ? 0.26 : 0.16) : surface;
     final borderColor = isUser
         ? gold.withValues(alpha: 0.55)
-        : (isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE4E4E8));
+        : (isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : const Color(0xFFE4E4E8));
 
     return Align(
-      alignment: isUser ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      alignment: isUser
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+          maxWidth: math.min(MediaQuery.sizeOf(context).width * 0.86, 720),
         ),
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -606,7 +810,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    message.fallback ? Icons.offline_bolt_outlined : Icons.auto_awesome,
+                    message.fallback
+                        ? Icons.offline_bolt_outlined
+                        : Icons.auto_awesome,
                     size: 13,
                     color: message.fallback ? muted : gold,
                   ),
@@ -650,7 +856,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           color: surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE4E4E8),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFE4E4E8),
           ),
         ),
         child: Row(
@@ -691,72 +899,92 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           color: surface,
           border: Border(
             top: BorderSide(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE0E0E0),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : const Color(0xFFE0E0E0),
             ),
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                enabled: !_sending,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _sendMessage(),
-                style: GoogleFonts.amiri(fontSize: 16, color: textColor),
-                decoration: InputDecoration(
-                  hintText: 'اكتب سؤالك هنا...',
-                  hintStyle: GoogleFonts.amiri(fontSize: 15, color: muted),
-                  filled: true,
-                  fillColor: isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : const Color(0xFFF5F6F8),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.10)
-                          : const Color(0xFFDADADA),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    enabled: !_sending,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _sendMessage(),
+                    style: GoogleFonts.amiri(fontSize: 16, color: textColor),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب سؤالك هنا...',
+                      hintStyle: GoogleFonts.amiri(fontSize: 15, color: muted),
+                      filled: true,
+                      fillColor: isDark
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : const Color(0xFFF5F6F8),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 15, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.10)
+                              : const Color(0xFFDADADA),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.10)
+                              : const Color(0xFFDADADA),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: const BorderSide(
+                            color: Color(0xFF1565A8), width: 1.5),
+                      ),
                     ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.10)
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: _listening ? 'إيقاف الاستماع' : 'الإدخال الصوتي',
+                  onPressed: _sending ? null : _toggleListening,
+                  icon: Icon(
+                    _listening ? Icons.stop_circle_rounded : Icons.mic_rounded,
+                    color: _listening ? Colors.redAccent : gold,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: canSend ? () => _sendMessage() : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1565A8),
+                      disabledBackgroundColor: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
                           : const Color(0xFFDADADA),
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.zero,
+                      shape: const CircleBorder(),
+                      elevation: 0,
                     ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: const BorderSide(color: Color(0xFF1565A8), width: 1.5),
+                    child: const Icon(Icons.send_rounded, size: 21),
                   ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 48,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: canSend ? () => _sendMessage() : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1565A8),
-                  disabledBackgroundColor:
-                      isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFDADADA),
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.zero,
-                  shape: const CircleBorder(),
-                  elevation: 0,
-                ),
-                child: const Icon(Icons.send_rounded, size: 21),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

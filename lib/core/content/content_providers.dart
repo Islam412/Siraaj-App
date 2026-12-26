@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../sync/sync_client.dart';
+import '../sync/sync_client_provider.dart';
+
 class ContentState {
   final List<Map<String, String>> announcements;
   final List<Map<String, String>> hadiths;
@@ -19,7 +22,11 @@ class ContentState {
 }
 
 class ContentNotifier extends StateNotifier<ContentState> {
-  ContentNotifier() : super(const ContentState()) {
+  final SyncClient? _sync;
+
+  ContentNotifier({SyncClient? sync})
+      : _sync = sync,
+        super(const ContentState()) {
     _load();
   }
 
@@ -58,26 +65,60 @@ class ContentNotifier extends StateNotifier<ContentState> {
     await prefs.setString(_azkarKey, jsonEncode(state.azkar));
   }
 
+  /// Applies content received from the sync server without re-enqueueing it.
+  Future<void> applyRemoteContent({
+    required List<Map<String, String>> announcements,
+    required List<Map<String, String>> hadiths,
+    required List<Map<String, String>> azkar,
+  }) async {
+    final current = jsonEncode({
+      'a': state.announcements,
+      'h': state.hadiths,
+      'z': state.azkar,
+    });
+    final next = jsonEncode({'a': announcements, 'h': hadiths, 'z': azkar});
+    if (current == next) return;
+    state = ContentState(
+      announcements: announcements,
+      hadiths: hadiths,
+      azkar: azkar,
+    );
+    await _persist();
+  }
+
+  Future<void> _enqueue(
+    String collection,
+    String op,
+    String id,
+    Map<String, dynamic>? data,
+  ) async {
+    await _sync?.enqueue(
+      collection: collection,
+      op: op,
+      id: id,
+      data: data,
+    );
+  }
+
   Future<void> addAnnouncement({
     required String title,
     required String body,
     String emoji = '📣',
   }) async {
+    final item = {
+      'id': _newId(),
+      'emoji': emoji.trim().isEmpty ? '📣' : emoji.trim(),
+      'title': title.trim(),
+      'body': body.trim(),
+      'createdAt': DateTime.now().toIso8601String(),
+    };
     state = ContentState(
-      announcements: [
-        ...state.announcements,
-        {
-          'id': _newId(),
-          'emoji': emoji.trim().isEmpty ? '📣' : emoji.trim(),
-          'title': title.trim(),
-          'body': body.trim(),
-          'createdAt': DateTime.now().toIso8601String(),
-        },
-      ],
+      announcements: [...state.announcements, item],
       hadiths: state.hadiths,
       azkar: state.azkar,
     );
     await _persist();
+    await _enqueue('announcements', 'upsert', item['id']!, item);
   }
 
   Future<void> updateAnnouncement(
@@ -101,6 +142,10 @@ class ContentNotifier extends StateNotifier<ContentState> {
       azkar: state.azkar,
     );
     await _persist();
+    final updated = state.announcements.where((e) => e['id'] == id).toList();
+    if (updated.isNotEmpty) {
+      await _enqueue('announcements', 'upsert', id, updated.first);
+    }
   }
 
   Future<void> deleteAnnouncement(String id) async {
@@ -110,6 +155,7 @@ class ContentNotifier extends StateNotifier<ContentState> {
       azkar: state.azkar,
     );
     await _persist();
+    await _enqueue('announcements', 'delete', id, null);
   }
 
   Future<void> addHadith({
@@ -118,22 +164,21 @@ class ContentNotifier extends StateNotifier<ContentState> {
     required String narrator,
     required String source,
   }) async {
+    final item = {
+      'id': _newId(),
+      'title': title.trim(),
+      'text': text.trim(),
+      'narrator': narrator.trim(),
+      'source': source.trim().isEmpty ? 'متفق عليه' : source.trim(),
+      'createdAt': DateTime.now().toIso8601String(),
+    };
     state = ContentState(
       announcements: state.announcements,
-      hadiths: [
-        ...state.hadiths,
-        {
-          'id': _newId(),
-          'title': title.trim(),
-          'text': text.trim(),
-          'narrator': narrator.trim(),
-          'source': source.trim().isEmpty ? 'متفق عليه' : source.trim(),
-          'createdAt': DateTime.now().toIso8601String(),
-        },
-      ],
+      hadiths: [...state.hadiths, item],
       azkar: state.azkar,
     );
     await _persist();
+    await _enqueue('hadiths', 'upsert', item['id']!, item);
   }
 
   Future<void> updateHadith(
@@ -159,6 +204,10 @@ class ContentNotifier extends StateNotifier<ContentState> {
       azkar: state.azkar,
     );
     await _persist();
+    final updated = state.hadiths.where((e) => e['id'] == id).toList();
+    if (updated.isNotEmpty) {
+      await _enqueue('hadiths', 'upsert', id, updated.first);
+    }
   }
 
   Future<void> deleteHadith(String id) async {
@@ -168,6 +217,7 @@ class ContentNotifier extends StateNotifier<ContentState> {
       azkar: state.azkar,
     );
     await _persist();
+    await _enqueue('hadiths', 'delete', id, null);
   }
 
   Future<void> addZikr({
@@ -176,22 +226,21 @@ class ContentNotifier extends StateNotifier<ContentState> {
     required String count,
     required String virtue,
   }) async {
+    final item = {
+      'id': _newId(),
+      'text': title.trim(),
+      'arabic': arabic.trim(),
+      'count': (int.tryParse(count.trim()) ?? 1).clamp(1, 1000).toString(),
+      'virtue': virtue.trim(),
+      'createdAt': DateTime.now().toIso8601String(),
+    };
     state = ContentState(
       announcements: state.announcements,
       hadiths: state.hadiths,
-      azkar: [
-        ...state.azkar,
-        {
-          'id': _newId(),
-          'text': title.trim(),
-          'arabic': arabic.trim(),
-          'count': (int.tryParse(count.trim()) ?? 1).clamp(1, 1000).toString(),
-          'virtue': virtue.trim(),
-          'createdAt': DateTime.now().toIso8601String(),
-        },
-      ],
+      azkar: [...state.azkar, item],
     );
     await _persist();
+    await _enqueue('azkar', 'upsert', item['id']!, item);
   }
 
   Future<void> updateZikr(
@@ -210,13 +259,19 @@ class ContentNotifier extends StateNotifier<ContentState> {
                   ...e,
                   'text': title.trim(),
                   'arabic': arabic.trim(),
-                  'count': (int.tryParse(count.trim()) ?? 1).clamp(1, 1000).toString(),
+                  'count': (int.tryParse(count.trim()) ?? 1)
+                      .clamp(1, 1000)
+                      .toString(),
                   'virtue': virtue.trim(),
                 }
               : e)
           .toList(),
     );
     await _persist();
+    final updated = state.azkar.where((e) => e['id'] == id).toList();
+    if (updated.isNotEmpty) {
+      await _enqueue('azkar', 'upsert', id, updated.first);
+    }
   }
 
   Future<void> deleteZikr(String id) async {
@@ -226,10 +281,11 @@ class ContentNotifier extends StateNotifier<ContentState> {
       azkar: state.azkar.where((e) => e['id'] != id).toList(),
     );
     await _persist();
+    await _enqueue('azkar', 'delete', id, null);
   }
 }
 
 final contentProvider =
     StateNotifierProvider<ContentNotifier, ContentState>((ref) {
-  return ContentNotifier();
+  return ContentNotifier(sync: ref.read(syncClientProvider));
 });
