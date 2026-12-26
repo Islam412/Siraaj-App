@@ -12,7 +12,6 @@ class RecitationScreen extends StatefulWidget {
 
 class _RecitationScreenState extends State<RecitationScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  int _currentSurah = 1;
   int _currentAyah = 1;
   bool _isPlaying = false;
   String _selectedReciter = 'مشاري العفاسي';
@@ -375,14 +374,12 @@ class _RecitationScreenState extends State<RecitationScreen> {
                             color: Color(0xFFB8922A)),
                         onPressed: () {
                           setState(() {
-                            _currentSurah = index + 1;
                             _currentAyah = 1;
                           });
                         },
                       ),
                       onTap: () {
                         setState(() {
-                          _currentSurah = index + 1;
                           _currentAyah = 1;
                         });
                       },

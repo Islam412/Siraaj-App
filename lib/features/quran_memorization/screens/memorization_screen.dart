@@ -21,12 +21,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   int _currentAyah = 1;
   List<dynamic> _surahs = [];
   List<dynamic> _ayahs = [];
-  List<dynamic> _recitationData = [];
   bool _isLoading = true;
-  bool _showCorrectAnswer = false;
-  bool _isCorrect = false;
-  int _correctCount = 0;
-  int _totalAttempts = 0;
   String _selectedReciter = 'مشاري راشد العفاسي';
   bool _isPlayingReference = false; // تشغيل الآية الأصلية
   bool _isRecording = false; // تسجيل صوت المستخدم
@@ -67,7 +62,6 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       _currentSurah = surahNumber;
       _currentAyah = 1;
       _isLoading = true;
-      _showCorrectAnswer = false;
       _isPlayingReference = false;
       _isRecording = false;
       _isPlayingRecording = false;
@@ -80,7 +74,6 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       if (!mounted) return;
       setState(() {
         _ayahs = ayahs;
-        _recitationData = [];
         _isLoading = false;
       });
     } catch (e) {
@@ -185,7 +178,6 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
     if (_currentAyah < _ayahs.length) {
       setState(() {
         _currentAyah++;
-        _showCorrectAnswer = false;
         _isPlayingReference = false;
         _isRecording = false;
         _isPlayingRecording = false;

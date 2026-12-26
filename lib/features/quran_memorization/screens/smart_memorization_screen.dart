@@ -21,12 +21,10 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
 
   List<dynamic> _surahs = [];
   List<dynamic> _ayahs = [];
-  List<dynamic> _recitationData = [];
 
   int _selectedSurah = 1;
   int _startAyah = 1;
   int _endAyah = 7;
-  String _selectedRange = 'full';
   int _selectedHizb = 0; // 0 = لا شيء
 
   int _currentAyahIndex = 0;
@@ -39,13 +37,6 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
   bool _showFinalEvaluation = false;
   double _totalScore = 0;
 
-  String _selectedReciter = 'مشاري راشد العفاسي';
-  final List<Map<String, String>> _reciters = [
-    {'name': 'مشاري راشد العفاسي', 'identifier': 'ar.alafasy'},
-    {'name': 'عبد الرحمن السديس', 'identifier': 'ar.sudais'},
-    {'name': 'سعود الشريم', 'identifier': 'ar.shuraim'},
-    {'name': 'ماهر المعيقلي', 'identifier': 'ar.muaiqly'},
-  ];
 
   // خريطة الأحزاب لكل سورة (بداية ونهاية كل حزب)
   // كل حزب = حوالي 5 صفحات من المصحف
@@ -145,7 +136,6 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
       if (!mounted) return;
       setState(() {
         _ayahs = ayahs;
-        _recitationData = [];
         _endAyah = _ayahs.length;
         _isLoading = false;
       });
@@ -163,40 +153,11 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
           _selectedHizb = hizbNumber;
           _startAyah = hizb['start']!;
           _endAyah = hizb['end']!;
-          _selectedRange = 'hizb';
           _currentAyahIndex = 0;
           _results.clear();
         });
       }
     }
-  }
-
-  void _selectRange(String range) {
-    setState(() {
-      _selectedRange = range;
-      _selectedHizb = 0;
-      _applyRange(range);
-    });
-  }
-
-  void _applyRange(String range) {
-    final totalAyahs = _ayahs.length;
-    switch (range) {
-      case 'full':
-        _startAyah = 1;
-        _endAyah = totalAyahs;
-        break;
-      case 'half_first':
-        _startAyah = 1;
-        _endAyah = (totalAyahs / 2).ceil();
-        break;
-      case 'half_second':
-        _startAyah = (totalAyahs / 2).ceil() + 1;
-        _endAyah = totalAyahs;
-        break;
-    }
-    _currentAyahIndex = 0;
-    _results.clear();
   }
 
   Future<void> _startListening() async {

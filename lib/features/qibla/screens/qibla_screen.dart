@@ -12,7 +12,6 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../../../core/providers/prayer_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../prayer/data/cities_data.dart';
-import '../services/qibla_service.dart';
 
 class QiblaScreen extends ConsumerStatefulWidget {
   const QiblaScreen({super.key});
@@ -23,7 +22,6 @@ class QiblaScreen extends ConsumerStatefulWidget {
 
 class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   double _heading = 0.0;
-  double? _accuracy;
   bool _hasHeading = false;
   bool _wasAligned = false;
   StreamSubscription<CompassEvent>? _compassSub;
@@ -43,7 +41,6 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     }
     setState(() {
       _heading = normalized;
-      _accuracy = accuracy;
       _hasHeading = true;
     });
   }

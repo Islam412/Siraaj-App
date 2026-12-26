@@ -1,5 +1,61 @@
 # CHANGES — Siraaj App
 
+## 2026-12-27 — تحديث 2.0.0+11 (المساعد الصوتي + المزامنة + التذكيرات + التخصيص + حساب super)
+
+### حساب المشرف العام الجديد
+- إضافة حساب `super` بالبريد `islam@gmail.com` وكلمة المرور `super` (اسم المستخدم `super`) إلى `lib/core/auth/auth_service.dart` مع هاش SHA-256 + ملح (`siraaj_super_seed_salt_v1`) — لا تُحفظ كلمة المرور نفسها.
+- الحساب يُنشأ تلقائياً بأول تشغيل حتى لو وُجد حساب `admin` القديم، ويدخل بالبريد الإلكتروني أو اسم المستخدم.
+- دور `admin` يحصل دائماً على كل الصلاحيات (بما فيها الصلاحية الجديدة `manage_ui`) في العميل والخادم، ولا يمكن تعديله/حذفه، مع حماية آخر مشرف نشط.
+- `Permissions.manageUi = 'manage_ui'` مع `PermissionInfo` لعرضها في لوحة التحكم.
+
+### المساعد الذكي: أوامر التحكم + الإدخال الصوتي
+- `AssistantCommandService` يفهم أوامر عربية/إنجليزية لفتح الأقسام (`افتح التذكيرات`، `open sync`، `اذهب إلى قارئ القرآن`...) والتحكم في الثيم (`فعل/أوقف الوضع الليلي`، `بدل الثيم`) والأذان (`شغل الأذان`، `أوقف تنبيهات الصلاة`) وإضافة تذكيرات (`ذكرني بالصلاة على النبي كل ساعة`، `ذكرني كل ساعتين بسبحان الله`).
+- تكامل الأوامر مع شاشة المساعد والإدخال الصوتي (speech) مع تنفيذ مباشر داخل التطبيق.
+
+### التذكيرات والأصوات (أذان + صلاة على النبي + أذكار مخصصة)
+- إضافة `lib/features/reminders/` (النماذج `ReminderSound`, `CustomReminder`, `RemindersState` + المزوّد `RemindersNotifier` + شاشة `/reminders`) وربطها من الرئيسية وشاشة الصلاة.
+- أذان الصلوات الخمس حسب الموقع/المواقيت + تذكيرات متكررة للصلاة على النبي ﷺ + أذكار مخصصة بفترات (دقيقة/ساعات) مع تخصيص الصوت لكل تذكير.
+- أصوات مضمّنة: `assets/audio/adhan/adhan_aaqib.mp3`، `assets/audio/adhan/salawat_muhammad.mp3`، و4 نغمات (`chime_soft/golden/warm/calm`) في `assets/audio/tones/` ومنسوخة في `android/app/src/main/res/raw/` و`ios/Runner/`.
+- `lib/core/notifications/notification_service.dart`: تهيئة `flutter_local_notifications 23.2.0` + `timezone` + `flutter_timezone`، جدولة إشعارات أصلية على Android/iOS/macOS (7 أيام للأذان + التذكيرات المتكررة)، ومحرك مؤقت داخل التطبيق على Web/سطح المكتب أثناء فتحه.
+- Android: `android/app/build.gradle.kts` (desugaring + multiDex + `compileSdk = 37`)، `AndroidManifest.xml` (أذونات الإشعارات والاهتزاز وإعادة الجدولة + مستقبلات `flutter_local_notifications`)، وأيقونة إشعار `ic_stat_siraaj`.
+- iOS: `AppDelegate.swift` يضبط `UNUserNotificationCenter.delegate`، وإضافة الأصوات إلى `ios/Runner` و`project.pbxproj`، وتحديث `Info.plist` لشبكة LAN/ATS وأوصاف الاستخدام.
+
+### المزامنة متعددة الأجهزة حسب الصلاحيات
+- خادم `tools/sync_server.py` (Python stdlib فقط): يخدم ملفات `build/web` + API المزامنة على نفس المنفذ: `/api/health`, `/api/state`, `/api/bootstrap`, `/api/login`, `/api/signup`, `/api/ops`، الحالة في `data/sync_state.json` (مستبعد من git).
+- `run.sh` يشغّل سيرفر المزامنة بدلاً من `http.server`، مع `--lan` لفتحه على الشبكة المحلية.
+- تحقق صلاحيات على السيرفر لكل عملية (`manage_content`, `manage_users`, `manage_roles`, `manage_settings`, `manage_ui`)، إخفاء salt/hash المستخدمين الآخرين عن غير أصحاب `manage_users`، إلغاء التوكنات عند الحذف/الإيقاف/تغيير كلمة المرور، وقبول bootstrap للتهيئة الأولى فقط.
+- عميل `lib/core/sync/` (`SyncClient` + `SyncController`): عنوان الخادم (Web تلقائي = origin، أو حفظ يدوي/`SYNC_URL`)، توكن الجلسة، طابور تعديلات محلية coalescing، مزامنة دورية/عند العودة للتطبيق/يدوية، تهيئة الخادم من بيانات الجهاز عند أول اتصال، تطبيق المحتوى والمستخدمين والأدوار والإعدادات و`uiConfig` القادمة من السيرفر مع الحفاظ على الهاشات المحلية.
+- شاشة `/sync` («المزامنة والحساب»): حالة الاتصال/الToggle/التعديلات المعلّقة/النسخة/آخر مزامنة/الخطأ، عنوان الخادم، تسجيل دخول/إنشاء حساب/خروج، وشرح العمل بدون إنترنت.
+- ربط تسجيل الدخول المحلي في `AuthNotifier` بجلب توكن السيرفر في الخلفية، ودعم تسجيل الدخول/إنشاء الحساب عبر السيرفر للأجهزة الجديدة.
+
+### تخصيص الواجهة لكل مستخدم + تحكم المشرف العام بالأيقونات والظهور
+- `lib/core/ui/appearance_models.dart`: كتالوج الأقسام `kAppFeatures` (بما فيها التذكيرات)، خيارات الأيقونات `kAppIconOptions`، ألوان التمييز `kAccentOptions`، إطارات الأيقونات `kIconFrameOptions`، `GlobalUiConfig` (`hiddenRoutes`, `iconOverrides`) و`UserUiPrefs`.
+- `lib/core/ui/appearance_providers.dart`: `globalUiConfigProvider` (تعديل يتطلب `manage_ui` + حفظ + دفع `uiConfig` للسيرفر + تطبيق القادم منه) و`userUiPrefsProvider` (مفتاح لكل مستخدم `siraaj_ui_prefs_v1_<userId>` فلا تتأثر تفضيلات مستخدم بآخر).
+- الوضع الداكن أصبح لكل مستخدم (`isDarkMode_<userId>`) بدلاً من مفتاح عام واحد.
+- شاشة `/appearance` («تخصيص الواجهة»): الوضع الداكن، لون التمييز، حجم الخط، إطار الأيقونات، ترتيب الأقسام، إخفاء/إظهار الأقسام للمستخدم، إعادة الضبط، بطاقة الحساب ورابط المزامنة.
+- `lib/features/home/home_screen.dart`: الأقسام أصبحت ديناميكية من الكتالوج + تفضيلات المستخدم + الإعداد العام (ترتيب/إخفاء/استبدال أيقونات/إطارات/ألوان)، الاختصارات السريعة تشمل التذكيرات، وروابط الإعدادات تشمل التخصيص والمزامنة والتذكيرات، والإصدار `2.0.0`.
+- `lib/features/admin/screens/admin_dashboard_screen.dart`: تبويب جديد «الواجهة والأيقونات» (محمي بـ `manage_ui`): إخفاء/إظهار كل قسم عاماً، تغيير أيقونته من الخيارات، إعادة الافتراضي، وإعادة ضبط الكل — والتغييرات تُزامن لكل الأجهزة عبر `uiConfig`.
+- `lib/main.dart`: يطبّق لون التمييز على الثيم (`_withAccent`)، حجم الخط واللغة والوضع الداكن لكل مستخدم، ويهيّئ الإشعارات والمزامنة ويستأنفها عند العودة للتطبيق.
+
+### إصلاحات وتنظيف
+- إزالة عدد كبير من التحذيرات/الحقول/الاستيرادات غير المستخدمة من شاشات: `dua_data`, `dua_screen`, `home_screen`, `qibla_screen`, `memorization_screen`, `smart_memorization_screen`, `quran_reader_screen`, `recitation_screen`, `reminders_screen`, `hadith_screen` (استعادة `muted` بعد تنظيف نطاقها)، `admin_dashboard_screen`, `app_router`, `auth_providers`.
+- إصلاح `NotificationService.init` ليتشارك مستقبل تهيئة واحداً بين المستدعين المتزامنين.
+
+### الاختبارات والتحقق
+- تحديث `test/auth_content_test.dart` لحسابَي `admin` و`super` (بما فيها الدخول بالبريد/اسم المستخدم والصلاحيات الكاملة).
+- إضافة `test/features_test.dart`: نماذج التذكيرات والأصوات، محلل أوامر المساعد، `GlobalUiConfig` و`UserUiPrefs` واستقلال التفضيلات لكل مستخدم، وعميل المزامنة (تطبيع العنوان/مسح الجلسة/coalescing للطابور/401).
+- اختبار تكامل فعلي لخادم المزامنة (تهيئة، منع bootstrap مكرر، دخول super/admin، تسجيل مستخدم، رفض صلاحيات، خصوصية الهاشات، تعطيل التسجيل، حماية الأدوار والمشرفين، SPA fallback).
+- `flutter analyze`: 0 errors / 0 warnings (باقي 487 info/deprecation قديمة).
+- `flutter test`: 20/20 ناجحة.
+
+### الإصدار 2.0.0+11
+- رفع الإصدار في `pubspec.yaml` و`ios/Flutter/Generated.xcconfig` إلى `2.0.0` / `11`.
+- بناء Android APK (`flutter build apk --release` — 80.5MB) وWeb (`flutter build web --release` — `version.json` = 2.0.0 / 11).
+- تحديث `releases/`: `Siraaj-2.0.0+11-android-release.apk`، `Siraaj-2.0.0+11-web.zip`، `Siraaj-2.0.0+11-source.zip`، وحذف كل نسخ `1.9.0+10`، ونسخ APK إلى سطح المكتب `/home/islam/Desktop/Siraaj-2.0.0+11-android-release.apk`.
+  - SHA-256: APK `0e485a4025da4553baad9c523c40ff4afb80668be443f9a87b02f7437c8fa22b`، Web `521b4ebccd2d11cc8c31ab8ae6db8010711753a63da88e6f161232c0364c47e5`، Source `4ff9625fd475b4c7a1834828ebcc44a1de516db1a9d85f4000c8f5a51f92cebb`.
+- تحديث `AGENTS.md` و`README.md` و`PLATFORMS.md` و`releases/README.md`.
+- iOS/macOS يحتاجان macOS + Xcode لبناء النسخ الأصلية؛ Windows/Linux desktop يحتاجان أدوات نظامهما. المزامنة عبر الإنترنت بين شبكات مختلفة تحتاج خادماً متاحاً علناً (الحالي يعمل على اللاب LAN).
+
 ## 2026-12-25 — دعم الريسبونسيف الكامل لكل الشاشات + الإصدار 1.9.0+10
 
 ### دعم الشاشات الصغيرة والكبيرة (Responsive) لكل الشاشات

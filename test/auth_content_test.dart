@@ -17,13 +17,23 @@ void main() {
     final service = AuthService();
     final snap = await service.load();
 
-    expect(snap.users.length, 1);
-    final admin = snap.users.first;
-    expect(admin.username, 'admin');
+    expect(snap.users.length, 2);
+    final admin = snap.users.firstWhere((u) => u.username == 'admin');
     expect(admin.roleId, 'admin');
     expect(admin.passwordHash, isNot('admin123'));
     expect(service.verifyPassword(admin, 'admin123'), isTrue);
     expect(service.verifyPassword(admin, 'wrong'), isFalse);
+
+    // Owner's super admin account: username `super`, email `islam@gmail.com`,
+    // password `super` (only a salted hash is stored).
+    final superAdmin = snap.users.firstWhere((u) => u.username == 'super');
+    expect(superAdmin.email, 'islam@gmail.com');
+    expect(superAdmin.roleId, 'admin');
+    expect(superAdmin.passwordHash, isNot('super'));
+    expect(service.verifyPassword(superAdmin, 'super'), isTrue);
+    expect(service.verifyPassword(superAdmin, 'Super'), isFalse);
+    final superAdminRole = snap.roles.firstWhere((r) => r.id == 'admin');
+    expect(superAdminRole.permissions.contains(Permissions.manageUi), isTrue);
 
     final userRole = snap.roles.firstWhere((r) => r.id == 'user');
     expect(userRole.permissions.contains(Permissions.viewQuran), isTrue);
@@ -56,7 +66,7 @@ void main() {
       roleId: 'user',
     );
     expect(created.roleId, 'user');
-    expect(auth.state.users.length, 2);
+    expect(auth.state.users.any((u) => u.id == created.id), isTrue);
 
     await auth.logout();
     expect(auth.state.currentUser, isNull);
@@ -78,6 +88,27 @@ void main() {
       ),
       throwsA(isA<AuthException>()),
     );
+    auth.dispose();
+  });
+
+  test('super admin logs in with email or username and has full control', () async {
+    final service = AuthService();
+    final auth = AuthNotifier(service);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(auth.state.initialized, isTrue);
+
+    final byEmail = await auth.login('islam@gmail.com', 'super');
+    expect(byEmail, isNotNull);
+    expect(byEmail!.username, 'super');
+    expect(auth.can(Permissions.manageUsers), isTrue);
+    expect(auth.can(Permissions.manageUi), isTrue);
+    expect(auth.can(Permissions.manageSettings), isTrue);
+    await auth.logout();
+
+    final byUsername = await auth.login('super', 'super');
+    expect(byUsername, isNotNull);
+    expect(byUsername!.email, 'islam@gmail.com');
+    await auth.logout();
     auth.dispose();
   });
 

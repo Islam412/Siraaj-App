@@ -333,7 +333,6 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
       BuildContext context, bool isDark, HadithCategory category) {
     final cardColor = isDark ? const Color(0xFF132033) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF666666);
     final categoryColor = Color(int.parse(category.color));
     final compact = MediaQuery.sizeOf(context).width < 420;
 

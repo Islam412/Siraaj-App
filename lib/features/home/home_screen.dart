@@ -6,6 +6,7 @@ import '../../core/content/content_providers.dart';
 import '../../core/providers/prayer_providers.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/responsive/responsive.dart';
+import '../../core/ui/appearance_providers.dart';
 import '../prayer/services/prayer_time_service.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -30,110 +31,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final content = ref.watch(contentProvider);
     final prayer = ref.watch(prayerProvider);
 
-    final features = <_FeatureEntry>[
-      const _FeatureEntry(
-        title: 'المساعد الذكي',
-        subtitle: 'Islamic AI',
-        iconPath: 'assets/icons/assistant.png',
-        route: '/assistant',
-      ),
-      const _FeatureEntry(
-        title: 'القرآن الكريم',
-        subtitle: 'Quran',
-        iconPath: 'assets/icons/quran.png',
-        route: '/quran',
-      ),
-      const _FeatureEntry(
-        title: 'القبلة',
-        subtitle: 'Qibla',
-        iconPath: 'assets/icons/qibla.png',
-        route: '/qibla',
-      ),
-      const _FeatureEntry(
-        title: 'أوقات الصلاة',
-        subtitle: 'Prayer Times',
-        iconPath: 'assets/icons/prayer.png',
-        route: '/prayer',
-      ),
-      const _FeatureEntry(
-        title: 'المسبحة',
-        subtitle: 'Tasbih',
-        iconPath: 'assets/icons/tasbih.png',
-        route: '/tasbih',
-      ),
-      const _FeatureEntry(
-        title: 'أذكار اليوم',
-        subtitle: 'Daily Azkar',
-        iconPath: 'assets/icons/azkar.png',
-        route: '/azkar',
-      ),
-      const _FeatureEntry(
-        title: 'الأحاديث',
-        subtitle: 'Hadith',
-        iconPath: 'assets/icons/hadith.png',
-        route: '/hadith',
-      ),
-      const _FeatureEntry(
-        title: 'الإذاعة',
-        subtitle: 'Radio',
-        iconPath: 'assets/icons/radio.png',
-        route: '/radio',
-      ),
-      const _FeatureEntry(
-        title: 'البودكاست',
-        subtitle: 'Podcast',
-        iconPath: 'assets/icons/podcast.png',
-        route: '/podcast',
-      ),
-      const _FeatureEntry(
-        title: 'المحاضرات',
-        subtitle: 'Lectures',
-        iconPath: 'assets/icons/lectures.png',
-        route: '/lectures',
-      ),
-      const _FeatureEntry(
-        title: 'الكتب',
-        subtitle: 'Books',
-        iconPath: 'assets/icons/books.png',
-        route: '/books',
-      ),
-      const _FeatureEntry(
-        title: 'أسماء الله',
-        subtitle: '99 Names',
-        iconPath: 'assets/icons/asma_allah.png',
-        route: '/asma-allah',
-      ),
-      const _FeatureEntry(
-        title: 'الزكاة',
-        subtitle: 'Zakat',
-        iconPath: 'assets/icons/zakat.png',
-        route: '/zakat',
-      ),
-      const _FeatureEntry(
-        title: 'التقويم الهجري',
-        subtitle: 'Hijri Calendar',
-        iconPath: 'assets/icons/calendar.png',
-        route: '/calendar',
-      ),
-      const _FeatureEntry(
-        title: 'قصص الأنبياء',
-        subtitle: 'Stories',
-        iconPath: 'assets/icons/stories.png',
-        route: '/stories',
-      ),
-      const _FeatureEntry(
-        title: 'أدعية مختارة',
-        subtitle: 'Duas',
-        iconPath: 'assets/icons/duas.png',
-        route: '/duas',
-      ),
-      const _FeatureEntry(
-        title: 'محاسبة النفس',
-        subtitle: 'Muhasaba',
-        iconPath: 'assets/icons/muhasaba.png',
-        route: '/muhasaba',
-      ),
-    ];
+    final userUi = ref.watch(userUiPrefsProvider);
+    final globalUi = ref.watch(globalUiConfigProvider);
+    final features = userUi.orderedFeatures(globalUi);
 
     return Scaffold(
       appBar: AppBar(
@@ -258,10 +158,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             .map(
                               (feature) => _buildFeatureCard(
                                 context,
-                                iconPath: feature.iconPath,
+                                iconPath: globalUi.iconFor(
+                                    feature.route, feature.iconAsset),
                                 title: feature.title,
                                 subtitle: feature.subtitle,
                                 iconSize: iconSize,
+                                iconFrame: userUi.iconFrame,
+                                accent: userUi.accentColor,
                                 onTap: () => context.push(feature.route),
                               ),
                             )
@@ -279,8 +182,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildQuickActions(BuildContext context, bool isDark) {
+    final accent = ref.watch(userUiPrefsProvider.select((p) => p.accentColor));
     final items = [
-      ('القبلة', Icons.explore_rounded, '/qibla', const Color(0xFFB8922A)),
+      ('التذكيرات', Icons.notifications_active_rounded, '/reminders', accent),
       (
         'أوقات الصلاة',
         Icons.access_time_filled_rounded,
@@ -293,6 +197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         '/assistant',
         const Color(0xFF2E7D32)
       ),
+      ('القبلة', Icons.explore_rounded, '/qibla', const Color(0xFFB8922A)),
     ];
     return Row(
       children: List.generate(items.length, (i) {
@@ -629,27 +534,84 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String title,
     required String subtitle,
     required double iconSize,
+    required String iconFrame,
+    required Color accent,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor =
         isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF);
+    final icon = Image.asset(
+      iconPath,
+      width: iconSize,
+      height: iconSize,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return Icon(
+          Icons.auto_stories_rounded,
+          color: isDark ? Colors.white54 : const Color(0xFF1565A8),
+          size: iconSize * 0.72,
+        );
+      },
+    );
+    Widget framedIcon;
+    switch (iconFrame) {
+      case 'soft':
+        framedIcon = Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: icon,
+        );
+      case 'rounded':
+        framedIcon = Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: isDark ? 0.18 : 0.08),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: accent.withValues(alpha: 0.55)),
+          ),
+          child: icon,
+        );
+      case 'glow':
+        framedIcon = Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.45),
+                blurRadius: 20,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: icon,
+        );
+      default:
+        framedIcon = icon;
+    }
 
     return Semantics(
       button: true,
       label: title,
       child: Material(
-        color: isDark ? const Color(0xFF132033) : Colors.white,
+        color: accent.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          splashColor: const Color(0xFFB8922A).withValues(alpha: 0.12),
-          highlightColor: const Color(0xFF1565A8).withValues(alpha: 0.06),
+          splashColor: accent.withValues(alpha: 0.16),
+          highlightColor: accent.withValues(alpha: 0.08),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: borderColor),
+              border: Border.all(
+                color: iconFrame == 'none'
+                    ? borderColor
+                    : accent.withValues(alpha: 0.35),
+              ),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -662,19 +624,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  iconPath,
-                  width: iconSize,
-                  height: iconSize,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      Icons.auto_stories_rounded,
-                      color: isDark ? Colors.white54 : const Color(0xFF1565A8),
-                      size: iconSize * 0.72,
-                    );
-                  },
-                ),
+                framedIcon,
                 const SizedBox(height: 8),
                 Text(
                   title,
@@ -765,6 +715,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.notifications_active_rounded,
+                        color: Color(0xFFB8922A)),
+                    title: Text('الأذان والتذكيرات',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('تنبيهات الصلاة والصلوات والأذكار',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/reminders');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.palette_rounded,
+                        color: Color(0xFF1565A8)),
+                    title: Text('تخصيص الواجهة (لكل مستخدم)',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('الثيم والألوان والخط وترتيب الأقسام',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/appearance');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading:
+                        const Icon(Icons.sync_rounded, color: Color(0xFF2E7D32)),
+                    title: Text('المزامنة والحساب',
+                        style: GoogleFonts.amiri(fontSize: 16)),
+                    subtitle: Text('المزامنة بين الأجهزة وإدارة الجلسة',
+                        style: GoogleFonts.amiri(fontSize: 12)),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      context.push('/sync');
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
                     leading:
                         const Icon(Icons.my_location, color: Color(0xFF1565A8)),
                     title: Text('تحديث الموقع',
@@ -830,7 +819,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 1.9.0',
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.0.0',
                       style: GoogleFonts.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),
@@ -845,18 +834,4 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-}
-
-class _FeatureEntry {
-  final String title;
-  final String subtitle;
-  final String iconPath;
-  final String route;
-
-  const _FeatureEntry({
-    required this.title,
-    required this.subtitle,
-    required this.iconPath,
-    required this.route,
-  });
 }

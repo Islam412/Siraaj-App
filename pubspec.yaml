@@ -1,7 +1,7 @@
 name: siraaj
 description: Siraaj - Your Daily Islamic Companion
 publish_to: 'none'
-version: 1.9.0+10
+version: 2.0.0+11
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -43,6 +43,8 @@ flutter:
     - assets/images/
     - assets/audio/quran/
     - assets/audio/surahs/
+    - assets/audio/adhan/
+    - assets/audio/tones/
     - assets/icons/
     - assets/lottie/
     - assets/data/

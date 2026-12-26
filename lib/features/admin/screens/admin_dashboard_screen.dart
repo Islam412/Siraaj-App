@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_models.dart';
@@ -7,6 +8,8 @@ import '../../../core/auth/auth_providers.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/ui/appearance_models.dart';
+import '../../../core/ui/appearance_providers.dart';
 import '../../azkar/data/azkar_data.dart';
 import '../../hadith/data/hadith_data.dart';
 
@@ -87,6 +90,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           icon: Icons.library_add_rounded,
           builder: (_) => _buildContent(context, content, p),
         ),
+      if (auth.can(Permissions.manageUi))
+        _AdminTab(
+          label: 'الواجهة والأيقونات',
+          icon: Icons.palette_rounded,
+          builder: (_) => _buildUiConfig(context, p),
+        ),
       if (auth.can(Permissions.manageSettings))
         _AdminTab(
           label: 'الإعدادات',
@@ -109,6 +118,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             fontSize: 20,
           ),
           actions: [
+            IconButton(
+              tooltip: 'المزامنة والحالة',
+              icon: const Icon(Icons.sync_rounded, color: Color(0xFFD4AC4E)),
+              onPressed: () => context.push('/sync'),
+            ),
             IconButton(
               tooltip: p.isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
               icon: Icon(
@@ -1448,6 +1462,312 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
     if (result == true && context.mounted) {
       _toast(context, 'تمت الإضافة بنجاح');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Global UI config tab (icons + visibility broadcast to all devices)
+  // -------------------------------------------------------------------------
+
+  Widget _buildUiConfig(BuildContext context, _AdminPalette p) {
+    final ui = ref.watch(globalUiConfigProvider);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 28),
+      children: [
+        _sectionHeader(
+          context: context,
+          p: p,
+          title: 'الأيقونات والواجهة العامة',
+          subtitle:
+              'تحكّم في أيقونات الأقسام وإظهارها لجميع المستخدمين. تُزامن التغييرات تلقائياً مع كل الأجهزة والنسخ المتصلة. '
+              'أي مستخدم يستطيع بعدها إخفاء أقسام إضافية أو ترتيبها لحسابه فقط.',
+          action: OutlinedButton.icon(
+            onPressed: ui.hiddenRoutes.isEmpty && ui.iconOverrides.isEmpty
+                ? null
+                : () async {
+                    try {
+                      await ref.read(globalUiConfigProvider.notifier).reset();
+                      if (context.mounted) {
+                        _toast(context, 'تمت إعادة الواجهة العامة للوضع الافتراضي');
+                      }
+                    } on AuthException catch (e) {
+                      if (context.mounted) {
+                        _toast(context, e.message, error: true);
+                      }
+                    }
+                  },
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+            label: Text('إعادة الضبط',
+                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: _card(
+            p,
+            child: Row(
+              children: [
+                const Icon(Icons.public_rounded, color: Color(0xFF1565A8)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'المخفية عامّياً: ${ui.hiddenRoutes.length} · الأيقونات المخصصة: ${ui.iconOverrides.length}',
+                    style: GoogleFonts.amiri(
+                      fontSize: 13.5,
+                      color: p.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        ...kAppFeatures.map((feature) {
+          final visible = ui.isVisible(feature.route);
+          final icon = ui.iconFor(feature.route, feature.iconAsset);
+          final overridden = ui.iconOverrides.containsKey(feature.route);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: _card(
+              p,
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      icon,
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 44,
+                        height: 44,
+                        color: p.gold.withValues(alpha: 0.15),
+                        child: Icon(Icons.auto_stories_rounded, color: p.gold),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          feature.title,
+                          style: GoogleFonts.amiri(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.bold,
+                            color: p.text,
+                          ),
+                        ),
+                        Text(
+                          '${feature.route}${overridden ? ' · أيقونة مخصصة' : ''}',
+                          textDirection: TextDirection.ltr,
+                          style: GoogleFonts.amiri(
+                            fontSize: 11.5,
+                            color: p.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'اختيار أيقونة',
+                    icon: const Icon(Icons.image_search_rounded),
+                    color: p.blue,
+                    onPressed: () => _pickFeatureIcon(context, feature),
+                  ),
+                  if (overridden)
+                    IconButton(
+                      tooltip: 'استعادة الأيقونة الافتراضية',
+                      icon: const Icon(Icons.settings_backup_restore_rounded),
+                      color: p.muted,
+                      onPressed: () async {
+                        try {
+                          await ref
+                              .read(globalUiConfigProvider.notifier)
+                              .setIcon(feature.route, null);
+                        } on AuthException catch (e) {
+                          if (context.mounted) {
+                            _toast(context, e.message, error: true);
+                          }
+                        }
+                      },
+                    ),
+                  Switch(
+                    activeColor: p.gold,
+                    value: visible,
+                    onChanged: (value) async {
+                      try {
+                        await ref
+                            .read(globalUiConfigProvider.notifier)
+                            .setVisibility(feature.route, value);
+                        if (context.mounted) {
+                          _toast(
+                            context,
+                            value
+                                ? 'تم إظهار "${feature.title}" للجميع'
+                                : 'تم إخفاء "${feature.title}" عن جميع المستخدمين',
+                          );
+                        }
+                      } on AuthException catch (e) {
+                        if (context.mounted) {
+                          _toast(context, e.message, error: true);
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Future<void> _pickFeatureIcon(
+    BuildContext context,
+    AppFeature feature,
+  ) async {
+    final ui = ref.read(globalUiConfigProvider);
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        final p = _AdminPalette.of(dialogContext);
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: p.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 580),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'أيقونة قسم ${feature.title}',
+                      style: GoogleFonts.amiri(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: p.text,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'اختر أيقونة تظهر لجميع المستخدمين على كل الأجهزة.',
+                      style: GoogleFonts.amiri(fontSize: 12.5, color: p.muted),
+                    ),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child: GridView.builder(
+                        shrinkWrap: true,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: 0.82,
+                        ),
+                        itemCount: kAppIconOptions.length,
+                        itemBuilder: (context, index) {
+                          final option = kAppIconOptions[index];
+                          final selected =
+                              ui.iconFor(feature.route, feature.iconAsset) ==
+                                  option.asset;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () =>
+                                Navigator.pop(dialogContext, option.asset),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? p.gold.withValues(alpha: 0.16)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: selected
+                                      ? p.gold
+                                      : (p.isDark
+                                          ? Colors.white.withValues(alpha: 0.12)
+                                          : const Color(0xFFE1E6EE)),
+                                  width: selected ? 2 : 1,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Image.asset(
+                                      option.asset,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, __, ___) => Icon(
+                                        Icons.image_not_supported_outlined,
+                                        color: p.muted,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    option.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.amiri(
+                                      fontSize: 11.5,
+                                      color: p.text,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text('إلغاء',
+                              style: GoogleFonts.amiri(
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                        const SizedBox(width: 6),
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, ''),
+                          child: Text('استعادة الافتراضية',
+                              style: GoogleFonts.amiri(
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (chosen == null) return;
+    try {
+      await ref
+          .read(globalUiConfigProvider.notifier)
+          .setIcon(feature.route, chosen.isEmpty ? null : chosen);
+      if (context.mounted) {
+        _toast(context, 'تم حفظ أيقونة القسم وستُزامن لكل الأجهزة');
+      }
+    } on AuthException catch (e) {
+      if (context.mounted) _toast(context, e.message, error: true);
     }
   }
 

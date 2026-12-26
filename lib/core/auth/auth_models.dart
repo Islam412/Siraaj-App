@@ -18,6 +18,7 @@ class Permissions {
   static const String manageRoles = 'manage_roles';
   static const String manageContent = 'manage_content';
   static const String manageSettings = 'manage_settings';
+  static const String manageUi = 'manage_ui';
 
   static const String viewQuran = 'view_quran';
   static const String viewHadith = 'view_hadith';
@@ -43,6 +44,7 @@ class Permissions {
     PermissionInfo(key: manageRoles, ar: 'إدارة الأدوار والصلاحيات', en: 'Manage roles & permissions', manage: true),
     PermissionInfo(key: manageContent, ar: 'إدارة المحتوى (رفع/إضافة/حذف)', en: 'Manage content', manage: true),
     PermissionInfo(key: manageSettings, ar: 'تعديل إعدادات التطبيق', en: 'Manage app settings', manage: true),
+    PermissionInfo(key: manageUi, ar: 'تخصيص الأيقونات والواجهة العامة', en: 'Manage icons & global UI', manage: true),
     PermissionInfo(key: viewQuran, ar: 'مشاهدة القرآن والتفسير والتجويد', en: 'View Quran section'),
     PermissionInfo(key: viewHadith, ar: 'مشاهدة الأحاديث النبوية', en: 'View Hadith'),
     PermissionInfo(key: viewAzkar, ar: 'مشاهدة الأذكار', en: 'View Azkar'),

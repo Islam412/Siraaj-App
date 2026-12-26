@@ -20,7 +20,6 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   List<dynamic> _surahs = [];
   List<dynamic> _ayahs = [];
   List<dynamic> _tafsirs = [];
-  List<dynamic> _recitationData = []; // لتخزين روابط الصوت
   bool _isLoading = true;
   String _selectedTafsir = 'ar.muyassar';
   int _currentPlayingAyah = -1;
@@ -78,7 +77,6 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
       if (!mounted) return;
       setState(() {
         _ayahs = localAyahs;
-        _recitationData = [];
         _tafsirs = localTafsirs;
         _isLoading = false;
       });

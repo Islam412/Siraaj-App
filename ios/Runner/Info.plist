@@ -81,5 +81,14 @@
 	<string>نحتاج إلى الميكروفون لتسجيل التلاوات والبحث الصوتي.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>نحتاج إلى التعرف على الكلام لتسميع القرآن والبحث الصوتي.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>نحتاج إلى الوصول إلى الشبكة المحلية للمزامنة مع خادم سراج على جهازك.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

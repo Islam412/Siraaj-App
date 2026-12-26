@@ -16,6 +16,12 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A51AB0000000000000000001 /* adhan_aaqib.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000001 /* adhan_aaqib.mp3 */; };
+		A51AB0000000000000000002 /* salawat_muhammad.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000002 /* salawat_muhammad.mp3 */; };
+		A51AB0000000000000000003 /* chime_soft.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000003 /* chime_soft.wav */; };
+		A51AB0000000000000000004 /* chime_golden.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000004 /* chime_golden.wav */; };
+		A51AB0000000000000000005 /* chime_warm.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000005 /* chime_warm.wav */; };
+		A51AB0000000000000000006 /* chime_calm.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000006 /* chime_calm.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +65,12 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A51AA0000000000000000001 /* adhan_aaqib.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_aaqib.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000002 /* salawat_muhammad.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "salawat_muhammad.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000003 /* chime_soft.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_soft.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000004 /* chime_golden.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_golden.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000005 /* chime_warm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_warm.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000006 /* chime_calm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_calm.wav"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,6 +136,12 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				A51AA0000000000000000001 /* adhan_aaqib.mp3 */,
+				A51AA0000000000000000002 /* salawat_muhammad.mp3 */,
+				A51AA0000000000000000003 /* chime_soft.wav */,
+				A51AA0000000000000000004 /* chime_golden.wav */,
+				A51AA0000000000000000005 /* chime_warm.wav */,
+				A51AA0000000000000000006 /* chime_calm.wav */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -229,6 +247,12 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				A51AB0000000000000000001 /* adhan_aaqib.mp3 in Resources */,
+				A51AB0000000000000000002 /* salawat_muhammad.mp3 in Resources */,
+				A51AB0000000000000000003 /* chime_soft.wav in Resources */,
+				A51AB0000000000000000004 /* chime_golden.wav in Resources */,
+				A51AB0000000000000000005 /* chime_warm.wav in Resources */,
+				A51AB0000000000000000006 /* chime_calm.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

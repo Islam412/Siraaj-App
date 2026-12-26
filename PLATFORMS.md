@@ -1,4 +1,4 @@
-# منصات التشغيل وحالة النسخ — Siraaj 1.9.0+10
+# منصات التشغيل وحالة النسخ — Siraaj 2.0.0+11
 
 كل المنصات تستخدم نفس الكود المشترك في `lib/` ونفس الأصول في `assets/` ونفس الاختبارات في `test/`.
 
@@ -6,7 +6,7 @@
 
 | المنصة | مجلد المشروع (المصدر/الإعدادات) | ملفات التشغيل داخل المجلد | مكان النسخة الجاهزة بعد البناء | أمر البناء |
 |---|---|---|---|---|
-| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-1.9.0+10-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
+| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.0.0+11-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
 | **iOS** | `ios/` | `ios/Runner/Info.plist`، `ios/Runner.xcodeproj/project.pbxproj`، `ios/Runner/AppDelegate.swift` | `build/ios/iphoneos/Runner.app` أو `build/ios/ipa/*.ipa` | `flutter build ipa --release` (على macOS + Xcode) |
 | **Linux** | `linux/` | `linux/CMakeLists.txt`، `linux/runner/my_application.cc`، `linux/com.siraaj.app.desktop`، `linux/siraaj.png` | `build/linux/x64/release/bundle/` (الملف التنفيذي `siraaj`) | `flutter build linux --release` |
 | **Windows** | `windows/` | `windows/CMakeLists.txt`، `windows/runner/main.cpp`، `windows/runner/Runner.rc` | `build/windows/x64/runner/Release/siraaj.exe` | `flutter build windows --release` |
@@ -22,12 +22,12 @@
   - macOS: `PRODUCT_BUNDLE_IDENTIFIER` = `com.siraaj.app` واسم التطبيق `Siraaj.app`
   - Linux: `APPLICATION_ID` = `com.siraaj.app` و`BINARY_NAME` = `siraaj`
   - Windows: الملف التنفيذي `siraaj.exe` واسم المنتج `Siraaj`
-- الإصدار: **1.9.0+10** (versionName 1.9.0 / versionCode 10)
+- الإصدار: **2.0.0+11** (versionName 2.0.0 / versionCode 11)
 
 ## الأذونات والإعدادات المضافة لكل منصة
 
-- **Android**: `INTERNET`، `ACCESS_NETWORK_STATE`، `ACCESS_FINE_LOCATION`، `ACCESS_COARSE_LOCATION`، `RECORD_AUDIO`، بالإضافة إلى `queries` لفتح الروابط `https` والمكالمات `tel` والبريد `mailto` وخدمة التعرف على الكلام.
-- **iOS**: أوصاف استخدام الموقع والميكروفون والتعرف على الكلام (`NSLocationWhenInUseUsageDescription`، `NSMicrophoneUsageDescription`، `NSSpeechRecognitionUsageDescription`) ولغات الواجهة `ar` / `en`.
+- **Android**: `INTERNET`، `ACCESS_NETWORK_STATE`، `ACCESS_FINE_LOCATION`، `ACCESS_COARSE_LOCATION`، `RECORD_AUDIO`، `POST_NOTIFICATIONS`، `RECEIVE_BOOT_COMPLETED`، `SCHEDULE_EXACT_ALARM`، `VIBRATE`، `usesCleartextTraffic` لشبكة LAN، مستقبلات `ScheduledNotificationReceiver`/`ScheduledNotificationBootReceiver`، أيقونة إشعار `ic_stat_siraaj`، بالإضافة إلى `queries` لفتح الروابط `https` والمكالمات `tel` والبريد `mailto` وخدمة التعرف على الكلام. `compileSdk = 37` (مطلوب لـ flutter_local_notifications 23).
+- **iOS**: أوصاف استخدام الموقع والميكروفون والتعرف على الكلام والشبكة المحلية (`NSLocationWhenInUseUsageDescription`، `NSMicrophoneUsageDescription`، `NSSpeechRecognitionUsageDescription`، `NSLocalNetworkUsageDescription`) مع ATS للشبكة المحلية، `UNUserNotificationCenter.delegate` في `AppDelegate.swift`، وأصوات الإشعارات مضافة إلى الحزمة، ولغات الواجهة `ar` / `en`.
 - **macOS**: entitlements للشبكة (`network.client`) والموقع (`personal-information.location`) والميكروفون (`device.audio-input`) في Debug وRelease، وأوصاف الاستخدام في `Info.plist`.
 - **Linux**: ملف سطح مكتب `com.siraaj.app.desktop` وأيقونة `siraaj.png` تُثبَّت داخل حزمة `bundle/share/`.
 - **Windows**: بيانات المنتج والشركة والإصدار في `Runner.rc` وعنوان النافذة `Siraaj`.
@@ -35,10 +35,10 @@
 
 ## حالة البناء الحالية
 
-- `flutter analyze`: 0 أخطاء compile.
-- `flutter test`: كل الاختبارات ناجحة.
+- `flutter analyze`: 0 أخطاء compile و0 warnings (باقي infos قديمة).
+- `flutter test`: 20/20 ناجحة.
 - **Android APK**: آخر بناء بعد إصلاح شاشتي الأحاديث والأذكار (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
-  `releases/Siraaj-1.9.0+10-android-release.apk` (حوالي 73MB، الحزمة `com.siraaj.app`، الإصدار `1.9.0`، versionCode 10، موقّعة بـ debug keys للتجربة).
+  `releases/Siraaj-2.0.0+11-android-release.apk` (حوالي 80.5MB، الحزمة `com.siraaj.app`، الإصدار `2.0.0`، versionCode 11، موقّعة بـ debug keys للتجربة).
   كما توجد النسخة الأصلية في `build/app/outputs/flutter-apk/app-release.apk`.
   تم تحديث Android Gradle Plugin إلى `9.1.1` وGradle Wrapper إلى `9.5.0` ليتوافق مع Flutter 3.50.3.
 - **Web**: تم بناء `flutter build web --release` بنجاح والنسخة في `build/web/`، وتم تشغيلها محلياً على
@@ -63,7 +63,7 @@
 
 ## الحسابات والصلاحيات (1.3.0+4)
 
-- أول تشغيل ينشئ حساب **المشرف العام**: `admin` / `admin123` (البريد `admin@siraaj.app`) — يُنصح بتغيير كلمة المرور من لوحة التحكم.
+- أول تشغيل ينشئ حسابَي مشرف عام: `admin` / `admin123` (البريد `admin@siraaj.app`) وحساب المالك super (`islam@gmail.com` / اسم المستخدم `super` / كلمة المرور `super`) بكل الصلاحيات — يُنصح بتغيير كلمتي المرور قبل الاستخدام الحقيقي.
 - أي حساب جديد (تسجيل ذاتي أو من لوحة التحكم بدور «مستخدم عادي») يحصل على صلاحيات **مشاهدة كل المحتوى فقط**: القرآن، الأحاديث، الأذكار، الأدعية، الصلاة، القبلة، الزكاة، وغيرها — بدون صلاحيات إدارة.
 - لوحة التحكم (`/dashboard`) تظهر لحساب المشرف فقط (أو لأي دور يُمنح صلاحية `dashboard.view`):
   - **نظرة عامة**: إحصائيات كل البيانات (المستخدمون، النشطون، الأدوار، الصلاحيات، الإعلانات، الأحاديث/الأذكار المضافة والأصلية).
@@ -71,6 +71,7 @@
   - **الأدوار والصلاحيات**: إنشاء أدوار مخصصة، تعديل صلاحيات كل دور، حذف الأدوار (مع نقل المستخدمين لدور مستخدم عادي).
   - **المحتوى**: إضافة/تعديل/حذف إعلانات وتذكيرات (تظهر في الرئيسية)، أحاديث مضافة (تظهر في شاشة الأحاديث)، وأذكار مضافة (تظهر في شاشة الأذكار).
   - **الإعدادات**: تفعيل/إيقاف التسجيل الذاتي، وإدارة حساب المشرف.
+  - **الواجهة والأيقونات** (`manage_ui`): إخفاء/إظهار الأقسام عاماً وتغيير أيقوناتها لكل الأجهزة عبر المزامنة.
 - كلمات المرور تُخزَّن كـ Salt + SHA-256 عبر حزمة `crypto`، والبيانات محفوظة محلياً في `SharedPreferences`.
 
 
@@ -101,7 +102,7 @@
 - **المساعد الذكي**: ربط بموديل مجاني بدون مفتاح (LLM7 · gpt-oss:20b) ثم Pollinations كبديل، مع مفاتيح Groq/Gemini/OpenRouter
   المجانية الاختيارية والوضع المحلي عند تعذر الاتصال.
 - **القبلة**: حركة انسيابية للبوصلة (TweenAnimationBuilder بأقصر مسار زاوي) مع اهتزاز عند الوصول للاتجاه الصحيح.
-- **النسخة الحالية**: 1.6.0+7 — APK في `releases/Siraaj-1.9.0+10-android-release.apk` وحجمه حوالي 72MB.
+- **النسخة الحالية**: 2.0.0+11 — APK في `releases/Siraaj-2.0.0+11-android-release.apk` وحجمه حوالي 80.5MB.
 
 
 ## وضع الأوفلاين الكامل والإصدارات المنشورة
@@ -145,3 +146,18 @@
   - `build/web/version.json` = `1.9.0` / build `10`.
 - حذف نسخ `1.8.0+9` القديمة من `releases/` ومن سطح المكتب.
 - `flutter analyze`: 0 أخطاء compile؛ `flutter test`: 10 اختبارات ناجحة.
+
+## تحديث 2.0.0+11 (2026-12-27) — المساعد الصوتي + المزامنة + التذكيرات + التخصيص + super
+- حساب المالك super (`islam@gmail.com` / `super`) بكل الصلاحيات + `manage_ui` + حماية الأدوار والمشرفين.
+- المساعد: إدخال صوتي + أوامر فتح الأقسام/الثيم/الأذان/إضافة تذكيرات.
+- التذكيرات: أذان + صلاة على النبي ﷺ + أذكار مخصصة، بأصوات مضمّنة وإشعارات أصلية على Android/iOS/macOS ومحرك داخل التطبيق على Web/سطح المكتب.
+- المزامنة: خادم Python مدمج `tools/sync_server.py` يعمل مع `run.sh` على 8080 (ويب + API) مع صلاحيات وطابور تعديلات وواجهة `/sync`.
+- التخصيص: إعدادات مستقلة لكل مستخدم (`/appearance`) + إعدادات المشرف العامة للأيقونات والظهور (`uiConfig`) تُزامن لكل الأجهزة.
+- `flutter analyze`: 0 errors/warnings؛ `flutter test`: 20/20؛ بناء APK وWeb جديدين (2.0.0+11).
+- المخرجات:
+  - `releases/Siraaj-2.0.0+11-android-release.apk` (~80.5MB) — SHA-256: `0e485a4025da4553baad9c523c40ff4afb80668be443f9a87b02f7437c8fa22b`.
+  - `releases/Siraaj-2.0.0+11-web.zip` (~33MB) — SHA-256: `521b4ebccd2d11cc8c31ab8ae6db8010711753a63da88e6f161232c0364c47e5`.
+  - `releases/Siraaj-2.0.0+11-source.zip` (~25MB) — SHA-256: `4ff9625fd475b4c7a1834828ebcc44a1de516db1a9d85f4000c8f5a51f92cebb`.
+  - `/home/islam/Desktop/Siraaj-2.0.0+11-android-release.apk`.
+  - `build/web/version.json` = `2.0.0` / build `11`.
+- حذف نسخ `1.9.0+10` القديمة من `releases/` ومن سطح المكتب.

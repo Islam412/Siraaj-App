@@ -848,7 +848,6 @@ class DuaData {
       case DuaCategory.protection: return '🛡️';
       case DuaCategory.daily: return '';
       case DuaCategory.miscellaneous: return '✨';
-      default: return '';
     }
   }
 }

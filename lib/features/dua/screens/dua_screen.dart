@@ -376,9 +376,6 @@ class _DuaScreenState extends State<DuaScreen> {
   }
 
   void _shareDua(Dua dua) {
-    final text =
-        '${dua.title}\n\n${dua.text}\n\n${dua.virtue}\n\n${dua.source}';
-    // يمكن إضافة مشاركة هنا
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('تم نسخ الدعاء للمشاركة', style: GoogleFonts.amiri()),

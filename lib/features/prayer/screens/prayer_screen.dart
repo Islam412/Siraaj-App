@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,6 +82,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           fontSize: 20,
         ),
         actions: [
+          IconButton(
+            tooltip: 'الأذان والتذكيرات',
+            icon: const Icon(Icons.notifications_active_rounded,
+                color: Color(0xFFD4AC4E)),
+            onPressed: () => context.push('/reminders'),
+          ),
           IconButton(
             tooltip: _is24HourFormat ? 'نظام 12 ساعة' : 'نظام 24 ساعة',
             icon: Icon(

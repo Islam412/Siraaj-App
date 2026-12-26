@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_providers.dart';
 import '../content/content_providers.dart';
+import '../ui/appearance_models.dart';
+import '../ui/appearance_providers.dart';
 import 'sync_client.dart';
 import 'sync_client_provider.dart';
 
@@ -127,6 +129,7 @@ class SyncController extends StateNotifier<SyncStatus> {
           return;
         }
         final content = _ref.read(contentProvider);
+        final globalUi = _ref.read(globalUiConfigProvider);
         await client.bootstrap({
           'users': auth.users.map((u) => u.toJson()).toList(),
           'roles': auth.roles.map((r) => r.toJson()).toList(),
@@ -134,6 +137,7 @@ class SyncController extends StateNotifier<SyncStatus> {
           'announcements': content.announcements,
           'hadiths': content.hadiths,
           'azkar': content.azkar,
+          'uiConfig': globalUi.toJson(),
         });
         initialized = true;
       }
@@ -178,6 +182,15 @@ class SyncController extends StateNotifier<SyncStatus> {
       final remote = await client.fetchState();
       var revision = int.tryParse('${remote['revision'] ?? 0}') ?? 0;
       if (initialized && remote['initialized'] == true) {
+        // Global UI config (icon overrides + global visibility) is shared by
+        // the admin dashboard and must reach every device promptly.
+        if (remote['uiConfig'] is Map) {
+          await _ref.read(globalUiConfigProvider.notifier).applyRemote(
+                GlobalUiConfig.fromJson(
+                  Map<String, dynamic>.from(remote['uiConfig'] as Map),
+                ),
+              );
+        }
         if (pending.isEmpty) {
           final contentNotifier = _ref.read(contentProvider.notifier);
           await contentNotifier.applyRemoteContent(

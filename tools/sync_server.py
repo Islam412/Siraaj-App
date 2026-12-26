@@ -39,6 +39,7 @@ PERMISSIONS = [
     "manage_roles",
     "manage_content",
     "manage_settings",
+    "manage_ui",
     "view_quran",
     "view_hadith",
     "view_azkar",
@@ -92,6 +93,7 @@ def empty_state() -> dict[str, Any]:
         "announcements": [],
         "hadiths": [],
         "azkar": [],
+        "uiConfig": {"hiddenRoutes": [], "iconOverrides": {}},
         "tokens": {},
     }
 
@@ -107,7 +109,32 @@ def _clean_tokens(state: dict[str, Any]) -> None:
         tokens.pop(t, None)
 
 
-def public_state(state: dict[str, Any], include_admin_data: bool) -> dict[str, Any]:
+def sanitize_ui_config(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {"hiddenRoutes": [], "iconOverrides": {}}
+    hidden = value.get("hiddenRoutes")
+    icons = value.get("iconOverrides")
+    clean_hidden: list[str] = []
+    if isinstance(hidden, list):
+        for item in hidden:
+            route = str(item).strip()
+            if route.startswith("/") and route not in clean_hidden:
+                clean_hidden.append(route)
+    clean_icons: dict[str, str] = {}
+    if isinstance(icons, dict):
+        for key, val in icons.items():
+            route = str(key).strip()
+            asset = str(val).strip()
+            if route.startswith("/") and asset:
+                clean_icons[route] = asset
+    return {"hiddenRoutes": clean_hidden, "iconOverrides": clean_icons}
+
+
+def public_state(
+    state: dict[str, Any],
+    actor: dict[str, Any] | None = None,
+    full_users: bool = False,
+) -> dict[str, Any]:
     out = {
         "initialized": bool(state.get("initialized")),
         "revision": int(state.get("revision", 0)),
@@ -115,9 +142,19 @@ def public_state(state: dict[str, Any], include_admin_data: bool) -> dict[str, A
         "announcements": state.get("announcements", []),
         "hadiths": state.get("hadiths", []),
         "azkar": state.get("azkar", []),
+        "uiConfig": sanitize_ui_config(state.get("uiConfig")),
     }
-    if include_admin_data:
-        out["users"] = state.get("users", [])
+    if actor is not None:
+        actor_id = str(actor.get("id", ""))
+        users = []
+        for user in state.get("users", []):
+            item = dict(user) if isinstance(user, dict) else {}
+            if not full_users and str(item.get("id", "")) != actor_id:
+                # Never send other accounts' password hashes to regular users.
+                item.pop("salt", None)
+                item.pop("passwordHash", None)
+            users.append(item)
+        out["users"] = users
         out["roles"] = state.get("roles", [])
         out["settings"] = state.get("settings", {"allowSignup": True})
     return out
@@ -152,6 +189,11 @@ class SyncStore:
                 if isinstance(data, dict):
                     merged = empty_state()
                     merged.update(data)
+                    merged["uiConfig"] = sanitize_ui_config(merged.get("uiConfig"))
+                    for role in merged.get("roles", []):
+                        if isinstance(role, dict) and role.get("id") == "admin":
+                            role["permissions"] = list(PERMISSIONS)
+                            role["builtIn"] = True
                     _clean_tokens(merged)
                     return merged
             except Exception as exc:  # pragma: no cover - corrupted file recovery
@@ -251,11 +293,16 @@ def sanitize_state_payload(payload: Any) -> dict[str, Any]:
         state["roles"].append(DEFAULT_ADMIN_ROLE)
     if not any(r.get("id") == "user" for r in state["roles"]):
         state["roles"].append(DEFAULT_USER_ROLE)
+    for role in state["roles"]:
+        if role.get("id") == "admin":
+            role["permissions"] = list(PERMISSIONS)
+            role["builtIn"] = True
     settings = payload.get("settings")
     state["settings"] = settings if isinstance(settings, dict) else {"allowSignup": True}
     for collection in CONTENT_COLLECTIONS:
         value = payload.get(collection)
         state[collection] = value if isinstance(value, list) else []
+    state["uiConfig"] = sanitize_ui_config(payload.get("uiConfig"))
     state["tokens"] = {}
     return state
 
@@ -450,6 +497,18 @@ def apply_ops(store: SyncStore, actor: dict[str, Any], ops: Any) -> tuple[list[i
                 applied.append(index)
                 continue
 
+            if collection == "uiConfig":
+                if not store.can(actor, "manage_ui"):
+                    reject(index, "forbidden: manage_ui")
+                    continue
+                if action != "upsert" or not isinstance(data, dict):
+                    reject(index, "invalid uiConfig op")
+                    continue
+                state["uiConfig"] = sanitize_ui_config(data)
+                changed = True
+                applied.append(index)
+                continue
+
             reject(index, f"unknown collection: {collection}")
         except ValueError as exc:
             reject(index, str(exc))
@@ -529,7 +588,8 @@ class SiraajHandler(SimpleHTTPRequestHandler):
                 if token and actor is None:
                     self._send_json(401, {"error": "unauthorized", "message": "انتهت جلسة المزامنة"})
                     return
-                payload = public_state(self.store.state, include_admin_data=actor is not None)
+                full_users = bool(actor) and self.store.can(actor, "manage_users")
+                payload = public_state(self.store.state, actor=actor, full_users=full_users)
                 self._send_json(200, payload)
             return
         self._serve_static(parsed.path)
@@ -569,7 +629,11 @@ class SiraajHandler(SimpleHTTPRequestHandler):
                     response = {
                         "token": token,
                         "user": user,
-                        "state": public_state(self.store.state, include_admin_data=True),
+                        "state": public_state(
+                            self.store.state,
+                            actor=user,
+                            full_users=self.store.can(user, "manage_users"),
+                        ),
                     }
                     self._send_json(200, response)
                 return
@@ -621,7 +685,11 @@ class SiraajHandler(SimpleHTTPRequestHandler):
                         {
                             "token": token,
                             "user": user,
-                            "state": public_state(self.store.state, include_admin_data=True),
+                            "state": public_state(
+                                self.store.state,
+                                actor=user,
+                                full_users=self.store.can(user, "manage_users"),
+                            ),
                         },
                     )
                 return

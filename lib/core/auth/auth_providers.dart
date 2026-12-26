@@ -174,14 +174,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     Map<String, dynamic>? settings,
   }) async {
     if (users.isEmpty) return;
-    final parsedUsers = users.map(AppUser.fromJson).toList();
-    final parsedRoles = roles.map(AppRole.fromJson).toList();
+    // The sync server hides password hashes from regular accounts. Preserve
+    // any hash we already know locally for the same account id so offline
+    // login keeps working on this device.
+    final localById = <String, AppUser>{
+      for (final user in state.users) user.id: user,
+    };
+    final parsedUsers = users.map((json) {
+      var parsed = AppUser.fromJson(json);
+      final local = localById[parsed.id];
+      if (parsed.passwordHash.isEmpty &&
+          local != null &&
+          local.passwordHash.isNotEmpty) {
+        parsed = parsed.copyWith(
+          salt: local.salt,
+          passwordHash: local.passwordHash,
+        );
+      }
+      return parsed;
+    }).toList();
+    var parsedRoles = roles.map(AppRole.fromJson).toList();
     if (!parsedRoles.any((r) => r.id == 'admin')) {
       parsedRoles.add(AppRole.adminRole());
     }
     if (!parsedRoles.any((r) => r.id == 'user')) {
       parsedRoles.add(AppRole.regularRole());
     }
+    // Built-in admin always keeps full permissions, including new ones.
+    parsedRoles = parsedRoles
+        .map((r) => r.id == 'admin' ? AppRole.adminRole() : r)
+        .toList();
     final currentId = state.currentUser?.id;
     AppUser? nextCurrent;
     if (currentId != null) {
@@ -252,9 +274,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
           );
     }
     if (userOverride != null) {
+      // Make sure the freshly authenticated account exists in the local users
+      // list (fresh device login with a server-only account).
+      final users = [...state.users];
+      final index = users.indexWhere((u) => u.id == userOverride.id);
+      if (index >= 0) {
+        users[index] = userOverride;
+      } else {
+        users.add(userOverride);
+      }
+      await _service.saveUsers(users);
       await _service.saveSession(userOverride.id);
       if (mounted) {
-        state = state.copyWith(currentUser: userOverride, clearUser: false);
+        state = state.copyWith(
+          initialized: true,
+          users: users,
+          currentUser: userOverride,
+          clearUser: false,
+        );
       }
     }
   }
@@ -483,7 +520,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (state.currentUser?.id == userId) {
       _fail('لا يمكنك حذف حسابك الحالي');
     }
-    if (target!.active && target.roleId == 'admin' && state.activeAdmins <= 1) {
+    if (target.active && target.roleId == 'admin' && state.activeAdmins <= 1) {
       _fail('يجب الإبقاء على مشرف عام نشط واحد على الأقل');
     }
     final users = state.users.where((u) => u.id != userId).toList();
@@ -532,7 +569,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     final role = _findRole(roleId);
     if (role == null) _fail('الدور غير موجود');
-    if (role!.builtIn) _fail('لا يمكن حذف الأدوار الأساسية');
+    if (role.builtIn) _fail('لا يمكن حذف الأدوار الأساسية');
     final roles = state.roles.where((r) => r.id != roleId).toList();
     final affectedIds = state.users
         .where((u) => u.roleId == roleId)

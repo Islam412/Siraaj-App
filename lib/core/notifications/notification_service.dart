@@ -28,7 +28,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
-  bool _initStarted = false;
+  Future<void>? _initFuture;
   bool _ready = false;
   bool _exactAllowed = false;
   String? _lastError;
@@ -42,9 +42,13 @@ class NotificationService {
   bool get isReady => _ready;
   String? get lastError => _lastError;
 
-  Future<void> init() async {
-    if (_initStarted) return;
-    _initStarted = true;
+  Future<void> init() {
+    // Share one initialization future so concurrent callers (app startup +
+    // reminders schedule) all await the same completed setup.
+    return _initFuture ??= _doInit();
+  }
+
+  Future<void> _doInit() async {
     if (!supportsNativeScheduling) return;
     try {
       tz_data.initializeTimeZones();

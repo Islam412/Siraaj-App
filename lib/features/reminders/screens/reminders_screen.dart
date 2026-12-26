@@ -560,7 +560,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildCustomList(RemindersState reminders, bool isDark) {
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
     final muted = isDark ? Colors.white70 : const Color(0xFF555555);
     return _card(
       isDark,
