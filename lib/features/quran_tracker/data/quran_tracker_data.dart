@@ -123,3 +123,16 @@ class QuranTrackerData {
     SurahInfo(number: 114, name: 'الناس', ayahCount: 6),
   ];
 }
+
+/// Seeded defaults for the admin-editable `khatamPlans` collection.
+List<Map<String, String>> quranTrackerDefaultPlanMaps() {
+  return QuranTrackerData.plans.map((p) {
+    return <String, String>{
+      'id': p.id,
+      'name': p.name,
+      'durationDays': '${p.durationDays}',
+      'pagesPerDay': '${p.pagesPerDay}',
+      'description': p.description,
+    };
+  }).toList();
+}

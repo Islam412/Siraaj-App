@@ -302,6 +302,22 @@ class SyncClient {
     final response = await _send('GET', '/api/state');
     if (response.statusCode == 401) {
       await clearToken();
+      // The session expired, but shared public content (announcements,
+      // library, UI config) is readable without a token so this device still
+      // receives admin changes immediately.
+      try {
+        final publicResponse = await _send(
+          'GET',
+          '/api/state',
+          withAuth: false,
+        );
+        if (publicResponse.statusCode >= 200 &&
+            publicResponse.statusCode < 300) {
+          return _decode(publicResponse);
+        }
+      } catch (_) {
+        // Fall through to the original session error.
+      }
       final message = _decode(response);
       throw SyncException(
         '${message['message'] ?? 'انتهت جلسة المزامنة'}',

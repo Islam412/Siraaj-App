@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/responsive/responsive.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text.dart';
 
 class QuranScreen extends StatelessWidget {
   const QuranScreen({super.key});
@@ -15,20 +16,20 @@ class QuranScreen extends StatelessWidget {
     final spacing = width < 360 ? 10.0 : (compact ? 14.0 : 16.0);
     return Scaffold(
       backgroundColor:
-          isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8),
+          isDark ? AppColors.background : AppColors.background,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             expandedHeight: compact ? 168 : 200,
             pinned: true,
-            backgroundColor: const Color(0xFF1E3A5F),
+            backgroundColor: AppColors.appBar,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xFF1E3A5F), Color(0xFF0B1623)]),
+                      colors: [AppColors.appBar, AppColors.background]),
                 ),
                 child: SafeArea(
                   bottom: false,
@@ -39,12 +40,12 @@ class QuranScreen extends StatelessWidget {
                       children: [
                         Icon(Icons.menu_book_rounded,
                             size: compact ? 44 : 60,
-                            color: const Color(0xFFB8922A)),
+                            color: AppColors.accent),
                         SizedBox(height: compact ? 8 : 12),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text('القرآن الكريم',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: compact ? 26 : 32,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white)),
@@ -53,9 +54,9 @@ class QuranScreen extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text('وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: compact ? 14 : 16,
-                                  color: const Color(0xFFB8922A),
+                                  color: AppColors.accent,
                                   fontStyle: FontStyle.italic)),
                         ),
                       ],
@@ -80,7 +81,7 @@ class QuranScreen extends StatelessWidget {
                     'المصحف الشريف',
                     'قراءة مع المشايخ',
                     Icons.auto_stories,
-                    const Color(0xFF2196F3),
+                    AppColors.primaryLight,
                     '/quran-reader',
                     true),
                 _buildQuranCard(
@@ -88,7 +89,7 @@ class QuranScreen extends StatelessWidget {
                     'اختبار الحفظ',
                     'تسميع ذكي',
                     Icons.psychology,
-                    const Color(0xFF9C27B0),
+                    AppColors.primaryLight,
                     '/memorization',
                     true),
                 _buildQuranCard(
@@ -96,17 +97,17 @@ class QuranScreen extends StatelessWidget {
                     'الورد اليومي',
                     'متابعة الختم',
                     Icons.book_online,
-                    const Color(0xFF4CAF50),
+                    AppColors.success,
                     '/quran-tracker',
                     false),
                 _buildQuranCard(context, 'التفسير', 'كتب التفسير',
-                    Icons.translate, const Color(0xFFFF9800), '/tafsir', false),
+                    Icons.translate, AppColors.warning, '/tafsir', false),
                 _buildQuranCard(
                     context,
                     'فضائل السور',
                     'أحاديث وفضل',
                     Icons.star_outline,
-                    const Color(0xFFE91E63),
+                    AppColors.danger,
                     '/fadael',
                     false),
                 _buildQuranCard(
@@ -114,7 +115,7 @@ class QuranScreen extends StatelessWidget {
                     'أحكام التجويد',
                     'الإعراب والتجويد',
                     Icons.format_quote,
-                    const Color(0xFF00BCD4),
+                    AppColors.primaryLight,
                     '/tajweed',
                     false),
               ]),
@@ -170,7 +171,7 @@ class QuranScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: isPrimary ? 21 : 19,
                         fontWeight: FontWeight.bold,
                         color: isPrimary ? Colors.white : color,
@@ -182,7 +183,7 @@ class QuranScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 13,
                             color: isPrimary
                                 ? Colors.white.withOpacity(0.9)
@@ -197,7 +198,7 @@ class QuranScreen extends StatelessWidget {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20)),
                       child: Text('ابدأ الآن',
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: color)))

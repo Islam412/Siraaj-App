@@ -24,6 +24,47 @@ class Lecture {
     required this.date,
     this.type = MediaType.audio,
   });
+
+  Map<String, String> toMap() => {
+        'id': id,
+        'title': title,
+        'speaker': speaker,
+        'description': description,
+        'mediaUrl': mediaUrl,
+        'duration': duration,
+        'category': category,
+        'imageUrl': imageUrl,
+        'date': date.toIso8601String(),
+        'type': type.name,
+      };
+
+  factory Lecture.fromMap(Map<String, String> map) => Lecture(
+        id: map['id'] ?? '',
+        title: map['title'] ?? '',
+        speaker: map['speaker'] ?? '',
+        description: map['description'] ?? '',
+        mediaUrl: map['mediaUrl'] ?? '',
+        duration: map['duration'] ?? '',
+        category: (map['category'] ?? '').trim().isEmpty
+            ? 'عام'
+            : map['category']!.trim(),
+        imageUrl: map['imageUrl'] ?? '',
+        date: DateTime.tryParse(map['date'] ?? '') ?? DateTime(2026),
+        type: _mediaTypeFromString(map['type']),
+      );
+}
+
+MediaType _mediaTypeFromString(String? raw) {
+  switch ((raw ?? '').trim().toLowerCase()) {
+    case 'video':
+    case 'فيديو':
+      return MediaType.video;
+    case 'link':
+    case 'رابط':
+      return MediaType.link;
+    default:
+      return MediaType.audio;
+  }
 }
 
 /// Offline lessons & recitations library. All audio is bundled in the app.
@@ -54,6 +95,9 @@ class LectureData {
       type: MediaType.audio,
     );
   });
+
+  static List<Map<String, String>> defaultMaps() =>
+      lectures.map((e) => e.toMap()).toList(growable: false);
 
   static List<String> getCategories() {
     return lectures.map((e) => e.category).toSet().toList();

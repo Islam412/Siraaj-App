@@ -120,3 +120,15 @@ class AsmaAllahData {
     }).toList();
   }
 }
+
+/// Seeded defaults for the admin-editable `asmaAllah` collection.
+List<Map<String, String>> asmaAllahDefaultMaps() {
+  return AsmaAllahData.names.map((asma) {
+    return <String, String>{
+      'id': 'asma_${asma.number}',
+      'number': '${asma.number}',
+      'name': asma.name,
+      'meaning': asma.meaning,
+    };
+  }).toList();
+}

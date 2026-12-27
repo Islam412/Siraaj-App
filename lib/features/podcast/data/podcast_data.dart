@@ -24,6 +24,47 @@ class PodcastEpisode {
     required this.date,
     this.type = MediaType.audio,
   });
+
+  Map<String, String> toMap() => {
+        'id': id,
+        'title': title,
+        'speaker': speaker,
+        'description': description,
+        'mediaUrl': mediaUrl,
+        'duration': duration,
+        'category': category,
+        'imageUrl': imageUrl,
+        'date': date.toIso8601String(),
+        'type': type.name,
+      };
+
+  factory PodcastEpisode.fromMap(Map<String, String> map) => PodcastEpisode(
+        id: map['id'] ?? '',
+        title: map['title'] ?? '',
+        speaker: map['speaker'] ?? '',
+        description: map['description'] ?? '',
+        mediaUrl: map['mediaUrl'] ?? '',
+        duration: map['duration'] ?? '',
+        category: (map['category'] ?? '').trim().isEmpty
+            ? 'عام'
+            : map['category']!.trim(),
+        imageUrl: map['imageUrl'] ?? '',
+        date: DateTime.tryParse(map['date'] ?? '') ?? DateTime(2026),
+        type: _podcastMediaTypeFromString(map['type']),
+      );
+}
+
+MediaType _podcastMediaTypeFromString(String? raw) {
+  switch ((raw ?? '').trim().toLowerCase()) {
+    case 'video':
+    case 'فيديو':
+      return MediaType.video;
+    case 'link':
+    case 'رابط':
+      return MediaType.link;
+    default:
+      return MediaType.audio;
+  }
 }
 
 /// Offline podcast / recitation library. All audio files are bundled inside
@@ -55,6 +96,9 @@ class PodcastData {
       type: MediaType.audio,
     );
   });
+
+  static List<Map<String, String>> defaultMaps() =>
+      episodes.map((e) => e.toMap()).toList(growable: false);
 
   static List<String> getCategories() {
     return episodes.map((e) => e.category).toSet().toList();

@@ -113,3 +113,16 @@ class RecitersData {
     ),
   ];
 }
+
+/// Seeded defaults for the admin-editable `reciters` collection.
+List<Map<String, String>> recitersDefaultMaps() {
+  return RecitersData.reciters.map((r) {
+    return <String, String>{
+      'id': r.id,
+      'name': r.name,
+      'englishName': r.englishName,
+      'format': r.format,
+      'audioUrl': r.audioUrl ?? '',
+    };
+  }).toList();
+}

@@ -27,6 +27,7 @@ import '../../features/sync/screens/sync_screen.dart';
 import '../../features/tafsir/screens/tafsir_screen.dart';
 import '../../features/tajweed/screens/tajweed_screen.dart';
 import '../../features/tasbih/screens/tasbih_screen.dart';
+import '../../features/videos/screens/videos_screen.dart';
 import '../../features/zakat/screens/zakat_screen.dart';
 import '../auth/dashboard_gate.dart';
 
@@ -57,6 +58,7 @@ class AppRouter {
       GoRoute(path: '/podcast', name: 'podcast', builder: (context, state) => const PodcastScreen()),
       GoRoute(path: '/lectures', name: 'lectures', builder: (context, state) => const LectureScreen()),
       GoRoute(path: '/books', name: 'books', builder: (context, state) => const BookScreen()),
+      GoRoute(path: '/videos', name: 'videos', builder: (context, state) => const VideosScreen()),
       GoRoute(path: '/radio', name: 'radio', builder: (context, state) => const RadioScreen()),
       GoRoute(path: '/assistant', name: 'assistant', builder: (context, state) => const AssistantScreen()),
       GoRoute(path: '/contact', name: 'contact', builder: (context, state) => const ContactScreen()),

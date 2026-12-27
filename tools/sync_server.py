@@ -60,7 +60,33 @@ PERMISSIONS = [
 ]
 PERMISSION_SET = set(PERMISSIONS)
 
-CONTENT_COLLECTIONS = ("announcements", "hadiths", "azkar")
+CORE_CONTENT_COLLECTIONS = ("announcements", "hadiths", "azkar")
+# Library collections are shared public content (like announcements) and are
+# managed by accounts with `manage_content`. They are stored as plain lists of
+# string maps so every device can render them offline.
+LIBRARY_COLLECTIONS = (
+    "books",
+    "lectures",
+    "podcasts",
+    "radio",
+    "stories",
+    "videos",
+    "contactLinks",
+    "hadithCategories",
+    "hadithLibrary",
+    "azkarCategories",
+    "azkarLibrary",
+    "duas",
+    "asmaAllah",
+    "muhasaba",
+    "zakat",
+    "cities",
+    "reciters",
+    "qiraat",
+    "tafsirBooks",
+    "khatamPlans",
+)
+CONTENT_COLLECTIONS = CORE_CONTENT_COLLECTIONS + LIBRARY_COLLECTIONS
 
 DEFAULT_ADMIN_ROLE = {
     "id": "admin",
@@ -93,6 +119,9 @@ def empty_state() -> dict[str, Any]:
         "announcements": [],
         "hadiths": [],
         "azkar": [],
+        # None means the collection was never uploaded (older server state) so
+        # clients keep their bundled defaults until an admin changes it.
+        **{collection: None for collection in LIBRARY_COLLECTIONS},
         "uiConfig": {"hiddenRoutes": [], "iconOverrides": {}},
         "tokens": {},
     }
@@ -110,8 +139,9 @@ def _clean_tokens(state: dict[str, Any]) -> None:
 
 
 def sanitize_ui_config(value: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {"hiddenRoutes": [], "iconOverrides": {}}
     if not isinstance(value, dict):
-        return {"hiddenRoutes": [], "iconOverrides": {}}
+        return base
     hidden = value.get("hiddenRoutes")
     icons = value.get("iconOverrides")
     clean_hidden: list[str] = []
@@ -127,8 +157,51 @@ def sanitize_ui_config(value: Any) -> dict[str, Any]:
             asset = str(val).strip()
             if route.startswith("/") and asset:
                 clean_icons[route] = asset
-    return {"hiddenRoutes": clean_hidden, "iconOverrides": clean_icons}
+    out: dict[str, Any] = {"hiddenRoutes": clean_hidden, "iconOverrides": clean_icons}
 
+    theme_mode = str(value.get("themeMode") or "").strip()
+    if theme_mode in ("light", "dark", "system"):
+        out["themeMode"] = theme_mode
+
+    for key in ("paletteIndex", "accentIndex", "iconFrameIndex"):
+        raw = value.get(key)
+        if raw is None:
+            continue
+        try:
+            num = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= num <= 60:
+            out[key] = num
+
+    font = str(value.get("fontFamily") or "").strip()
+    if font in ("Amiri", "NotoNaskhArabic", "NotoSansArabic", "DroidKufi"):
+        out["fontFamily"] = font
+
+    raw_scale = value.get("fontScale")
+    if raw_scale is not None:
+        try:
+            scale = float(raw_scale)
+        except (TypeError, ValueError):
+            scale = None
+        if scale is not None and 0.8 <= scale <= 1.5:
+            out["fontScale"] = round(scale, 3)
+
+    corner = str(value.get("cornerStyle") or "").strip()
+    if corner in ("rounded", "soft", "sharp", "pill"):
+        out["cornerStyle"] = corner
+
+    motion = value.get("reducedMotion")
+    if isinstance(motion, bool):
+        out["reducedMotion"] = motion
+    elif motion is not None:
+        out["reducedMotion"] = str(motion).strip().lower() == "true"
+
+    if value.get("forceAppearance") is True or str(
+        value.get("forceAppearance") or ""
+    ).strip().lower() == "true":
+        out["forceAppearance"] = True
+    return out
 
 def public_state(
     state: dict[str, Any],
@@ -144,6 +217,10 @@ def public_state(
         "azkar": state.get("azkar", []),
         "uiConfig": sanitize_ui_config(state.get("uiConfig")),
     }
+    for collection in LIBRARY_COLLECTIONS:
+        value = state.get(collection)
+        if isinstance(value, list):
+            out[collection] = value
     if actor is not None:
         actor_id = str(actor.get("id", ""))
         users = []
@@ -301,7 +378,12 @@ def sanitize_state_payload(payload: Any) -> dict[str, Any]:
     state["settings"] = settings if isinstance(settings, dict) else {"allowSignup": True}
     for collection in CONTENT_COLLECTIONS:
         value = payload.get(collection)
-        state[collection] = value if isinstance(value, list) else []
+        if isinstance(value, list):
+            state[collection] = value
+        elif collection in CORE_CONTENT_COLLECTIONS:
+            state[collection] = []
+        else:
+            state[collection] = None
     state["uiConfig"] = sanitize_ui_config(payload.get("uiConfig"))
     state["tokens"] = {}
     return state
@@ -340,13 +422,32 @@ def apply_ops(store: SyncStore, actor: dict[str, Any], ops: Any) -> tuple[list[i
         if not item_id:
             raise ValueError("missing id")
         items = state.get(collection, [])
+        was_none = items is None
+        if items is None:
+            items = []
         if isinstance(items, list):
             before = len(items)
             state[collection] = [
                 i for i in items if not (isinstance(i, dict) and str(i.get("id")) == item_id)
             ]
-            if len(state[collection]) != before:
+            if len(state[collection]) != before or was_none:
                 changed = True
+
+    def replace_collection(collection: str, data: Any) -> None:
+        nonlocal changed
+        raw_items = data.get("items") if isinstance(data, dict) else data
+        if not isinstance(raw_items, list):
+            raise ValueError("replace requires an items list")
+        cleaned: list[dict[str, Any]] = []
+        for entry in raw_items:
+            if not isinstance(entry, dict):
+                continue
+            item = dict(entry)
+            if not str(item.get("id", "")).strip():
+                continue
+            cleaned.append(item)
+        state[collection] = cleaned
+        changed = True
 
     for index, op in enumerate(ops):
         try:
@@ -361,6 +462,10 @@ def apply_ops(store: SyncStore, actor: dict[str, Any], ops: Any) -> tuple[list[i
             if collection in CONTENT_COLLECTIONS:
                 if not store.can(actor, "manage_content"):
                     reject(index, "forbidden: manage_content")
+                    continue
+                if action == "replace":
+                    replace_collection(collection, data)
+                    applied.append(index)
                     continue
                 if action == "delete":
                     delete_item(collection, op_id)

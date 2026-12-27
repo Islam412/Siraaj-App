@@ -22,6 +22,40 @@ class RadioStation {
     this.alternativeUrl,
     this.assetPath,
   });
+
+  Map<String, String> toMap() => {
+        'id': id,
+        'name': name,
+        'country': country,
+        'city': city,
+        'mosque': mosque,
+        'streamUrl': streamUrl,
+        'flagEmoji': flagEmoji,
+        'isLive': isLive ? 'true' : 'false',
+        'alternativeUrl': alternativeUrl ?? '',
+        'assetPath': assetPath ?? '',
+      };
+
+  factory RadioStation.fromMap(Map<String, String> map) {
+    final alt = (map['alternativeUrl'] ?? '').trim();
+    final asset = (map['assetPath'] ?? '').trim();
+    return RadioStation(
+      id: map['id'] ?? '',
+      name: map['name'] ?? '',
+      country: (map['country'] ?? '').trim().isEmpty
+          ? 'عالمية'
+          : map['country']!.trim(),
+      city: map['city'] ?? '',
+      mosque: map['mosque'] ?? '',
+      streamUrl: map['streamUrl'] ?? '',
+      flagEmoji: (map['flagEmoji'] ?? '').trim().isEmpty
+          ? '📻'
+          : map['flagEmoji']!.trim(),
+      isLive: (map['isLive'] ?? 'true').trim().toLowerCase() != 'false',
+      alternativeUrl: alt.isEmpty ? null : alt,
+      assetPath: asset.isEmpty ? null : asset,
+    );
+  }
 }
 
 class RadioData {
@@ -278,6 +312,13 @@ class RadioData {
       flagEmoji: '🌍',
     ),
   ];
+
+  /// All bundled defaults (offline recitations + live stations) as editable
+  /// maps for the admin dashboard and sync server.
+  static List<Map<String, String>> defaultMaps() => [
+        ...offlineStations.map((s) => s.toMap()),
+        ...stations.map((s) => s.toMap()),
+      ];
 
   static List<RadioStation> getStationsByCountry(String country) {
     if (country == 'أوفلاين') return offlineStations;

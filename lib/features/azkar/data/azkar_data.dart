@@ -512,3 +512,35 @@ class AzkarData {
     ),
   ];
 }
+
+/// Seeded defaults for the admin-editable `azkarCategories` collection.
+List<Map<String, String>> azkarDefaultCategoryMaps() {
+  return List.generate(AzkarData.categories.length, (i) {
+    final cat = AzkarData.categories[i];
+    return <String, String>{
+      'id': 'zcat_$i',
+      'name': cat.name,
+      'icon': cat.icon,
+    };
+  });
+}
+
+/// Seeded defaults for the admin-editable `azkarLibrary` collection.
+List<Map<String, String>> azkarDefaultLibraryMaps() {
+  final items = <Map<String, String>>[];
+  for (var ci = 0; ci < AzkarData.categories.length; ci++) {
+    final cat = AzkarData.categories[ci];
+    for (var zi = 0; zi < cat.azkar.length; zi++) {
+      final z = cat.azkar[zi];
+      items.add(<String, String>{
+        'id': 'azkar_${ci}_$zi',
+        'category': cat.name,
+        'text': '${z['text'] ?? ''}',
+        'arabic': '${z['arabic'] ?? ''}',
+        'count': '${z['count'] ?? 1}',
+        'virtue': z['virtue'] == null ? '' : '${z['virtue']}',
+      });
+    }
+  }
+  return items;
+}

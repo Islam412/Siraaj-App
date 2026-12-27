@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/content/content_providers.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../data/azkar_data.dart';
 import '../widgets/azkar_list_widget.dart';
+import '../../../core/ui/appearance_providers.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class AzkarScreen extends ConsumerStatefulWidget {
   const AzkarScreen({super.key});
@@ -21,7 +22,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
       SnackBar(
         content: Text(
           'تم إكمال جميع الأذكار! بارك الله فيك',
-          style: GoogleFonts.amiri(fontSize: 16),
+          style: AppText.amiri(fontSize: 16),
         ),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 3),
@@ -35,10 +36,10 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     final content = ref.watch(contentProvider);
     final categories = _allCategories(content);
     final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
-    final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
+    final bgColor = isDark ? AppColors.background : AppColors.background;
     final appBarColor =
-        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
+        isDark ? AppColors.appBar : AppColors.primary;
+    final sidebarColor = isDark ? AppColors.surface : Colors.white;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -50,17 +51,17 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         title: Text(
           'أذكار اليوم',
           maxLines: 1,
-          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
+          style: AppText.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode : Icons.dark_mode,
-              color: const Color(0xFFD4AC4E),
+              color: AppColors.accentLight,
             ),
             tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
-            onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+            onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
           ),
         ],
       ),
@@ -104,7 +105,48 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
   }
 
   List<AzkarCategory> _allCategories(ContentState content) {
-    final list = <AzkarCategory>[...AzkarData.categories];
+    if (!content.loaded) return AzkarData.categories;
+    final specs = <String, Map<String, String>>{};
+    final order = <String>[];
+    for (final c in content.azkarCategories) {
+      final name = (c['name'] ?? '').trim();
+      if (name.isEmpty || specs.containsKey(name)) continue;
+      specs[name] = c;
+      order.add(name);
+    }
+    for (final z in content.azkarLibrary) {
+      final name = (z['category'] ?? '').trim().isEmpty
+          ? 'أذكار عامة'
+          : z['category']!.trim();
+      if (!specs.containsKey(name)) {
+        specs[name] = {'name': name, 'icon': '📿'};
+        order.add(name);
+      }
+    }
+    final grouped = <String, List<Map<String, dynamic>>>{
+      for (final name in order) name: <Map<String, dynamic>>[],
+    };
+    for (final z in content.azkarLibrary) {
+      final name = (z['category'] ?? '').trim().isEmpty
+          ? 'أذكار عامة'
+          : z['category']!.trim();
+      final virtue = (z['virtue'] ?? '').trim();
+      grouped[name]!.add({
+        'text': z['text'] ?? '',
+        'arabic': z['arabic'] ?? '',
+        'count': int.tryParse(z['count'] ?? '1') ?? 1,
+        'virtue': virtue.isEmpty ? null : virtue,
+      });
+    }
+    final list = <AzkarCategory>[];
+    for (final name in order) {
+      final spec = specs[name]!;
+      list.add(AzkarCategory(
+        name: name,
+        icon: spec['icon'] ?? '📿',
+        azkar: grouped[name]!,
+      ));
+    }
     if (content.azkar.isNotEmpty) {
       final custom = <Map<String, dynamic>>[];
       for (final z in content.azkar) {
@@ -139,7 +181,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
           bottom: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE0E0E0),
+                : AppColors.border,
           ),
         ),
       ),
@@ -150,13 +192,13 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
           children: List.generate(categories.length, (index) {
             final category = categories[index];
             final isSelected = index == selectedIndex;
-            const gold = Color(0xFFB8922A);
+            final gold = AppColors.accent;
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Material(
                 color: isSelected
                     ? (isDark
-                        ? const Color(0xFF1565A8)
+                        ? AppColors.primary
                         : gold.withValues(alpha: 0.16))
                     : Colors.transparent,
                 shape: StadiumBorder(
@@ -165,7 +207,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                         ? (isDark ? gold : gold)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : const Color(0xFFDADADA)),
+                            : AppColors.border),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -183,7 +225,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                         const SizedBox(width: 6),
                         Text(
                           category.name,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 14,
                             fontWeight:
                                 isSelected ? FontWeight.bold : FontWeight.w500,
@@ -191,7 +233,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                                 ? (isDark ? Colors.white : gold)
                                 : (isDark
                                     ? Colors.white70
-                                    : const Color(0xFF444444)),
+                                    : AppColors.muted),
                           ),
                         ),
                       ],
@@ -213,7 +255,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     List<AzkarCategory> categories,
     int selectedIndex,
   ) {
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     return Container(
       color: sidebarColor,
       child: ListView.builder(
@@ -222,13 +264,13 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         itemBuilder: (context, index) {
           final category = categories[index];
           final isSelected = index == selectedIndex;
-          const gold = Color(0xFFB8922A);
+          final gold = AppColors.accent;
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Material(
               color: isSelected
                   ? (isDark
-                      ? const Color(0xFF1565A8).withValues(alpha: 0.85)
+                      ? AppColors.primary.withValues(alpha: 0.85)
                       : gold.withValues(alpha: 0.14))
                   : Colors.transparent,
               shape: RoundedRectangleBorder(
@@ -254,7 +296,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
                           category.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 16,
                             fontWeight: isSelected
                                 ? FontWeight.bold

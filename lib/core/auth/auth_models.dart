@@ -66,6 +66,11 @@ class Permissions {
 
   static List<String> get allKeys => all.map((p) => p.key).toList();
 
+  static List<String> get manageKeys => all
+      .where((p) => p.manage && p.key != dashboardView)
+      .map((p) => p.key)
+      .toList();
+
   static List<String> get viewOnlyKeys =>
       all.where((p) => !p.manage && p.key != dashboardView).map((p) => p.key).toList();
 

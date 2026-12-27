@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/content/content_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../../core/responsive/responsive.dart';
 import '../data/muhasaba_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class MuhasabaScreen extends StatefulWidget {
+class MuhasabaScreen extends ConsumerStatefulWidget {
   const MuhasabaScreen({super.key});
 
   @override
-  State<MuhasabaScreen> createState() => _MuhasabaScreenState();
+  ConsumerState<MuhasabaScreen> createState() => _MuhasabaScreenState();
 }
 
-class _MuhasabaScreenState extends State<MuhasabaScreen> {
+class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
   String _selectedCategory = 'الكل';
   Map<String, String> _answers = {};
   String _todayKey = '';
@@ -86,7 +89,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     await prefs.setString('muhasaba_goal_$_todayKey', _goalController.text);
 
     // تحديث عدد الأيام المكتملة
-    if (_answers.length == MuhasabaData.questions.length) {
+    if (_answers.length == _questions(ref.read(contentProvider)).length) {
       final totalDays = (prefs.getInt('muhasaba_total_days') ?? 0) + 1;
       await prefs.setInt('muhasaba_total_days', totalDays);
       setState(() => _totalDays = totalDays);
@@ -96,7 +99,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم حفظ محاسبة اليوم بنجاح', style: GoogleFonts.amiri()),
+        content: Text('تم حفظ محاسبة اليوم بنجاح', style: AppText.amiri()),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
@@ -116,24 +119,56 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     });
   }
 
-  List<MuhasabaQuestion> _getFilteredQuestions() {
-    return MuhasabaData.getQuestionsByCategory(_selectedCategory);
+  List<MuhasabaQuestion> _questions(ContentState content) {
+    final maps = content.loaded ? content.muhasaba : muhasabaDefaultMaps();
+    final list = <MuhasabaQuestion>[];
+    for (var i = 0; i < maps.length; i++) {
+      final m = maps[i];
+      final question = (m['question'] ?? '').trim();
+      if (question.isEmpty) continue;
+      list.add(MuhasabaQuestion(
+        id: (m['id'] ?? '').isEmpty ? 'q$i' : m['id']!,
+        category: (m['category'] ?? '').trim().isEmpty
+            ? 'عام'
+            : m['category']!.trim(),
+        question: question,
+        icon: m['icon'] ?? '',
+        color: (m['color'] ?? '').trim().isEmpty
+            ? '0xFF4CAF50'
+            : m['color']!,
+      ));
+    }
+    return list;
+  }
+
+  List<String> _categoriesFor(List<MuhasabaQuestion> all) {
+    final categories = <String>['الكل'];
+    for (final q in all) {
+      if (!categories.contains(q.category)) categories.add(q.category);
+    }
+    return categories;
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = MuhasabaData.getCategories();
-    final questions = _getFilteredQuestions();
+    final content = ref.watch(contentProvider);
+    final allQuestions = _questions(content);
+    final categories = _categoriesFor(allQuestions);
+    final selectedCategory =
+        categories.contains(_selectedCategory) ? _selectedCategory : 'الكل';
+    final questions = selectedCategory == 'الكل'
+        ? allQuestions
+        : allQuestions.where((q) => q.category == selectedCategory).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.account_balance,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'محاسبة النفس',
           fontSize: 23,
         ),
@@ -151,14 +186,14 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
 
                 Container(
                   width: double.infinity,
-                  color: const Color(0xFF132033),
+                  color: AppColors.surface,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 10),
                     child: Row(
                       children: categories.map((category) {
-                        final isSelected = category == _selectedCategory;
+                        final isSelected = category == selectedCategory;
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: GestureDetector(
@@ -170,12 +205,12 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                                   horizontal: 16, vertical: 9),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFFB8922A)
-                                    : const Color(0xFF1E3A5F),
+                                    ? AppColors.accent
+                                    : AppColors.appBar,
                                 borderRadius: BorderRadius.circular(25),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFFB8922A)
+                                      ? AppColors.accent
                                       : Colors.white.withOpacity(0.3),
                                   width: 2,
                                 ),
@@ -184,7 +219,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                                 category,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 14,
                                   fontWeight: isSelected
                                       ? FontWeight.bold
@@ -230,11 +265,11 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                       _isSaving ? 'جاري الحفظ...' : 'حفظ محاسبة اليوم',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFB8922A),
+                      backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           vertical: 16, horizontal: 12),
@@ -259,15 +294,15 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
       padding: EdgeInsets.symmetric(
           horizontal: compact ? 10 : 20, vertical: compact ? 16 : 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1565A8), Color(0xFF2180CC)],
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1565A8).withOpacity(0.4),
+            color: AppColors.primary.withOpacity(0.4),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -285,7 +320,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
           Container(width: 1, height: 50, color: Colors.white.withOpacity(0.3)),
           Expanded(
               child: _buildStatItem('أيام المحاسبة', _totalDays.toString(),
-                  Icons.calendar_today, const Color(0xFFB8922A))),
+                  Icons.calendar_today, AppColors.accent)),
         ],
       ),
     );
@@ -298,7 +333,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
         Icon(icon, color: color, size: 28),
         const SizedBox(height: 8),
         Text(value,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white)),
@@ -307,7 +342,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
               fontSize: 12, color: Colors.white.withOpacity(0.8)),
         ),
       ],
@@ -321,7 +356,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF132033),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withOpacity(0.3), width: 1.5),
       ),
@@ -355,7 +390,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                         ),
                         child: Text(
                           question.category,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 11,
                               color: color,
                               fontWeight: FontWeight.bold),
@@ -364,7 +399,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
                       const SizedBox(height: 8),
                       Text(
                         question.question,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 16, color: Colors.white, height: 1.5),
                       ),
                     ],
@@ -406,7 +441,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
         child: Center(
           child: Text(
             text,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: isSelected ? Colors.white : color,
@@ -421,22 +456,22 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF132033),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
+            color: AppColors.accent.withOpacity(0.3), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.edit_note, color: Color(0xFFB8922A), size: 24),
+              Icon(Icons.edit_note, color: AppColors.accent, size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'تأملات وخواطر اليوم',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -479,21 +514,21 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
               fontSize: 14,
-              color: const Color(0xFFB8922A),
+              color: AppColors.accent,
               fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           maxLines: maxLines,
-          style: GoogleFonts.amiri(fontSize: 15, color: Colors.white),
+          style: AppText.amiri(fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.amiri(fontSize: 13, color: Colors.white38),
+            hintStyle: AppText.amiri(fontSize: 13, color: Colors.white38),
             filled: true,
-            fillColor: const Color(0xFF0B1623),
+            fillColor: AppColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
@@ -501,7 +536,7 @@ class _MuhasabaScreenState extends State<MuhasabaScreen> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide:
-                  const BorderSide(color: Color(0xFFB8922A), width: 1.5),
+                  BorderSide(color: AppColors.accent, width: 1.5),
             ),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

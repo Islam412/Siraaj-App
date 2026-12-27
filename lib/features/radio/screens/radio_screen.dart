@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/radio_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class RadioScreen extends StatefulWidget {
+class RadioScreen extends ConsumerStatefulWidget {
   const RadioScreen({super.key});
 
   @override
-  State<RadioScreen> createState() => _RadioScreenState();
+  ConsumerState<RadioScreen> createState() => _RadioScreenState();
 }
 
-class _RadioScreenState extends State<RadioScreen> {
+class _RadioScreenState extends ConsumerState<RadioScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   RadioStation? _currentStation;
   bool _isPlaying = false;
@@ -72,16 +75,29 @@ class _RadioScreenState extends State<RadioScreen> {
         });
 
         await _audioPlayer.stop();
-        if (station.assetPath != null) {
-          await _audioPlayer.play(AssetSource(station.assetPath!));
+        final asset = (station.assetPath ?? '').trim();
+        final alternative = (station.alternativeUrl ?? '').trim();
+        if (asset.isNotEmpty) {
+          await _audioPlayer.play(AssetSource(asset));
         } else {
-          await _audioPlayer.play(UrlSource(station.streamUrl));
+          if (station.streamUrl.trim().isEmpty) {
+            throw Exception('missing stream url');
+          }
+          if (station.streamUrl.startsWith('http')) {
+            await _audioPlayer.play(UrlSource(station.streamUrl));
+          } else {
+            await _audioPlayer.play(AssetSource(station.streamUrl));
+          }
 
           // محاولة تشغيل الرابط البديل إذا فشل الأول
-          if (station.alternativeUrl != null && !_isPlaying) {
+          if (alternative.isNotEmpty && !_isPlaying) {
             await Future.delayed(const Duration(seconds: 5));
             if (!_isPlaying) {
-              await _audioPlayer.play(UrlSource(station.alternativeUrl!));
+              await _audioPlayer.play(
+                alternative.startsWith('http')
+                    ? UrlSource(alternative)
+                    : AssetSource(alternative),
+              );
             }
           }
         }
@@ -109,8 +125,15 @@ class _RadioScreenState extends State<RadioScreen> {
     }
   }
 
-  List<RadioStation> _getFilteredStations() {
-    return RadioData.getStationsByCountry(_selectedCountry);
+  List<RadioStation> _getFilteredStations(List<RadioStation> all) {
+    if (_selectedCountry == 'أوفلاين') {
+      return all
+          .where((s) =>
+              s.country == 'أوفلاين' || (s.assetPath ?? '').trim().isNotEmpty)
+          .toList();
+    }
+    if (_selectedCountry == 'الكل') return all;
+    return all.where((s) => s.country == _selectedCountry).toList();
   }
 
   Color _getStatusColor(String stationId) {
@@ -129,18 +152,28 @@ class _RadioScreenState extends State<RadioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final countries = ['أوفلاين', 'الكل', ...RadioData.getCountries()];
-    final filteredStations = _getFilteredStations();
+    final content = ref.watch(contentProvider);
+    final allStations = content.radio.map(RadioStation.fromMap).toList();
+    final countries = <String>[
+      'أوفلاين',
+      'الكل',
+      ...allStations
+          .where((s) =>
+              s.country != 'أوفلاين' && (s.assetPath ?? '').trim().isEmpty)
+          .map((s) => s.country)
+          .toSet(),
+    ];
+    final filteredStations = _getFilteredStations(allStations);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.radio,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'إذاعة القرآن الكريم',
           fontSize: 22,
           iconSize: 23,
@@ -163,7 +196,7 @@ class _RadioScreenState extends State<RadioScreen> {
           // فلتر الدول
           Container(
             width: double.infinity,
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             child: Center(
               child: ConstrainedBox(
                 constraints:
@@ -185,7 +218,7 @@ class _RadioScreenState extends State<RadioScreen> {
                             country,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 14,
                               fontWeight: isSelected
                                   ? FontWeight.bold
@@ -198,13 +231,13 @@ class _RadioScreenState extends State<RadioScreen> {
                               _selectedCountry = country;
                             });
                           },
-                          backgroundColor: const Color(0xFF1E3A5F),
+                          backgroundColor: AppColors.appBar,
                           selectedColor:
-                              const Color(0xFFB8922A).withOpacity(0.3),
-                          checkmarkColor: const Color(0xFFB8922A),
-                          labelStyle: GoogleFonts.amiri(
+                              AppColors.accent.withOpacity(0.3),
+                          checkmarkColor: AppColors.accent,
+                          labelStyle: AppText.amiri(
                             color: isSelected
-                                ? const Color(0xFFB8922A)
+                                ? AppColors.accent
                                 : Colors.white70,
                           ),
                         ),
@@ -220,7 +253,7 @@ class _RadioScreenState extends State<RadioScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             child: Center(
               child: Wrap(
                 alignment: WrapAlignment.center,
@@ -290,7 +323,7 @@ class _RadioScreenState extends State<RadioScreen> {
         ),
         const SizedBox(width: 5),
         Text(label,
-            style: GoogleFonts.amiri(fontSize: 12, color: Colors.white70)),
+            style: AppText.amiri(fontSize: 12, color: Colors.white70)),
       ],
     );
   }
@@ -303,18 +336,18 @@ class _RadioScreenState extends State<RadioScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF132033),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
           color: isCurrentStation
-              ? const Color(0xFFB8922A)
+              ? AppColors.accent
               : Colors.white.withOpacity(0.1),
           width: isCurrentStation ? 2 : 1,
         ),
         boxShadow: [
           BoxShadow(
             color: isCurrentStation
-                ? const Color(0xFFB8922A).withOpacity(0.3)
+                ? AppColors.accent.withOpacity(0.3)
                 : Colors.black.withOpacity(0.2),
             blurRadius: isCurrentStation ? 15 : 10,
             offset: const Offset(0, 5),
@@ -333,11 +366,11 @@ class _RadioScreenState extends State<RadioScreen> {
                   child: Container(
                     width: double.infinity,
                     height: double.infinity,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF1E3A5F), Color(0xFF0B1623)],
+                        colors: [AppColors.appBar, AppColors.background],
                       ),
                     ),
                     child: Column(
@@ -347,7 +380,7 @@ class _RadioScreenState extends State<RadioScreen> {
                           Icons.radio,
                           size: 60,
                           color: isCurrentStation
-                              ? const Color(0xFFB8922A)
+                              ? AppColors.accent
                               : Colors.white.withOpacity(0.5),
                         ),
                         const SizedBox(height: 10),
@@ -403,7 +436,7 @@ class _RadioScreenState extends State<RadioScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFB8922A),
+                        color: AppColors.accent,
                         shape: BoxShape.circle,
                       ),
                       child: isLoading
@@ -454,11 +487,11 @@ class _RadioScreenState extends State<RadioScreen> {
               children: [
                 Text(
                   station.name,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: isCurrentStation
-                        ? const Color(0xFFB8922A)
+                        ? AppColors.accent
                         : Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -468,7 +501,7 @@ class _RadioScreenState extends State<RadioScreen> {
                 const SizedBox(height: 4),
                 Text(
                   station.mosque,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 11,
                     color: Colors.white54,
                   ),
@@ -486,7 +519,7 @@ class _RadioScreenState extends State<RadioScreen> {
                           ? Colors.green
                           : (statusColor == Colors.red
                               ? Colors.grey
-                              : const Color(0xFF1565A8)),
+                              : AppColors.primary),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -518,7 +551,7 @@ class _RadioScreenState extends State<RadioScreen> {
                                 : (isPlaying ? 'إيقاف' : 'استمع'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 13,
                               color: Colors.white,
                             ),
@@ -540,7 +573,7 @@ class _RadioScreenState extends State<RadioScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E3A5F),
+        color: AppColors.appBar,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.3),
@@ -557,7 +590,7 @@ class _RadioScreenState extends State<RadioScreen> {
             children: [
               Icon(
                 Icons.radio,
-                color: const Color(0xFFB8922A),
+                color: AppColors.accent,
                 size: Responsive.width(context) < 360 ? 30 : 40,
               ),
               const SizedBox(width: 12),
@@ -570,7 +603,7 @@ class _RadioScreenState extends State<RadioScreen> {
                       _currentStation!.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -580,7 +613,7 @@ class _RadioScreenState extends State<RadioScreen> {
                       _currentStation!.mosque,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 12,
                         color: Colors.white70,
                       ),
@@ -589,11 +622,11 @@ class _RadioScreenState extends State<RadioScreen> {
                 ),
               ),
               if (_isLoading)
-                const SizedBox(
+                SizedBox(
                   width: 40,
                   height: 40,
                   child: CircularProgressIndicator(
-                    color: Color(0xFFB8922A),
+                    color: AppColors.accent,
                     strokeWidth: 3,
                   ),
                 )
@@ -605,7 +638,7 @@ class _RadioScreenState extends State<RadioScreen> {
                   icon: Icon(
                     _isPlaying ? Icons.pause_circle : Icons.play_circle,
                     size: Responsive.width(context) < 360 ? 40 : 48,
-                    color: _isPlaying ? Colors.green : const Color(0xFFB8922A),
+                    color: _isPlaying ? Colors.green : AppColors.accent,
                   ),
                   onPressed: () => _playStation(_currentStation!),
                 ),

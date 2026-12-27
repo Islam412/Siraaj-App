@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/auth_models.dart';
 import '../auth/auth_providers.dart';
 import '../sync/sync_client_provider.dart';
+import '../theme/app_palette.dart';
 import 'appearance_models.dart';
 
 /// Global UI configuration (shared section icons + global visibility).
@@ -94,7 +96,35 @@ class GlobalUiNotifier extends StateNotifier<GlobalUiConfig> {
     _ensurePermission();
     await _commit(const GlobalUiConfig());
   }
+
+  Future<void> updateAppearance({
+    Object? themeMode = _unset,
+    Object? paletteIndex = _unset,
+    Object? accentIndex = _unset,
+    Object? fontFamily = _unset,
+    Object? fontScale = _unset,
+    Object? cornerStyle = _unset,
+    Object? reducedMotion = _unset,
+    Object? iconFrameIndex = _unset,
+    bool? forceAppearance,
+  }) async {
+    _ensurePermission();
+    final next = state.copyWith(
+      themeMode: themeMode,
+      paletteIndex: paletteIndex,
+      accentIndex: accentIndex,
+      fontFamily: fontFamily,
+      fontScale: fontScale,
+      cornerStyle: cornerStyle,
+      reducedMotion: reducedMotion,
+      iconFrameIndex: iconFrameIndex,
+      forceAppearance: forceAppearance,
+    );
+    await _commit(next);
+  }
 }
+
+const Object _unset = Object();
 
 final globalUiConfigProvider =
     StateNotifierProvider<GlobalUiNotifier, GlobalUiConfig>(
@@ -157,18 +187,69 @@ class UserUiNotifier extends StateNotifier<UserUiPrefs> {
     await _commit(state.copyWith(featureOrder: order));
   }
 
+  Future<void> _commitLocalAppearance(UserUiPrefs next) async {
+    // Editing any appearance field locally opts this account out of the
+    // admin's global defaults so the personal choice is always visible.
+    await _commit(next.copyWith(followGlobalAppearance: false));
+  }
+
   Future<void> setAccentIndex(int index) async {
     final safe = index.clamp(0, kAccentOptions.length - 1);
-    await _commit(state.copyWith(accentIndex: safe));
+    await _commitLocalAppearance(state.copyWith(accentIndex: safe));
+  }
+
+  Future<void> setPaletteIndex(int index) async {
+    final safe = index.clamp(0, kColorPaletteOptions.length - 1);
+    await _commitLocalAppearance(state.copyWith(paletteIndex: safe));
   }
 
   Future<void> setFontScale(double scale) async {
-    await _commit(state.copyWith(fontScale: scale.clamp(0.85, 1.4)));
+    await _commitLocalAppearance(
+      state.copyWith(fontScale: scale.clamp(0.8, 1.5)),
+    );
+  }
+
+  Future<void> setFontFamily(String family) async {
+    final safe = kFontFamilyOptions.any((o) => o.id == family)
+        ? family
+        : kFontFamilyOptions.first.id;
+    await _commitLocalAppearance(state.copyWith(fontFamily: safe));
+  }
+
+  Future<void> setCornerStyle(String corner) async {
+    final safe = kCornerStyleOptions.any((o) => o.id == corner)
+        ? corner
+        : kCornerStyleOptions.first.id;
+    await _commitLocalAppearance(state.copyWith(cornerStyle: safe));
+  }
+
+  Future<void> setReducedMotion(bool reduced) async {
+    await _commitLocalAppearance(state.copyWith(reducedMotion: reduced));
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await _commitLocalAppearance(
+      state.copyWith(themeMode: themeModeToId(mode)),
+    );
+  }
+
+  Future<void> setThemeModeId(String mode) async {
+    final safe = kThemeModeOptions.contains(mode) ? mode : 'light';
+    await _commitLocalAppearance(state.copyWith(themeMode: safe));
+  }
+
+  void toggleTheme() {
+    final current = state.safeThemeMode;
+    setThemeModeId(current == 'dark' ? 'light' : 'dark');
+  }
+
+  Future<void> setFollowGlobal(bool follow) async {
+    await _commit(state.copyWith(followGlobalAppearance: follow));
   }
 
   Future<void> setIconFrame(String frame) async {
     final safe = kIconFrameOptions.contains(frame) ? frame : 'none';
-    await _commit(state.copyWith(iconFrame: safe));
+    await _commitLocalAppearance(state.copyWith(iconFrame: safe));
   }
 
   Future<void> reset() async {
@@ -184,4 +265,13 @@ final userUiPrefsProvider =
     ),
   );
   return UserUiNotifier('siraaj_ui_prefs_v1_$userId');
+});
+
+
+/// Merged appearance (admin global defaults + this account's preferences).
+/// Watching this rebuilds the whole app theme reactively.
+final effectiveAppearanceProvider = Provider<EffectiveAppearance>((ref) {
+  final user = ref.watch(userUiPrefsProvider);
+  final global = ref.watch(globalUiConfigProvider);
+  return EffectiveAppearance.resolve(user, global);
 });

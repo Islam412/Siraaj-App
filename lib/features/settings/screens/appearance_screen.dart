@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_providers.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/ui/appearance_models.dart';
 import '../../../core/ui/appearance_providers.dart';
 
@@ -17,31 +17,30 @@ class AppearanceScreen extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('إعادة ضبط تخصيصي',
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text(
-          'سيتم إرجاع الثيم واللون وحجم الخط وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
-          style: GoogleFonts.amiri(fontSize: 14.5, height: 1.6),
+          'سيتم إرجاع الثيم واللون والخط وحجم الخط وشكل الحواف وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
+          style: AppText.amiri(fontSize: 14.5, height: 1.6),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: GoogleFonts.amiri()),
+            child: Text('إلغاء', style: AppText.amiri()),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('إعادة الضبط', style: GoogleFonts.amiri()),
+            child: Text('إعادة الضبط', style: AppText.amiri()),
           ),
         ],
       ),
     );
     if (confirmed != true) return;
     await ref.read(userUiPrefsProvider.notifier).reset();
-    await ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تمت إعادة ضبط تخصيص الواجهة',
-              style: GoogleFonts.amiri()),
+          content:
+              Text('تمت إعادة ضبط تخصيص الواجهة', style: AppText.amiri()),
         ),
       );
     }
@@ -53,39 +52,38 @@ class AppearanceScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final userUi = ref.watch(userUiPrefsProvider);
     final globalUi = ref.watch(globalUiConfigProvider);
-    final accent = userUi.accentColor;
+    final effective = ref.watch(effectiveAppearanceProvider);
+    final accent = AppColors.accent;
 
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0xFFE1E6EE);
+        : AppColors.border;
 
     final order = userUi.effectiveOrder();
-    final features = order
-        .map(featureByRoute)
-        .whereType<AppFeature>()
-        .toList();
+    final features =
+        order.map(featureByRoute).whereType<AppFeature>().toList();
+    final user = auth.currentUser;
 
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.palette_rounded,
-          iconColor: Color(0xFFF1DBA8),
+          iconColor: AppColors.accentSoft,
           title: 'تخصيص الواجهة',
           fontSize: 20,
         ),
         actions: [
           IconButton(
             tooltip: 'الحساب والمزامنة',
-            icon: const Icon(Icons.sync_rounded, color: Color(0xFFF1DBA8)),
+            icon: Icon(Icons.sync_rounded, color: AppColors.accentSoft),
             onPressed: () => context.push('/sync'),
           ),
           IconButton(
@@ -97,79 +95,129 @@ class AppearanceScreen extends ConsumerWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 820),
           child: ListView(
             padding: Responsive.pageInsets(context, top: 14, bottom: 34),
             children: [
-              _buildAccountCard(context, auth, isDark),
+              _accountCard(context, user, auth, isDark),
               const SizedBox(height: 14),
-              _buildSectionCard(
+              _sectionCard(
                 surface: surface,
                 border: border,
-                title: 'المظهر العام',
+                title: 'المظهر والألوان',
                 icon: Icons.brightness_6_rounded,
                 accent: accent,
                 text: text,
                 muted: muted,
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: accent,
-                      title: Text(
-                        'الوضع الليلي',
-                        style: GoogleFonts.amiri(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: text,
+                    if (effective.fromGlobal || globalUi.hasAppearanceOverride)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              globalUi.forceAppearance
+                                  ? Icons.lock_rounded
+                                  : Icons.campaign_rounded,
+                              color: accent,
+                              size: 19,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                globalUi.forceAppearance
+                                    ? 'المظهر العام مفروض من الإدارة على جميع الأجهزة.'
+                                    : 'هناك مظهر عام تحدده الإدارة. يمكنك اتباعه أو تخصيص واجهتك بشكل مستقل.',
+                                style: AppText.amiri(
+                                  fontSize: 12.5,
+                                  color: text,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      subtitle: Text(
-                        'اختيارك محفوظ لهذا الحساب فقط.',
-                        style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                    if (!globalUi.forceAppearance)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: accent,
+                        title: Text(
+                          'اتباع المظهر العام للإدارة',
+                          style: AppText.amiri(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.bold,
+                            color: text,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'عند التفعيل تُطبَّق إعدادات الإدارة تلقائياً، وأي تعديل يدوي هنا يجعل تخصيصك مستقلاً.',
+                          style: AppText.amiri(fontSize: 12, color: muted),
+                        ),
+                        value: userUi.followGlobalAppearance,
+                        onChanged: (v) => ref
+                            .read(userUiPrefsProvider.notifier)
+                            .setFollowGlobal(v),
                       ),
-                      value: isDark,
-                      onChanged: (value) {
-                        ref.read(themeModeProvider.notifier).setThemeMode(
-                              value ? ThemeMode.dark : ThemeMode.light,
-                            );
-                      },
-                    ),
                     const Divider(height: 22),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        'لون التمييز',
-                        style: GoogleFonts.amiri(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: text,
-                        ),
-                      ),
-                    ),
+                    _label('نمط الألوان', text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: List.generate(kAccentOptions.length, (index) {
-                        final option = kAccentOptions[index];
-                        final selected = userUi.safeAccentIndex == index;
+                      children: kThemeModeOptions.map((mode) {
+                        final selected = effective.themeMode == mode;
+                        return ChoiceChip(
+                          selected: selected,
+                          selectedColor: accent.withValues(alpha: 0.22),
+                          label: Text(
+                            themeModeLabel(mode),
+                            style: AppText.amiri(
+                              color: text,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          onSelected: (_) => ref
+                              .read(userUiPrefsProvider.notifier)
+                              .setThemeModeId(mode),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    _label('لوحة الألوان الكاملة (الواجهة كاملة)', text),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children:
+                          List.generate(kColorPaletteOptions.length, (index) {
+                        final option = kColorPaletteOptions[index];
+                        final selected = effective.paletteIndex == index;
                         return InkWell(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(20),
                           onTap: () => ref
                               .read(userUiPrefsProvider.notifier)
-                              .setAccentIndex(index),
+                              .setPaletteIndex(index),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 11, vertical: 7),
+                                horizontal: 10, vertical: 7),
                             decoration: BoxDecoration(
-                              color: option.color
-                                  .withValues(alpha: selected ? 0.22 : 0.08),
-                              borderRadius: BorderRadius.circular(22),
+                              color: option.primary
+                                  .withValues(alpha: selected ? 0.22 : 0.07),
+                              borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: selected
-                                    ? option.color
-                                    : option.color.withValues(alpha: 0.3),
+                                    ? option.primary
+                                    : option.primary.withValues(alpha: 0.3),
                                 width: selected ? 2 : 1,
                               ),
                             ),
@@ -180,15 +228,15 @@ class AppearanceScreen extends ConsumerWidget {
                                   width: 15,
                                   height: 15,
                                   decoration: BoxDecoration(
-                                    color: option.color,
+                                    color: option.primary,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   option.label,
-                                  style: GoogleFonts.amiri(
-                                    fontSize: 13.5,
+                                  style: AppText.amiri(
+                                    fontSize: 13,
                                     fontWeight: selected
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -202,35 +250,152 @@ class AppearanceScreen extends ConsumerWidget {
                       }),
                     ),
                     const SizedBox(height: 16),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
+                    _label('لون التمييز', text),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: List.generate(kAccentOptions.length, (index) {
+                        final option = kAccentOptions[index];
+                        final selected = effective.accentIndex == index;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => ref
+                              .read(userUiPrefsProvider.notifier)
+                              .setAccentIndex(index),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: option.color
+                                  .withValues(alpha: selected ? 0.22 : 0.07),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: selected
+                                    ? option.color
+                                    : option.color.withValues(alpha: 0.3),
+                                width: selected ? 2 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 14,
+                                  height: 14,
+                                  decoration: BoxDecoration(
+                                    color: option.color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  option.label,
+                                  style: AppText.amiri(
+                                    fontSize: 13,
+                                    fontWeight: selected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                    color: text,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              _sectionCard(
+                surface: surface,
+                border: border,
+                title: 'الخط والشكل والحجم',
+                icon: Icons.format_paint_rounded,
+                accent: accent,
+                text: text,
+                muted: muted,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _label('نوع الخط (خطوط مضمّنة تعمل بدون إنترنت)', text),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: kFontFamilyOptions.map((option) {
+                        final selected = effective.fontFamily == option.id;
+                        return ChoiceChip(
+                          selected: selected,
+                          selectedColor: accent.withValues(alpha: 0.22),
+                          label: Text(
+                            option.label,
+                            style: TextStyle(
+                              fontFamily: option.id,
+                              fontSize: 14,
+                              color: text,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          onSelected: (_) => ref
+                              .read(userUiPrefsProvider.notifier)
+                              .setFontFamily(option.id),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
                       child: Text(
-                        'حجم الخط',
-                        style: GoogleFonts.amiri(
-                          fontSize: 14.5,
+                        'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ — معاينة الخط والشكل',
+                        textAlign: TextAlign.center,
+                        style: AppText.amiri(
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
                           color: text,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
+                    _label('حجم الخط: ${(effective.fontScale * 100).round()}%',
+                        text),
+                    Slider(
+                      value: effective.fontScale.clamp(0.85, 1.45),
+                      min: 0.85,
+                      max: 1.45,
+                      divisions: 12,
+                      activeColor: accent,
+                      label: '${(effective.fontScale * 100).round()}%',
+                      onChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setFontScale(v),
+                    ),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: [
+                      children: const [
                         (0.9, 'صغير'),
                         (1.0, 'عادي'),
-                        (1.12, 'كبير'),
-                        (1.25, 'كبير جداً'),
+                        (1.15, 'كبير'),
+                        (1.3, 'كبير جداً'),
                       ].map((item) {
                         final selected =
-                            (userUi.fontScale - item.$1).abs() < 0.02;
+                            (effective.fontScale - item.$1).abs() < 0.02;
                         return ChoiceChip(
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
                             item.$2,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               color: text,
                               fontWeight: selected
                                   ? FontWeight.bold
@@ -244,29 +409,45 @@ class AppearanceScreen extends ConsumerWidget {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        'شكل إطار الأيقونات',
-                        style: GoogleFonts.amiri(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: text,
-                        ),
-                      ),
+                    _label('شكل الحواف والأزرار', text),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: kCornerStyleOptions.map((option) {
+                        final selected = effective.cornerStyle == option.id;
+                        return ChoiceChip(
+                          selected: selected,
+                          selectedColor: accent.withValues(alpha: 0.22),
+                          label: Text(
+                            option.label,
+                            style: AppText.amiri(
+                              color: text,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          onSelected: (_) => ref
+                              .read(userUiPrefsProvider.notifier)
+                              .setCornerStyle(option.id),
+                        );
+                      }).toList(),
                     ),
+                    const SizedBox(height: 16),
+                    _label('شكل إطار الأيقونات', text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: kIconFrameOptions.map((frame) {
-                        final selected = userUi.iconFrame == frame;
+                        final selected = effective.iconFrame == frame;
                         return ChoiceChip(
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
                             iconFrameLabel(frame),
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               color: text,
                               fontWeight: selected
                                   ? FontWeight.bold
@@ -279,11 +460,28 @@ class AppearanceScreen extends ConsumerWidget {
                         );
                       }).toList(),
                     ),
+                    const SizedBox(height: 10),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: accent,
+                      title: Text(
+                        'تقليل الحركة والانتقالات',
+                        style: AppText.amiri(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: text,
+                        ),
+                      ),
+                      value: effective.reducedMotion,
+                      onChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setReducedMotion(v),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
-              _buildSectionCard(
+              _sectionCard(
                 surface: surface,
                 border: border,
                 title: 'أقسام الرئيسية',
@@ -296,8 +494,7 @@ class AppearanceScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'رتب الأقسام كما تحب أو أخفِ ما لا تحتاجه. هذا الترتيب خاص بحسابك فقط.',
-                      style:
-                          GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                      style: AppText.amiri(fontSize: 12.5, color: muted),
                     ),
                     const SizedBox(height: 10),
                     ...List.generate(features.length, (index) {
@@ -314,7 +511,7 @@ class AppearanceScreen extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.04)
-                              : const Color(0xFFF7F9FC),
+                              : AppColors.surfaceAlt,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: border),
                         ),
@@ -342,7 +539,7 @@ class AppearanceScreen extends ConsumerWidget {
                                     feature.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
                                       color: text,
@@ -351,7 +548,7 @@ class AppearanceScreen extends ConsumerWidget {
                                   if (globallyHidden)
                                     Text(
                                       'مخفي من قِبل الإدارة',
-                                      style: GoogleFonts.amiri(
+                                      style: AppText.amiri(
                                         fontSize: 11.5,
                                         color: Colors.redAccent,
                                       ),
@@ -408,19 +605,28 @@ class AppearanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAccountCard(
+  Widget _label(String text, Color color) => Text(
+        text,
+        style: AppText.amiri(
+          fontSize: 14.5,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      );
+
+  Widget _accountCard(
     BuildContext context,
+    dynamic user,
     AuthState auth,
     bool isDark,
   ) {
-    final user = auth.currentUser;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
-              : [const Color(0xFF1565A8), const Color(0xFF2B86D1)],
+              ? [AppColors.appBar, AppColors.primaryDark]
+              : [AppColors.primary, AppColors.primaryLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -442,7 +648,7 @@ class AppearanceScreen extends ConsumerWidget {
                   user == null
                       ? Icons.person_outline_rounded
                       : Icons.verified_user_rounded,
-                  color: const Color(0xFFF1DBA8),
+                  color: AppColors.accentSoft,
                 ),
               ),
               const SizedBox(width: 12),
@@ -454,7 +660,7 @@ class AppearanceScreen extends ConsumerWidget {
                       user == null
                           ? 'وضع الزائر'
                           : '${user.displayName} · ${auth.currentRoleName}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -465,7 +671,7 @@ class AppearanceScreen extends ConsumerWidget {
                       user == null
                           ? 'التخصيص محفوظ لهذا الجهاز كزائر. سجّل الدخول ليصبح لكل حساب تخصيصه المستقل.'
                           : 'تخصيصك خاص بحسابك وحدك ولا يتأثر أو يؤثر على أي مستخدم آخر.',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 12.5,
                         color: Colors.white.withValues(alpha: 0.9),
                         height: 1.5,
@@ -484,7 +690,7 @@ class AppearanceScreen extends ConsumerWidget {
               icon: const Icon(Icons.sync_rounded, size: 18),
               label: Text(
                 user == null ? 'تسجيل الدخول والمزامنة' : 'إدارة الحساب والمزامنة',
-                style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                style: AppText.amiri(fontWeight: FontWeight.bold),
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
@@ -495,8 +701,8 @@ class AppearanceScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'الإدارة قد تغيّر أيقونات الأقسام أو تخفي قسماً للجميع حسب الصلاحيات؛ ستظهر هنا تلقائياً.',
-            style: GoogleFonts.amiri(
+            'الإدارة قد تغيّر المظهر العام أو الأيقونات أو إخفاء قسم للجميع حسب الصلاحيات؛ تُطبَّق التغييرات تلقائياً على كل الأجهزة المتصلة.',
+            style: AppText.amiri(
               fontSize: 11.5,
               color: Colors.white.withValues(alpha: 0.75),
               height: 1.5,
@@ -507,7 +713,7 @@ class AppearanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionCard({
+  Widget _sectionCard({
     required Color surface,
     required Color border,
     required String title,
@@ -533,16 +739,16 @@ class AppearanceScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: accent, size: 19),
+                child: Icon(icon, color: accent, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.amiri(
-                    fontSize: 18,
+                  style: AppText.amiri(
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: text,
                   ),

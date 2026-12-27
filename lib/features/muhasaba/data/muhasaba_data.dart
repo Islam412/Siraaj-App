@@ -176,3 +176,16 @@ class MuhasabaData {
     return ['الكل', 'الإيمان', 'الأخلاق', 'العبادات', 'العلاقات', 'النفس'];
   }
 }
+
+/// Seeded defaults for the admin-editable `muhasaba` collection.
+List<Map<String, String>> muhasabaDefaultMaps() {
+  return MuhasabaData.questions.map((q) {
+    return <String, String>{
+      'id': 'muh_${q.id}',
+      'category': q.category,
+      'question': q.question,
+      'icon': q.icon,
+      'color': q.color,
+    };
+  }).toList();
+}

@@ -1,85 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ContactScreen extends StatelessWidget {
+import '../../core/content/content_providers.dart';
+import '../../../core/theme/app_palette.dart';
+
+class ContactScreen extends ConsumerWidget {
   const ContactScreen({super.key});
 
   static const String developerName = 'مهندس اسلام حمدى';
   static const String developerRole = 'مطور التطبيق';
   static const String intro =
       'يسعدني تواصلكم لأي اقتراحات أو ملاحظات أو دعم فني حول تطبيق سراج.';
-
-  static const List<_ContactItem> _items = [
-    _ContactItem(
-      title: 'معرض الأعمال',
-      subtitle: 'Portfolio',
-      value: 'islam-portfolio-phi.vercel.app',
-      url: 'https://islam-portfolio-phi.vercel.app/',
-      icon: Icons.language_rounded,
-      color: Color(0xFF1565A8),
-    ),
-    _ContactItem(
-      title: 'GitHub',
-      subtitle: 'المشاريع والأكواد',
-      value: 'github.com/Islam412',
-      url: 'https://github.com/Islam412',
-      icon: Icons.code_rounded,
-      color: Color(0xFF24292F),
-    ),
-    _ContactItem(
-      title: 'LinkedIn',
-      subtitle: 'الملف المهني',
-      value: 'linkedin.com/in/islam-hamdy-62a94826b',
-      url: 'https://www.linkedin.com/in/islam-hamdy-62a94826b/',
-      icon: Icons.work_outline_rounded,
-      color: Color(0xFF0A66C2),
-    ),
-    _ContactItem(
-      title: 'Facebook',
-      subtitle: 'صفحة إسلام حمدي',
-      value: 'Islam Hamdy',
-      url:
-          'https://www.facebook.com/people/Islam-Hamdy/pfbid02FXF5z1XE1H55YmmTCX9WxEZLkw34uY44hGGp6n4fFQngG3QEWLjadRYtEBKde6SBl/?rdid=9h3iznnjA6GMPXz6&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1CuCrx4qPs%2F',
-      icon: Icons.facebook_rounded,
-      color: Color(0xFF1877F2),
-    ),
-    _ContactItem(
-      title: 'Instagram',
-      subtitle: 'حساب إنستجرام',
-      value: '@islam_hamdy412',
-      url: 'https://www.instagram.com/islam_hamdy412',
-      icon: Icons.camera_alt_outlined,
-      color: Color(0xFFE1306C),
-    ),
-    _ContactItem(
-      title: 'واتساب',
-      subtitle: 'WhatsApp',
-      value: '01127782279',
-      url: 'https://wa.me/201127782279',
-      icon: Icons.chat_rounded,
-      color: Color(0xFF25D366),
-      copyValue: '01127782279',
-    ),
-    _ContactItem(
-      title: 'الهاتف',
-      subtitle: 'Phone',
-      value: '01127782279',
-      url: 'tel:01127782279',
-      icon: Icons.phone_outlined,
-      color: Color(0xFFB8922A),
-      copyValue: '01127782279',
-    ),
-    _ContactItem(
-      title: 'البريد الإلكتروني',
-      subtitle: 'Email',
-      value: 'islam.124.hamdy@gmail.com',
-      url: 'mailto:islam.124.hamdy@gmail.com',
-      icon: Icons.email_outlined,
-      color: Color(0xFFD93025),
-      copyValue: 'islam.124.hamdy@gmail.com',
-    ),
-  ];
 
   Future<void> _openLink(BuildContext context, String url) async {
     final uri = Uri.parse(url);
@@ -117,20 +50,64 @@ class ContactScreen extends StatelessWidget {
     );
   }
 
+  _ContactItem _fromMap(Map<String, String> map) {
+    final title = (map['title'] ?? '').trim();
+    final key = title.toLowerCase();
+    IconData icon = Icons.link_rounded;
+    Color color = AppColors.primary;
+    if (key.contains('github')) {
+      icon = Icons.code_rounded;
+      color = AppColors.primaryDark;
+    } else if (key.contains('linkedin')) {
+      icon = Icons.work_outline_rounded;
+      color = const Color(0xFF0A66C2);
+    } else if (key.contains('facebook')) {
+      icon = Icons.facebook_rounded;
+      color = const Color(0xFF1877F2);
+    } else if (key.contains('instagram')) {
+      icon = Icons.camera_alt_outlined;
+      color = AppColors.danger;
+    } else if (key.contains('واتساب') || key.contains('whatsapp')) {
+      icon = Icons.chat_rounded;
+      color = AppColors.success;
+    } else if (key.contains('هاتف') || key.contains('phone')) {
+      icon = Icons.phone_outlined;
+      color = AppColors.accent;
+    } else if (key.contains('بريد') || key.contains('email')) {
+      icon = Icons.email_outlined;
+      color = AppColors.danger;
+    } else if (key.contains('معرض') || key.contains('portfolio')) {
+      icon = Icons.language_rounded;
+      color = AppColors.primary;
+    }
+    final copy = (map['copyValue'] ?? '').trim();
+    return _ContactItem(
+      title: title,
+      subtitle: map['subtitle'] ?? '',
+      value: map['value'] ?? '',
+      url: map['url'] ?? '',
+      icon: icon,
+      color: color,
+      copyValue: copy.isEmpty ? null : copy,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final card = isDark ? const Color(0xFF132033) : Colors.white;
+    final contactLinks = ref.watch(contentProvider).contactLinks;
+    final items = contactLinks.map(_fromMap).toList();
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final card = isDark ? AppColors.surface : Colors.white;
     final textColor =
-        isDark ? const Color(0xFFF0E8D8) : const Color(0xFF1A1A1A);
-    final muted = isDark ? const Color(0xFF9FB0CA) : const Color(0xFF6B7280);
+        isDark ? AppColors.text : AppColors.text;
+    final muted = isDark ? AppColors.muted : AppColors.muted;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor:
-            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+            isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
@@ -176,7 +153,7 @@ class ContactScreen extends StatelessWidget {
                             width: 4,
                             height: 22,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFB8922A),
+                              color: AppColors.accent,
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -197,10 +174,19 @@ class ContactScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
+                      if (items.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          child: Text(
+                            'لا توجد وسائل تواصل مضافة حالياً.',
+                            style: TextStyle(
+                                fontFamily: 'Amiri', fontSize: 15, color: muted),
+                          ),
+                        ),
                       Wrap(
                         spacing: gap,
                         runSpacing: gap,
-                        children: _items
+                        children: items
                             .map(
                               (item) => SizedBox(
                                 width: cardWidth,
@@ -248,7 +234,7 @@ class ContactScreen extends StatelessWidget {
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: 0.18),
         border: Border.all(
-          color: const Color(0xFFD4AC4E).withValues(alpha: 0.9),
+          color: AppColors.accentLight.withValues(alpha: 0.9),
           width: 2,
         ),
         boxShadow: [
@@ -267,7 +253,7 @@ class ContactScreen extends StatelessWidget {
           fit: BoxFit.cover,
           semanticLabel: 'صورة $developerName',
           errorBuilder: (_, __, ___) => Container(
-            color: const Color(0xFF1565A8),
+            color: AppColors.primary,
             alignment: Alignment.center,
             child: Text(
               'إ',
@@ -302,7 +288,7 @@ class ContactScreen extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Amiri',
             fontSize: 16,
-            color: const Color(0xFFD4AC4E),
+            color: AppColors.accentLight,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -327,13 +313,13 @@ class ContactScreen extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF1E3A5F), Color(0xFF0F2942)]
-              : const [Color(0xFF1565A8), Color(0xFF2180CC)],
+              ? [AppColors.appBar, AppColors.primaryDark]
+              : [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1565A8).withValues(alpha: 0.18),
+            color: AppColors.primary.withValues(alpha: 0.18),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -387,7 +373,7 @@ class _ContactCard extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE5E7EB),
+                  : AppColors.border,
             ),
           ),
           child: Row(
@@ -402,7 +388,7 @@ class _ContactCard extends StatelessWidget {
                 ),
                 child: Icon(
                   item.icon,
-                  color: item.color == const Color(0xFF24292F) && isDark
+                  color: item.color == AppColors.primaryDark && isDark
                       ? Colors.white
                       : item.color,
                   size: 23,
@@ -434,10 +420,10 @@ class _ContactCard extends StatelessWidget {
                       item.value,
                       textDirection: TextDirection.ltr,
                       softWrap: true,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1565A8),
+                        color: AppColors.primary,
                         fontFamily: 'monospace',
                         decoration: TextDecoration.underline,
                       ),

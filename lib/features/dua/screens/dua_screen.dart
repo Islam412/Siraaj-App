@@ -1,54 +1,96 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/dua_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class DuaScreen extends StatefulWidget {
+class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
 
   @override
-  State<DuaScreen> createState() => _DuaScreenState();
+  ConsumerState<DuaScreen> createState() => _DuaScreenState();
 }
 
-class _DuaScreenState extends State<DuaScreen> {
+class _DuaScreenState extends ConsumerState<DuaScreen> {
   String _selectedCategory = 'الكل';
   String _searchQuery = '';
 
-  List<Dua> _getFilteredDuas() {
-    List<Dua> duas;
-    if (_selectedCategory == 'الكل') {
-      duas = DuaData.duas;
-    } else {
-      final category = DuaData.getCategoryFromString(_selectedCategory);
-      duas = DuaData.getDuasByCategory(category);
-    }
+  List<Map<String, String>> _sourceMaps(ContentState content) =>
+      content.loaded ? content.duas : duaDefaultMaps();
 
+  List<String> _categoriesFor(List<Map<String, String>> maps) {
+    final list = <String>['الكل'];
+    for (final m in maps) {
+      final c = (m['category'] ?? '').trim();
+      if (c.isNotEmpty && !list.contains(c)) list.add(c);
+    }
+    if (list.length == 1) return DuaData.getCategories();
+    return list;
+  }
+
+  String _categoryIcon(List<Map<String, String>> maps, String category) {
+    for (final m in maps) {
+      if ((m['category'] ?? '') == category && (m['icon'] ?? '').isNotEmpty) {
+        return m['icon']!;
+      }
+    }
+    return DuaData.getCategoryIcon(DuaData.getCategoryFromString(category));
+  }
+
+  Dua _toDua(Map<String, String> m) {
+    final prophet = (m['prophetName'] ?? '').trim();
+    return Dua(
+      id: m['id'] ?? '',
+      title: m['title'] ?? '',
+      text: m['text'] ?? '',
+      virtue: m['virtue'] ?? '',
+      category: DuaData.getCategoryFromString(m['category'] ?? ''),
+      source: m['source'] ?? '',
+      repeatCount: int.tryParse(m['repeatCount'] ?? '1') ?? 1,
+      prophetName: prophet.isEmpty ? null : prophet,
+    );
+  }
+
+  List<Dua> _getFilteredDuas(
+    List<Map<String, String>> maps,
+    String selectedCategory,
+  ) {
+    Iterable<Map<String, String>> filtered = maps;
+    if (selectedCategory != 'الكل') {
+      filtered =
+          maps.where((m) => (m['category'] ?? '').trim() == selectedCategory);
+    }
     if (_searchQuery.isNotEmpty) {
-      duas = duas.where((dua) {
-        return dua.title.contains(_searchQuery) ||
-            dua.text.contains(_searchQuery) ||
-            dua.virtue.contains(_searchQuery);
-      }).toList();
+      filtered = filtered.where((m) {
+        return (m['title'] ?? '').contains(_searchQuery) ||
+            (m['text'] ?? '').contains(_searchQuery) ||
+            (m['virtue'] ?? '').contains(_searchQuery);
+      });
     }
-
-    return duas;
+    return filtered.map(_toDua).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = DuaData.getCategories();
-    final duas = _getFilteredDuas();
+    final content = ref.watch(contentProvider);
+    final maps = _sourceMaps(content);
+    final categories = _categoriesFor(maps);
+    final selectedCategory =
+        categories.contains(_selectedCategory) ? _selectedCategory : 'الكل';
+    final duas = _getFilteredDuas(maps, selectedCategory);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.handshake,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'الأدعية المختارة',
         ),
         centerTitle: true,
@@ -63,14 +105,14 @@ class _DuaScreenState extends State<DuaScreen> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  style: GoogleFonts.amiri(color: Colors.white),
+                  style: AppText.amiri(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'ابحث عن دعاء...',
-                    hintStyle: GoogleFonts.amiri(color: Colors.white54),
+                    hintStyle: AppText.amiri(color: Colors.white54),
                     prefixIcon:
-                        const Icon(Icons.search, color: Color(0xFFB8922A)),
+                        Icon(Icons.search, color: AppColors.accent),
                     filled: true,
-                    fillColor: const Color(0xFF132033),
+                    fillColor: AppColors.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
@@ -84,7 +126,7 @@ class _DuaScreenState extends State<DuaScreen> {
           // شريط التصنيفات
           Container(
             width: double.infinity,
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             child: Center(
               child: ConstrainedBox(
                 constraints:
@@ -98,7 +140,7 @@ class _DuaScreenState extends State<DuaScreen> {
                     itemCount: categories.length,
                     itemBuilder: (context, index) {
                       final category = categories[index];
-                      final isSelected = category == _selectedCategory;
+                      final isSelected = category == selectedCategory;
 
                       return Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -111,12 +153,12 @@ class _DuaScreenState extends State<DuaScreen> {
                                 horizontal: 14, vertical: 6),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFFB8922A)
-                                  : const Color(0xFF1E3A5F),
+                                  ? AppColors.accent
+                                  : AppColors.appBar,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: isSelected
-                                    ? const Color(0xFFB8922A)
+                                    ? AppColors.accent
                                     : Colors.white.withOpacity(0.3),
                               ),
                             ),
@@ -125,9 +167,7 @@ class _DuaScreenState extends State<DuaScreen> {
                               children: [
                                 if (category != 'الكل')
                                   Text(
-                                    DuaData.getCategoryIcon(
-                                        DuaData.getCategoryFromString(
-                                            category)),
+                                    _categoryIcon(maps, category),
                                     style: const TextStyle(fontSize: 16),
                                   ),
                                 if (category != 'الكل')
@@ -136,7 +176,7 @@ class _DuaScreenState extends State<DuaScreen> {
                                   category,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: 13,
                                     fontWeight: isSelected
                                         ? FontWeight.bold
@@ -167,7 +207,7 @@ class _DuaScreenState extends State<DuaScreen> {
                       child: Text(
                         'لا توجد أدعية',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 18, color: Colors.white54),
                       ),
                     ),
@@ -196,17 +236,17 @@ class _DuaScreenState extends State<DuaScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF132033), Color(0xFF1E3A5F)],
+          colors: [AppColors.surface, AppColors.appBar],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
+            color: AppColors.accent.withOpacity(0.3), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFB8922A).withOpacity(0.1),
+            color: AppColors.accent.withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -225,10 +265,10 @@ class _DuaScreenState extends State<DuaScreen> {
                     dua.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFFB8922A),
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -237,14 +277,14 @@ class _DuaScreenState extends State<DuaScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      color: AppColors.accent.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '×${dua.repeatCount}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 12,
-                        color: const Color(0xFFB8922A),
+                        color: AppColors.accent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -263,7 +303,7 @@ class _DuaScreenState extends State<DuaScreen> {
               ),
               child: Text(
                 dua.text,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 20,
                   color: Colors.white,
                   height: 2,
@@ -276,13 +316,13 @@ class _DuaScreenState extends State<DuaScreen> {
             // الفضل والمصدر
             Row(
               children: [
-                const Icon(Icons.info_outline,
-                    color: Color(0xFFB8922A), size: 16),
+                Icon(Icons.info_outline,
+                    color: AppColors.accent, size: 16),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     dua.virtue,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 13,
                       color: Colors.white70,
                     ),
@@ -298,7 +338,7 @@ class _DuaScreenState extends State<DuaScreen> {
                 Expanded(
                   child: Text(
                     dua.source,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 12,
                       color: Colors.white54,
                     ),
@@ -319,10 +359,10 @@ class _DuaScreenState extends State<DuaScreen> {
                       'نسخ',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 14),
+                      style: AppText.amiri(fontSize: 14),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1565A8),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 10),
@@ -341,10 +381,10 @@ class _DuaScreenState extends State<DuaScreen> {
                       'مشاركة',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 14),
+                      style: AppText.amiri(fontSize: 14),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFB8922A),
+                      backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 10),
@@ -368,7 +408,7 @@ class _DuaScreenState extends State<DuaScreen> {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم نسخ الدعاء', style: GoogleFonts.amiri()),
+        content: Text('تم نسخ الدعاء', style: AppText.amiri()),
         backgroundColor: Colors.green,
         duration: const Duration(seconds: 2),
       ),
@@ -378,8 +418,8 @@ class _DuaScreenState extends State<DuaScreen> {
   void _shareDua(Dua dua) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم نسخ الدعاء للمشاركة', style: GoogleFonts.amiri()),
-        backgroundColor: const Color(0xFFB8922A),
+        content: Text('تم نسخ الدعاء للمشاركة', style: AppText.amiri()),
+        backgroundColor: AppColors.accent,
         duration: const Duration(seconds: 2),
       ),
     );

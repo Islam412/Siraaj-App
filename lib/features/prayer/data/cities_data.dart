@@ -59,3 +59,39 @@ class CitiesData {
     }
   }
 }
+
+/// Seeded defaults for the admin-editable `cities` collection.
+List<Map<String, String>> citiesDefaultMaps() {
+  return List.generate(CitiesData.cities.length, (i) {
+    final c = CitiesData.cities[i];
+    return <String, String>{
+      'id': 'city_$i',
+      'name': c.name,
+      'country': c.country,
+      'latitude': '${c.latitude}',
+      'longitude': '${c.longitude}',
+    };
+  });
+}
+
+List<CityData> citiesFromMaps(List<Map<String, String>> maps) {
+  final result = <CityData>[];
+  for (final m in maps) {
+    final name = (m['name'] ?? '').trim();
+    if (name.isEmpty) continue;
+    result.add(CityData(
+      name: name,
+      country: (m['country'] ?? '').trim(),
+      latitude: double.tryParse(m['latitude'] ?? '') ?? 0,
+      longitude: double.tryParse(m['longitude'] ?? '') ?? 0,
+    ));
+  }
+  return result;
+}
+
+List<CityData> searchCityList(List<CityData> cities, String query) {
+  if (query.isEmpty) return cities;
+  return cities
+      .where((c) => c.name.contains(query) || c.country.contains(query))
+      .toList();
+}

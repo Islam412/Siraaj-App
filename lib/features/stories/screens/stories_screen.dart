@@ -1,39 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/stories_data.dart';
 import 'story_detail_screen.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class StoriesScreen extends StatefulWidget {
+class StoriesScreen extends ConsumerStatefulWidget {
   const StoriesScreen({super.key});
 
   @override
-  State<StoriesScreen> createState() => _StoriesScreenState();
+  ConsumerState<StoriesScreen> createState() => _StoriesScreenState();
 }
 
-class _StoriesScreenState extends State<StoriesScreen> {
+class _StoriesScreenState extends ConsumerState<StoriesScreen> {
   String _selectedCategory = 'الكل';
 
-  List<Story> _getFilteredStories() {
-    if (_selectedCategory == 'الكل') return StoriesData.stories;
+  List<Story> _getFilteredStories(List<Story> all) {
+    if (_selectedCategory == 'الكل') return all;
     final category = StoriesData.getCategoryFromString(_selectedCategory);
-    return StoriesData.getStoriesByCategory(category);
+    return all.where((s) => s.category == category).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final categories = StoriesData.getCategories();
-    final stories = _getFilteredStories();
+    final content = ref.watch(contentProvider);
+    final allStories = content.stories.map(Story.fromMap).toList();
+    final stories = _getFilteredStories(allStories);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.auto_stories,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'قصص الأنبياء والأبطال',
         ),
         centerTitle: true,
@@ -43,7 +48,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
           // شريط التصنيفات
           Container(
             width: double.infinity,
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -60,12 +65,12 @@ class _StoriesScreenState extends State<StoriesScreen> {
                             horizontal: 18, vertical: 9),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFB8922A)
-                              : const Color(0xFF1E3A5F),
+                              ? AppColors.accent
+                              : AppColors.appBar,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFFB8922A)
+                                ? AppColors.accent
                                 : Colors.white.withOpacity(0.3),
                             width: 2,
                           ),
@@ -74,7 +79,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                           category,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 15,
                             fontWeight: isSelected
                                 ? FontWeight.bold
@@ -134,9 +139,9 @@ class _StoriesScreenState extends State<StoriesScreen> {
       onTap: () => _openStoryDetails(story),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF132033),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+          border: Border.all(color: AppColors.accent.withOpacity(0.3)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
@@ -158,11 +163,11 @@ class _StoriesScreenState extends State<StoriesScreen> {
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF1E3A5F), Color(0xFF0E2A3F)],
+                          colors: [AppColors.appBar, AppColors.primaryDark],
                         ),
                       ),
                       alignment: Alignment.center,
@@ -170,10 +175,10 @@ class _StoriesScreenState extends State<StoriesScreen> {
                         'assets/icons/stories.png',
                         width: 86,
                         height: 86,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorBuilder: (_, __, ___) => Icon(
                           Icons.auto_stories,
                           size: 60,
-                          color: Color(0xFFB8922A),
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -188,7 +193,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                           color: story.type == StoryType.video
                               ? Colors.red
                               : (story.type == StoryType.both
-                                  ? const Color(0xFFB8922A)
+                                  ? AppColors.accent
                                   : Colors.green),
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -211,7 +216,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                                   : (story.type == StoryType.both
                                       ? 'فيديو + قراءة'
                                       : 'قراءة'),
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 10,
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -239,7 +244,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                             const SizedBox(width: 4),
                             Text(
                               story.duration,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 11,
                                 color: Colors.white,
                               ),
@@ -264,7 +269,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                     children: [
                       Text(
                         story.title,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -275,7 +280,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                       const SizedBox(height: 6),
                       Text(
                         story.description,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 12,
                           color: Colors.white60,
                         ),
@@ -292,16 +297,16 @@ class _StoriesScreenState extends State<StoriesScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFB8922A).withOpacity(0.2),
+                              color: AppColors.accent.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               tag,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 10,
-                                color: const Color(0xFFB8922A),
+                                color: AppColors.accent,
                               ),
                             ),
                           );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/utils/link_launcher.dart';
 import '../data/stories_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class StoryDetailScreen extends StatefulWidget {
   final Story story;
@@ -18,9 +20,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
         title: ResponsiveAppBarTitle(
@@ -32,7 +34,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           if (widget.story.type == StoryType.both)
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
-              color: const Color(0xFF132033),
+              color: AppColors.surface,
               onSelected: (value) {
                 setState(() {
                   _showText = value == 'text';
@@ -71,7 +73,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           if (widget.story.type == StoryType.both)
             Container(
               padding: const EdgeInsets.all(12),
-              color: const Color(0xFF132033),
+              color: AppColors.surface,
               child: Row(
                 children: [
                   Expanded(
@@ -92,7 +94,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                             const SizedBox(width: 8),
                             Text(
                               'فيديو',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: !_showText ? Colors.white : Colors.red,
@@ -122,7 +124,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                             const SizedBox(width: 8),
                             Text(
                               'قراءة',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: _showText ? Colors.white : Colors.green,
@@ -163,11 +165,11 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 child: Container(
                   width: double.infinity,
                   height: Responsive.width(context) < 360 ? 140 : 180,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF1E3A5F), Color(0xFF0E2A3F)],
+                      colors: [AppColors.appBar, AppColors.primaryDark],
                     ),
                   ),
                   alignment: Alignment.center,
@@ -175,10 +177,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     'assets/icons/stories.png',
                     width: 86,
                     height: 86,
-                    errorBuilder: (_, __, ___) => const Icon(
+                    errorBuilder: (_, __, ___) => Icon(
                       Icons.auto_stories,
                       size: 60,
-                      color: Color(0xFFB8922A),
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -188,7 +190,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
               // العنوان والوصف
               Text(
                 widget.story.title,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -198,7 +200,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
 
               Text(
                 widget.story.description,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 16,
                   color: Colors.white70,
                   height: 1.8,
@@ -215,14 +217,14 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      color: AppColors.accent.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       tag,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 13,
-                        color: const Color(0xFFB8922A),
+                        color: AppColors.accent,
                       ),
                     ),
                   );
@@ -237,10 +239,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                   onPressed: () => _openVideo(),
                   icon: const Icon(Icons.play_circle, size: 24),
                   label: Text(
-                    'مشاهدة الفيديو على يوتيوب',
+                    'مشاهدة الفيديو',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -280,14 +282,14 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                   color: Colors.white.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                      color: const Color(0xFFB8922A).withOpacity(0.3)),
+                      color: AppColors.accent.withOpacity(0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       widget.story.title,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -295,8 +297,8 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      widget.story.description,
-                      style: GoogleFonts.amiri(
+                      _storyBody,
+                      style: AppText.amiri(
                         fontSize: 16,
                         color: Colors.white,
                         height: 2,
@@ -318,7 +320,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       'أو شاهد الفيديو',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 14),
+                      style: AppText.amiri(fontSize: 14),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
@@ -338,13 +340,33 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     );
   }
 
+  String get _storyBody {
+    final text = (widget.story.textContent ?? '').trim();
+    if (text.isEmpty || RegExp(r'^text_').hasMatch(text)) {
+      return widget.story.description;
+    }
+    return '${widget.story.description}\n\n$text';
+  }
+
   Future<void> _openVideo() async {
     if (!mounted) return;
+    final url = (widget.story.videoUrl ?? '').trim();
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('لا يوجد رابط فيديو لهذه القصة.'),
+          backgroundColor: AppColors.accent,
+        ),
+      );
+      return;
+    }
+    final opened = await openExternalLink(url);
+    if (!mounted || opened) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-            'الفيديو غير مضمّن في النسخة الأوفلاين — القصة متاحة للقراءة بدون إنترنت.'),
-        backgroundColor: Color(0xFFB8922A),
+            'تعذر فتح الفيديو — قد يحتاج اتصالاً بالإنترنت. القصة متاحة للقراءة بدون إنترنت.'),
+        backgroundColor: AppColors.accent,
       ),
     );
   }

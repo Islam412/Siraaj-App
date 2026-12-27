@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/notifications/notification_service.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/sync/sync_providers.dart';
+import 'core/theme/app_palette.dart';
+import 'core/theme/app_text.dart';
 import 'core/theme/app_theme.dart';
+import 'core/ui/appearance_models.dart';
 import 'core/ui/appearance_providers.dart';
 import 'features/reminders/providers/reminders_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Fonts are bundled locally (Amiri); never fetch fonts from the internet.
-  GoogleFonts.config.allowRuntimeFetching = false;
   runApp(
     const ProviderScope(
       child: SiraajApp(),
@@ -60,6 +60,11 @@ class _SiraajAppState extends ConsumerState<SiraajApp>
   }
 
   @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -67,18 +72,37 @@ class _SiraajAppState extends ConsumerState<SiraajApp>
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
-    final fontScale = ref.watch(userUiPrefsProvider.select((p) => p.fontScale));
-    final accent = ref.watch(userUiPrefsProvider.select((p) => p.accentColor));
+    final userPrefs = ref.watch(userUiPrefsProvider);
+    final globalUi = ref.watch(globalUiConfigProvider);
+    final effective = EffectiveAppearance.resolve(userPrefs, globalUi);
+
+    final platformDark = WidgetsBinding
+            .instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    final isDark = effective.themeMode == 'dark' ||
+        (effective.themeMode == 'system' && platformDark);
+
+    final palette = SiraajPalette.resolve(
+      isDark: isDark,
+      primarySeed: kColorPaletteOptions[effective.paletteIndex].primary,
+      accentSeed: kAccentOptions[effective.accentIndex].color,
+    );
+    AppColors.apply(palette);
+    AppText.fontFamily = effective.fontFamily;
+    final theme = AppTheme.build(
+      palette: palette,
+      radius: effective.radius,
+      reducedMotion: effective.reducedMotion,
+    );
 
     return MaterialApp.router(
       title: 'Siraaj',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: appMessengerKey,
-      theme: _withAccent(AppTheme.lightTheme, accent),
-      darkTheme: _withAccent(AppTheme.darkTheme, accent),
-      themeMode: themeMode,
+      theme: theme,
+      darkTheme: theme,
+      themeMode: ThemeMode.light,
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
@@ -89,51 +113,13 @@ class _SiraajAppState extends ConsumerState<SiraajApp>
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
-          data: media.copyWith(textScaler: TextScaler.linear(fontScale)),
+          data: media.copyWith(
+            textScaler: TextScaler.linear(effective.fontScale),
+          ),
           child: child ?? const SizedBox.shrink(),
         );
       },
       routerConfig: AppRouter.router,
-    );
-  }
-
-  ThemeData _withAccent(ThemeData base, Color accent) {
-    final isDark = base.brightness == Brightness.dark;
-    final primary = isDark && accent.computeLuminance() < 0.3
-        ? HSLColor.fromColor(accent).withLightness(0.62).toColor()
-        : accent;
-    return base.copyWith(
-      colorScheme: base.colorScheme.copyWith(
-        primary: primary,
-        secondary: primary,
-        tertiary: primary,
-        onSecondary: Colors.white,
-      ),
-      iconTheme: base.iconTheme.copyWith(color: primary),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: primary,
-          textStyle: GoogleFonts.amiri(
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: GoogleFonts.amiri(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
     );
   }
 }

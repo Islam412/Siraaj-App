@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../../core/offline/offline_quran_service.dart';
 import '../../../core/responsive/responsive.dart';
 import 'package:record/record.dart';
 import 'dart:io';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class MemorizationScreen extends StatefulWidget {
   const MemorizationScreen({super.key});
@@ -91,9 +92,9 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
             SnackBar(
               content: Text(
                 'التلاوة المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). يمكنك التسميع الكتابي/الصوتي مع النص المحلي.',
-                style: GoogleFonts.amiri(),
+                style: AppText.amiri(),
               ),
-              backgroundColor: const Color(0xFFB8922A),
+              backgroundColor: AppColors.accent,
             ),
           );
         }
@@ -131,7 +132,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text('يرجى منح إذن الميكروفون', style: GoogleFonts.amiri())),
+                  Text('يرجى منح إذن الميكروفون', style: AppText.amiri())),
         );
       }
     } catch (e) {
@@ -199,21 +200,21 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.mic,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'التسميع الصوتي',
           fontSize: 21,
         ),
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFB8922A)))
+          ? Center(
+              child: CircularProgressIndicator(color: AppColors.accent))
           : Column(
               children: [
                 _buildStatsBar(),
@@ -228,7 +229,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: const Color(0xFF132033),
+      color: AppColors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -239,7 +240,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                       'الآية',
                       '$_currentAyah/${_ayahs.length}',
                       Icons.book,
-                      const Color(0xFFB8922A))),
+                      AppColors.accent)),
               Container(
                   width: 1, height: 40, color: Colors.white.withOpacity(0.2)),
               Expanded(
@@ -267,7 +268,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         fit: BoxFit.scaleDown,
         child: Text(value,
             maxLines: 1,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.white)),
@@ -275,7 +276,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
       Text(label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.amiri(fontSize: 11, color: Colors.white54)),
+          style: AppText.amiri(fontSize: 11, color: Colors.white54)),
     ]);
   }
 
@@ -283,7 +284,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      color: const Color(0xFF1E3A5F),
+      color: AppColors.appBar,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -293,10 +294,10 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                 child: DropdownButton<int>(
                   value: _currentSurah,
                   isExpanded: true,
-                  dropdownColor: const Color(0xFF132033),
-                  style: GoogleFonts.amiri(
+                  dropdownColor: AppColors.surface,
+                  style: AppText.amiri(
                       fontSize: 16,
-                      color: const Color(0xFFB8922A),
+                      color: AppColors.accent,
                       fontWeight: FontWeight.bold),
                   underline: const SizedBox(),
                   items: _surahs
@@ -313,8 +314,8 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                 child: DropdownButton<String>(
                   value: _selectedReciter,
                   isExpanded: true,
-                  dropdownColor: const Color(0xFF132033),
-                  style: GoogleFonts.amiri(fontSize: 14, color: Colors.white),
+                  dropdownColor: AppColors.surface,
+                  style: AppText.amiri(fontSize: 14, color: Colors.white),
                   underline: const SizedBox(),
                   items: _reciters
                       .map<DropdownMenuItem<String>>((r) =>
@@ -350,18 +351,18 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB8922A).withOpacity(0.1),
+                  color: AppColors.accent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                      color: const Color(0xFFB8922A).withOpacity(0.3)),
+                      color: AppColors.accent.withOpacity(0.3)),
                 ),
                 child: Column(
                   children: [
                     Text(
                       'الآية ${_ayahs[_currentAyah - 1]['numberInSurah']} من سورة ${_surahs.firstWhere((s) => s['number'] == _currentSurah)['name']}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 16,
-                          color: const Color(0xFFB8922A),
+                          color: AppColors.accent,
                           fontWeight: FontWeight.bold),
                       textAlign: TextAlign.center,
                     ),
@@ -411,10 +412,10 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                   label: Text('الآية التالية',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 18, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4CAF50),
+                    backgroundColor: AppColors.success,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -436,17 +437,17 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFB8922A).withOpacity(0.2),
+              color: AppColors.accent.withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFB8922A)),
+                  color: AppColors.accent),
             ),
           ),
         ),
@@ -479,7 +480,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                 label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: isPlaying ? Colors.white : color,
@@ -501,7 +502,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: _isRecording ? Colors.red : const Color(0xFFB8922A),
+              color: _isRecording ? Colors.red : AppColors.accent,
               shape: BoxShape.circle,
               boxShadow: [
                 if (_isRecording)
@@ -522,7 +523,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         const SizedBox(height: 12),
         Text(
           _isRecording ? 'جاري التسجيل... اضغط للإيقاف' : 'اضغط للتسجيل',
-          style: GoogleFonts.amiri(fontSize: 14, color: Colors.white54),
+          style: AppText.amiri(fontSize: 14, color: Colors.white54),
         ),
       ],
     );
@@ -568,7 +569,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         Text(
           'يمكنك الاستماع لتسجيلك أو حذفه وتسجيل مرة أخرى',
           textAlign: TextAlign.center,
-          style: GoogleFonts.amiri(fontSize: 13, color: Colors.white54),
+          style: AppText.amiri(fontSize: 13, color: Colors.white54),
         ),
       ],
     );

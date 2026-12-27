@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../core/providers/prayer_providers.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../prayer/data/cities_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class QiblaScreen extends ConsumerStatefulWidget {
   const QiblaScreen({super.key});
@@ -103,19 +105,23 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   }
 
   Future<void> _pickCity() async {
+    final content = ref.read(contentProvider);
+    final cities = content.loaded && content.cities.isNotEmpty
+        ? citiesFromMaps(content.cities)
+        : CitiesData.cities;
     final selected = await showModalBottomSheet<CityData>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF132033)
+          ? AppColors.surface
           : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
         final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-        final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+        final text = isDark ? Colors.white : AppColors.text;
+        final muted = isDark ? Colors.white70 : AppColors.muted;
         return SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -131,15 +137,15 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                       padding: const EdgeInsets.fromLTRB(18, 14, 12, 6),
                       child: Row(
                         children: [
-                          const Icon(Icons.location_city_rounded,
-                              color: Color(0xFFB8922A)),
+                          Icon(Icons.location_city_rounded,
+                              color: AppColors.accent),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'اختر مدينتك لتحديد القبلة',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 19,
                                 fontWeight: FontWeight.bold,
                                 color: text,
@@ -156,24 +162,24 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     const Divider(height: 1),
                     Expanded(
                       child: ListView.builder(
-                        itemCount: CitiesData.cities.length,
+                        itemCount: cities.length,
                         itemBuilder: (context, index) {
-                          final city = CitiesData.cities[index];
+                          final city = cities[index];
                           return ListTile(
-                            leading: const Icon(Icons.location_on_rounded,
-                                color: Color(0xFFB8922A)),
+                            leading: Icon(Icons.location_on_rounded,
+                                color: AppColors.accent),
                             title: Text(
                               city.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style:
-                                  GoogleFonts.amiri(fontSize: 16, color: text),
+                                  AppText.amiri(fontSize: 16, color: text),
                             ),
                             subtitle: Text(
                               city.country,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: 12.5, color: muted),
                             ),
                             onTap: () => Navigator.pop(sheetContext, city),
@@ -202,17 +208,17 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   Widget build(BuildContext context) {
     final prayer = ref.watch(prayerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
-    const blue = Color(0xFF1565A8);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
+    final blue = AppColors.primary;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : blue,
+        backgroundColor: isDark ? AppColors.appBar : blue,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
@@ -222,7 +228,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         ),
       ),
       body: !prayer.initialized || (prayer.loading && !prayer.hasLocation)
-          ? const Center(child: CircularProgressIndicator(color: gold))
+          ? Center(child: CircularProgressIndicator(color: gold))
           : prayer.hasLocation
               ? _buildContent(
                   context,
@@ -248,7 +254,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     Color gold,
     Color blue,
   ) {
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
+    final surface = isDark ? AppColors.surface : Colors.white;
     return Center(
       child: SingleChildScrollView(
         padding: Responsive.pageInsets(context, top: 22, bottom: 22),
@@ -274,7 +280,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
               Text(
                 'نحتاج موقعك لحساب اتجاه القبلة بدقة',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: text,
@@ -285,7 +291,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                 prayer.error ?? 'اسمح بالوصول للموقع أو اختر مدينتك يدوياً.',
                 textAlign: TextAlign.center,
                 style:
-                    GoogleFonts.amiri(fontSize: 14, color: muted, height: 1.6),
+                    AppText.amiri(fontSize: 14, color: muted, height: 1.6),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -299,7 +305,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     icon: const Icon(Icons.my_location_rounded, size: 18),
                     label: Text(
                       'تحديد موقعي',
-                      style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                      style: AppText.amiri(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: blue,
@@ -313,7 +319,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     icon: const Icon(Icons.location_city_rounded, size: 18),
                     label: Text(
                       'اختيار مدينة',
-                      style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                      style: AppText.amiri(fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: gold,
@@ -365,25 +371,25 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: isDark
-                        ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
-                        : const [Color(0xFF1565A8), Color(0xFF2B86D1)],
+                        ? [AppColors.appBar, AppColors.primaryDark]
+                        : [AppColors.primary, AppColors.primaryLight],
                   ),
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.mosque_rounded,
-                        color: Color(0xFFF1DBA8), size: 32),
+                    Icon(Icons.mosque_rounded,
+                        color: AppColors.accentSoft, size: 32),
                     const SizedBox(height: 6),
                     Text(
                       'القبلة من الشمال',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 15,
                         color: Colors.white70,
                       ),
                     ),
                     Text(
                       '${bearing.toStringAsFixed(1)}°',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 42,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -394,7 +400,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           ? '${prayer.city}، ${prayer.country}'
                           : 'موقعك الحالي: ${prayer.latitude!.toStringAsFixed(2)}، ${prayer.longitude!.toStringAsFixed(2)}',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13, color: Colors.white70),
                     ),
                   ],
@@ -440,11 +446,11 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                             : _hasHeading
                                 ? 'أدِر الهاتف حتى تصل علامة الكعبة الذهبية إلى الأعلى (تبقّى ${diff.toStringAsFixed(0)}°)'
                                 : 'البوصلة غير متاحة على هذا الجهاز — استخدم الزاوية من الشمال الظاهرة على الدائرة',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1A1A1A),
+                              isDark ? Colors.white : AppColors.text,
                           height: 1.5,
                         ),
                       ),
@@ -476,7 +482,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                             size: 38,
                             color: aligned
                                 ? Colors.greenAccent
-                                : const Color(0xFFD4AC4E),
+                                : AppColors.accentLight,
                           ),
                         ),
                       ],
@@ -526,7 +532,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.08)
-                        : const Color(0xFFE2E6ED),
+                        : AppColors.border,
                   ),
                 ),
                 child: Column(
@@ -536,7 +542,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                       _hasHeading
                           ? 'للحصول على أدق اتجاه: حرّك الهاتف على شكل رقم 8 مرة أو مرتين لمعايرة البوصلة، وابتعد عن المعادن والأجهزة المغناطيسية.'
                           : 'على الأجهزة التي بها بوصلة (هاتف) سيظهر اتجاه القبلة مباشرة أثناء دوران الهاتف. يمكنك أيضاً تحديث الموقع أو اختيار مدينتك.',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 12.5, color: muted, height: 1.6),
                     ),
                     const SizedBox(height: 10),
@@ -554,7 +560,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           label: Text(
                             'تحديث الموقع',
                             style:
-                                GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                                AppText.amiri(fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: blue,
@@ -571,7 +577,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           label: Text(
                             'اختيار مدينة',
                             style:
-                                GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                                AppText.amiri(fontWeight: FontWeight.bold),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: gold,
@@ -608,7 +614,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                         child: Text(
                           prayer.error!,
                           style:
-                              GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                              AppText.amiri(fontSize: 12.5, color: muted),
                         ),
                       ),
                     ],
@@ -640,7 +646,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : const Color(0xFFE2E6ED),
+              : AppColors.border,
         ),
       ),
       child: Column(
@@ -652,7 +658,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             child: Text(
               value,
               maxLines: 1,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: text,
@@ -664,7 +670,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.amiri(fontSize: 11.5, color: muted),
+            style: AppText.amiri(fontSize: 11.5, color: muted),
           ),
         ],
       ),
@@ -755,9 +761,9 @@ class _QiblaCompassPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 12;
-    final dialColor = isDark ? const Color(0xFF132033) : Colors.white;
-    final rimColor = const Color(0xFFB8922A);
-    final veryLight = isDark ? Colors.white70 : const Color(0xFF666666);
+    final dialColor = isDark ? AppColors.surface : Colors.white;
+    final rimColor = AppColors.accent;
+    final veryLight = isDark ? Colors.white70 : AppColors.muted;
 
     canvas.drawCircle(center, radius, Paint()..color = dialColor);
     canvas.drawCircle(
@@ -804,8 +810,8 @@ class _QiblaCompassPainter extends CustomPainter {
     }
 
     // Cardinal directions.
-    const cardinals = [
-      ('N', 0.0, Color(0xFFE53935)),
+    final cardinals = [
+      ('N', 0.0, AppColors.danger),
       ('E', 90.0, null),
       ('S', 180.0, null),
       ('W', 270.0, null),
@@ -821,7 +827,7 @@ class _QiblaCompassPainter extends CustomPainter {
         text: TextSpan(
           text: item.$1,
           style: TextStyle(
-            color: item.$3 ?? (isDark ? Colors.white : const Color(0xFF333333)),
+            color: item.$3 ?? (isDark ? Colors.white : AppColors.muted),
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
@@ -858,7 +864,7 @@ class _QiblaCompassPainter extends CustomPainter {
         ..color = rimColor.withValues(alpha: 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
-    canvas.drawCircle(qiblaPoint, 19, Paint()..color = const Color(0xFF111111));
+    canvas.drawCircle(qiblaPoint, 19, Paint()..color = AppColors.text);
     canvas.drawCircle(
       qiblaPoint,
       19,
@@ -869,15 +875,15 @@ class _QiblaCompassPainter extends CustomPainter {
     );
     // Kaaba gold band.
     final bandRect = Rect.fromCenter(center: qiblaPoint, width: 26, height: 6);
-    canvas.drawRect(bandRect, Paint()..color = const Color(0xFFD4AC4E));
-    canvas.drawCircle(qiblaPoint, 3, Paint()..color = const Color(0xFFD4AC4E));
+    canvas.drawRect(bandRect, Paint()..color = AppColors.accentLight);
+    canvas.drawCircle(qiblaPoint, 3, Paint()..color = AppColors.accentLight);
 
     // Center hub.
     canvas.drawCircle(
         center,
         28,
         Paint()
-          ..color = isDark ? const Color(0xFF0E2236) : const Color(0xFFF1F4F8));
+          ..color = isDark ? AppColors.primaryDark : AppColors.surfaceAlt);
     canvas.drawCircle(
       center,
       28,

@@ -1,28 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../../core/content/content_providers.dart';
 
-class RecitationScreen extends StatefulWidget {
+class RecitationScreen extends ConsumerStatefulWidget {
   const RecitationScreen({super.key});
 
   @override
-  State<RecitationScreen> createState() => _RecitationScreenState();
+  ConsumerState<RecitationScreen> createState() => _RecitationScreenState();
 }
 
-class _RecitationScreenState extends State<RecitationScreen> {
+class _RecitationScreenState extends ConsumerState<RecitationScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   int _currentAyah = 1;
   bool _isPlaying = false;
   String _selectedReciter = 'مشاري العفاسي';
 
-  final List<String> _reciters = [
+  final List<String> _defaultReciters = [
     'مشاري العفاسي',
     'عبد الرحمن السديس',
     'سعد الغامدي',
     'أحمد العجمي',
     'ماهر المعيقلي',
   ];
+
+  List<String> _recitersFrom(ContentState content) {
+    if (!content.loaded || content.reciters.isEmpty) return _defaultReciters;
+    final names = <String>[];
+    for (final r in content.reciters) {
+      final name = (r['name'] ?? '').trim();
+      if (name.isNotEmpty && !names.contains(name)) names.add(name);
+    }
+    return names.isEmpty ? _defaultReciters : names;
+  }
 
   @override
   void dispose() {
@@ -45,7 +58,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('حدث خطأ في التشغيل', style: GoogleFonts.amiri()),
+          content: Text('حدث خطأ في التشغيل', style: AppText.amiri()),
           backgroundColor: Colors.red,
         ),
       );
@@ -55,14 +68,14 @@ class _RecitationScreenState extends State<RecitationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.record_voice_over,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'استماع وتسميع القرآن',
           fontSize: 21,
         ),
@@ -87,11 +100,15 @@ class _RecitationScreenState extends State<RecitationScreen> {
   }
 
   Widget _buildReciterSelector() {
+    final reciters = _recitersFrom(ref.watch(contentProvider));
+    if (!reciters.contains(_selectedReciter)) {
+      _selectedReciter = reciters.first;
+    }
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
           horizontal: Responsive.pagePadding(context), vertical: 12),
-      color: const Color(0xFF132033),
+      color: AppColors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -100,26 +117,26 @@ class _RecitationScreenState extends State<RecitationScreen> {
             children: [
               Text(
                 'اختر القارئ:',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFB8922A),
+                  color: AppColors.accent,
                 ),
               ),
               const SizedBox(height: 12),
               DropdownButton<String>(
                 value: _selectedReciter,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF1E3A5F),
-                style: GoogleFonts.amiri(
+                dropdownColor: AppColors.appBar,
+                style: AppText.amiri(
                   fontSize: 16,
                   color: Colors.white,
                 ),
                 underline: Container(
                   height: 2,
-                  color: const Color(0xFFB8922A),
+                  color: AppColors.accent,
                 ),
-                items: _reciters.map((String reciter) {
+                items: reciters.map((String reciter) {
                   return DropdownMenuItem<String>(
                     value: reciter,
                     child: Text(reciter),
@@ -145,8 +162,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
           horizontal: Responsive.pagePadding(context), vertical: 12),
       padding: EdgeInsets.all(Responsive.width(context) < 360 ? 16 : 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1565A8), Color(0xFF2180CC)],
+        gradient: LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -154,7 +171,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
         children: [
           Text(
             'سورة الفاتحة',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -177,7 +194,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
                 ),
                 child: Text(
                   'الآية $_currentAyah',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 18,
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -209,7 +226,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
             const SizedBox(width: 6),
             Text(
               text,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 12,
                 color: Colors.white,
               ),
@@ -245,10 +262,10 @@ class _RecitationScreenState extends State<RecitationScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
-                  GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold),
+                  AppText.amiri(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB8922A),
+              backgroundColor: AppColors.accent,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               shape: RoundedRectangleBorder(
@@ -274,19 +291,19 @@ class _RecitationScreenState extends State<RecitationScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF132033),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFB8922A)),
+          border: Border.all(color: AppColors.accent),
         ),
         child: Column(
           children: [
-            Icon(icon, color: const Color(0xFFB8922A), size: 24),
+            Icon(icon, color: AppColors.accent, size: 24),
             const SizedBox(height: 4),
             Text(
               text,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 12,
-                color: const Color(0xFFB8922A),
+                color: AppColors.accent,
               ),
             ),
           ],
@@ -308,8 +325,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(Responsive.pagePadding(context), 16,
           Responsive.pagePadding(context), 12),
-      decoration: const BoxDecoration(
-        color: Color(0xFF132033),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Center(
@@ -320,10 +337,10 @@ class _RecitationScreenState extends State<RecitationScreen> {
             children: [
               Text(
                 'سور القرآن:',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFB8922A),
+                  color: AppColors.accent,
                 ),
               ),
               const SizedBox(height: 12),
@@ -337,16 +354,16 @@ class _RecitationScreenState extends State<RecitationScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFB8922A).withOpacity(0.2),
+                          color: AppColors.accent.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Center(
                           child: Text(
                             '${index + 1}',
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFFB8922A),
+                              color: AppColors.accent,
                             ),
                           ),
                         ),
@@ -355,7 +372,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
                         surah['name'] as String,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 16,
                           color: Colors.white,
                         ),
@@ -364,14 +381,14 @@ class _RecitationScreenState extends State<RecitationScreen> {
                         '${surah['ayahs']} آية',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 12,
                           color: Colors.white54,
                         ),
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.play_circle,
-                            color: Color(0xFFB8922A)),
+                        icon: Icon(Icons.play_circle,
+                            color: AppColors.accent),
                         onPressed: () {
                           setState(() {
                             _currentAyah = 1;

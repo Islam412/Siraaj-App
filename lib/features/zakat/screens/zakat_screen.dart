@@ -1,30 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/zakat_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class ZakatScreen extends StatefulWidget {
+class ZakatScreen extends ConsumerStatefulWidget {
   const ZakatScreen({super.key});
 
   @override
-  State<ZakatScreen> createState() => _ZakatScreenState();
+  ConsumerState<ZakatScreen> createState() => _ZakatScreenState();
 }
 
-class _ZakatScreenState extends State<ZakatScreen> {
+class _ZakatScreenState extends ConsumerState<ZakatScreen> {
   // 0 للزكاة، 1 للصدقات
   int _selectedCategory = 0;
 
+  ZakatInfo _toInfo(Map<String, String> m) {
+    final sub = (m['subcategory'] ?? '').trim();
+    return ZakatInfo(
+      title: m['title'] ?? '',
+      content: m['content'] ?? '',
+      icon: m['icon'] ?? '',
+      subcategory: sub.isEmpty ? null : sub,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final content = ref.watch(contentProvider);
+    final maps = content.loaded ? content.zakat : zakatDefaultMaps();
+    final zakatItems = maps
+        .where((m) => (m['kind'] ?? 'zakat') == 'zakat')
+        .map(_toInfo)
+        .toList();
+    final sadaqahItems = maps
+        .where((m) => (m['kind'] ?? '') == 'sadaqah')
+        .map(_toInfo)
+        .toList();
+    final diff = maps.where((m) => (m['kind'] ?? '') == 'difference').toList();
+    final diffTitle = diff.isNotEmpty ? (diff.first['title'] ?? '') : '';
+    final diffContent = diff.isNotEmpty ? (diff.first['content'] ?? '') : '';
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.volunteer_activism,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'الزكاة والصدقات',
           fontSize: 23,
         ),
@@ -39,7 +66,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // بطاقة الفرق بين الزكاة والصدقة
-                _buildDifferenceSection(),
+                _buildDifferenceSection(diffTitle, diffContent),
 
                 const SizedBox(height: 16),
 
@@ -47,10 +74,10 @@ class _ZakatScreenState extends State<ZakatScreen> {
                 Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF132033),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(15),
                     border: Border.all(
-                        color: const Color(0xFFB8922A).withOpacity(0.3)),
+                        color: AppColors.accent.withOpacity(0.3)),
                   ),
                   child: Row(
                     children: [
@@ -63,7 +90,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                                 vertical: 10, horizontal: 8),
                             decoration: BoxDecoration(
                               color: _selectedCategory == 0
-                                  ? const Color(0xFF4CAF50)
+                                  ? AppColors.success
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -72,7 +99,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                                 'الزكاة',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: _selectedCategory == 0
@@ -93,7 +120,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                                 vertical: 10, horizontal: 8),
                             decoration: BoxDecoration(
                               color: _selectedCategory == 1
-                                  ? const Color(0xFFE91E63)
+                                  ? AppColors.danger
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -102,7 +129,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                                 'الصدقات',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: _selectedCategory == 1
@@ -124,8 +151,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   child: _selectedCategory == 0
-                      ? _buildZakatContent()
-                      : _buildSadaqahContent(),
+                      ? _buildZakatContent(zakatItems)
+                      : _buildSadaqahContent(sadaqahItems),
                 ),
               ],
             ),
@@ -135,14 +162,14 @@ class _ZakatScreenState extends State<ZakatScreen> {
     );
   }
 
-  Widget _buildDifferenceSection() {
+  Widget _buildDifferenceSection(String diffTitle, String diffContent) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1565A8), Color(0xFF2180CC)],
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.circular(16),
       ),
@@ -151,13 +178,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.compare_arrows,
-                  color: Color(0xFFB8922A), size: 24),
+              Icon(Icons.compare_arrows,
+                  color: AppColors.accent, size: 24),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'الفرق باختصار',
-                  style: GoogleFonts.amiri(
+                  diffTitle.trim().isEmpty ? 'الفرق باختصار' : diffTitle,
+                  style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -191,7 +218,64 @@ class _ZakatScreenState extends State<ZakatScreen> {
               ),
             ],
           ),
+          if (diffContent.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _showDifferenceDetails(diffTitle, diffContent),
+                icon: const Icon(Icons.menu_book_rounded,
+                    color: Colors.white, size: 18),
+                label: Text(
+                  'عرض الفروق كاملة',
+                  style: AppText.amiri(
+                    fontSize: 13,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+
+  void _showDifferenceDetails(String title, String content) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (context) => ResponsiveSheetBody(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title.trim().isEmpty ? 'الفرق بين الزكاة والصدقة' : title,
+              textAlign: TextAlign.center,
+              style: AppText.amiri(
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              content,
+              style: AppText.amiri(
+                fontSize: 15,
+                color: Colors.white,
+                height: 1.8,
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
@@ -208,19 +292,19 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(text,
-                style: GoogleFonts.amiri(fontSize: 13, color: Colors.white)),
+                style: AppText.amiri(fontSize: 13, color: Colors.white)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildZakatContent() {
+  Widget _buildZakatContent(List<ZakatInfo> zakatItems) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('أنواع الزكاة', Icons.account_balance_wallet,
-            const Color(0xFF4CAF50)),
+            AppColors.success),
         const SizedBox(height: 12),
         GridView(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -231,8 +315,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
           ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          children: ZakatData.zakatTypes.map((zakat) {
-            return _buildZakatCard(zakat, const Color(0xFF4CAF50));
+          children: zakatItems.map((zakat) {
+            return _buildZakatCard(zakat, AppColors.success);
           }).toList(),
         ),
         const SizedBox(height: 20),
@@ -242,12 +326,12 @@ class _ZakatScreenState extends State<ZakatScreen> {
     );
   }
 
-  Widget _buildSadaqahContent() {
+  Widget _buildSadaqahContent(List<ZakatInfo> sadaqahItems) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
-            'أنواع الصدقات', Icons.favorite, const Color(0xFFE91E63)),
+            'أنواع الصدقات', Icons.favorite, AppColors.danger),
         const SizedBox(height: 12),
         GridView(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -258,8 +342,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
           ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          children: ZakatData.sadaqahTypes.map((sadaqah) {
-            return _buildZakatCard(sadaqah, const Color(0xFFE91E63));
+          children: sadaqahItems.map((sadaqah) {
+            return _buildZakatCard(sadaqah, AppColors.danger);
           }).toList(),
         ),
         const SizedBox(height: 20),
@@ -284,7 +368,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         Expanded(
           child: Text(
             title,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
           ),
         ),
@@ -297,10 +381,10 @@ class _ZakatScreenState extends State<ZakatScreen> {
       onTap: () => _showDetails(info, accentColor),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF132033), Color(0xFF1E3A5F)],
+            colors: [AppColors.surface, AppColors.appBar],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: accentColor.withOpacity(0.4), width: 1.5),
@@ -330,7 +414,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               Expanded(
                 child: Text(
                   info.title,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -349,7 +433,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   info.subcategory ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 10,
                       color: accentColor,
                       fontWeight: FontWeight.bold),
@@ -401,7 +485,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF132033),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -427,7 +511,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
             const SizedBox(height: 20),
             Text(
               info.title,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
@@ -443,7 +527,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                     borderRadius: BorderRadius.circular(20)),
                 child: Text(info.subcategory!,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 13,
                         color: accentColor,
                         fontWeight: FontWeight.bold)),
@@ -459,7 +543,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
               ),
               child: Text(
                 info.content,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 17, color: Colors.white, height: 1.9),
                 textAlign: TextAlign.center,
               ),
@@ -476,8 +560,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: [Color(0xFFB8922A), Color(0xFF8B6914)]),
+        gradient: LinearGradient(
+            colors: [AppColors.accent, AppColors.accentDark]),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -486,7 +570,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const SizedBox(height: 12),
           Text(
             'ما نقصت صدقة من مال',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 22,
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -496,7 +580,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           const SizedBox(height: 8),
           Text(
             '(رواه مسلم)',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 13, color: Colors.white.withOpacity(0.8)),
           ),
         ],

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../reminders/widgets/counter_sound_picker.dart';
 
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
@@ -17,6 +19,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
   int _count = 0;
   int _totalCount = 0;
   int _selectedIndex = 0;
+  String _counterSoundId = 'tick_soft';
   List<Map<String, dynamic>> _customAzkar = [];
 
   final List<Map<String, dynamic>> _defaultAzkar = [
@@ -90,10 +93,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final prefs = await SharedPreferences.getInstance();
 
     final customAzkarJson = prefs.getStringList('custom_azkar') ?? [];
+    final counterSound = await CounterSoundStore.load();
+    if (!mounted) return;
     setState(() {
       _customAzkar = customAzkarJson.map((json) {
         return jsonDecode(json) as Map<String, dynamic>;
       }).toList();
+      _counterSoundId = counterSound.id;
     });
 
     final savedIndex = prefs.getInt('tasbih_selected_index') ?? 0;
@@ -127,6 +133,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
     });
     _saveData();
     HapticFeedback.lightImpact();
+    CounterSoundStore.play(_counterSoundId);
 
     final target = _allAzkar[_selectedIndex]['target'] as int;
     if (_count >= target) {
@@ -140,18 +147,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFFB8922A), size: 28),
+            Icon(Icons.check_circle, color: AppColors.accent, size: 28),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'ما شاء الله!',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.white),
@@ -161,7 +168,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ),
         content: Text(
           'لقد أكملت الذكر\nبارك الله فيك',
-          style: GoogleFonts.amiri(fontSize: 16, color: Colors.white70),
+          style: AppText.amiri(fontSize: 16, color: Colors.white70),
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -171,8 +178,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
               _moveToNextZikr();
             },
             child: Text('التالي',
-                style: GoogleFonts.amiri(
-                    color: const Color(0xFFB8922A),
+                style: AppText.amiri(
+                    color: AppColors.accent,
                     fontWeight: FontWeight.bold)),
           ),
         ],
@@ -197,9 +204,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
       SnackBar(
         content: Text(
           'الانتقال إلى: ${_allAzkar[_selectedIndex]['text']}',
-          style: GoogleFonts.amiri(fontSize: 16),
+          style: AppText.amiri(fontSize: 16),
         ),
-        backgroundColor: const Color(0xFF1565A8),
+        backgroundColor: AppColors.primary,
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
@@ -229,11 +236,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Text(
           'إضافة ذكر جديد',
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
               fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         content: SingleChildScrollView(
@@ -242,10 +249,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
             children: [
               TextField(
                 controller: textController,
-                style: GoogleFonts.amiri(color: Colors.white, fontSize: 18),
+                style: AppText.amiri(color: Colors.white, fontSize: 18),
                 decoration: InputDecoration(
                   labelText: 'نص الذكر',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -256,10 +263,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: virtueController,
-                style: GoogleFonts.amiri(color: Colors.white),
+                style: AppText.amiri(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'فضل الذكر (اختياري)',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -270,10 +277,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: targetController,
-                style: GoogleFonts.amiri(color: Colors.white),
+                style: AppText.amiri(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'العدد المستهدف',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -288,7 +295,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child:
-                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+                Text('إلغاء', style: AppText.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -311,8 +318,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
               }
             },
             child: Text('إضافة',
-                style: GoogleFonts.amiri(
-                    color: const Color(0xFFB8922A),
+                style: AppText.amiri(
+                    color: AppColors.accent,
                     fontWeight: FontWeight.bold)),
           ),
         ],
@@ -330,11 +337,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Text(
           'تعديل الذكر',
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
               fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         content: SingleChildScrollView(
@@ -343,10 +350,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
             children: [
               TextField(
                 controller: textController,
-                style: GoogleFonts.amiri(color: Colors.white, fontSize: 18),
+                style: AppText.amiri(color: Colors.white, fontSize: 18),
                 decoration: InputDecoration(
                   labelText: 'نص الذكر',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -357,10 +364,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: virtueController,
-                style: GoogleFonts.amiri(color: Colors.white),
+                style: AppText.amiri(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'فضل الذكر (اختياري)',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -371,10 +378,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: targetController,
-                style: GoogleFonts.amiri(color: Colors.white),
+                style: AppText.amiri(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'العدد المستهدف',
-                  labelStyle: GoogleFonts.amiri(color: Colors.white70),
+                  labelStyle: AppText.amiri(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.white.withOpacity(0.1),
                   border: OutlineInputBorder(
@@ -389,7 +396,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child:
-                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+                Text('إلغاء', style: AppText.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -407,8 +414,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
               }
             },
             child: Text('حفظ',
-                style: GoogleFonts.amiri(
-                    color: const Color(0xFFB8922A),
+                style: AppText.amiri(
+                    color: AppColors.accent,
                     fontWeight: FontWeight.bold)),
           ),
         ],
@@ -420,7 +427,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
@@ -431,7 +438,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 'حذف الذكر',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.white),
@@ -441,13 +448,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ),
         content: Text(
           'هل أنت متأكد من حذف هذا الذكر؟',
-          style: GoogleFonts.amiri(fontSize: 16, color: Colors.white70),
+          style: AppText.amiri(fontSize: 16, color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child:
-                Text('إلغاء', style: GoogleFonts.amiri(color: Colors.white70)),
+                Text('إلغاء', style: AppText.amiri(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () {
@@ -464,13 +471,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('تم حذف الذكر',
-                      style: GoogleFonts.amiri(fontSize: 16)),
+                      style: AppText.amiri(fontSize: 16)),
                   backgroundColor: Colors.green,
                 ),
               );
             },
             child: Text('حذف',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ],
@@ -481,7 +488,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
   void _showManageZikrDialog(int index) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E3A5F),
+      backgroundColor: AppColors.appBar,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -501,9 +508,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ),
             const SizedBox(height: 20),
             ListTile(
-              leading: const Icon(Icons.edit, color: Color(0xFFB8922A)),
+              leading: Icon(Icons.edit, color: AppColors.accent),
               title: Text('تعديل',
-                  style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
+                  style: AppText.amiri(fontSize: 18, color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _showEditZikrDialog(index);
@@ -512,7 +519,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.red),
               title: Text('حذف',
-                  style: GoogleFonts.amiri(fontSize: 18, color: Colors.white)),
+                  style: AppText.amiri(fontSize: 18, color: Colors.white)),
               onTap: () {
                 Navigator.pop(context);
                 _showDeleteZikrDialog(index);
@@ -524,6 +531,20 @@ class _TasbihScreenState extends State<TasbihScreen> {
     );
   }
 
+  Future<void> _pickCounterSound() async {
+    final picked = await showCounterSoundPicker(
+      context,
+      selectedId: _counterSoundId,
+    );
+    if (picked == null || !mounted) return;
+    await CounterSoundStore.save(picked);
+    if (!mounted) return;
+    setState(() => _counterSoundId = picked);
+    if (picked != 'none') {
+      await CounterSoundStore.play(picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentZikr = _allAzkar[_selectedIndex];
@@ -531,20 +552,25 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final progress = _count / target;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.touch_app_rounded,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'المسبحة',
           fontSize: 22,
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_circle, color: Color(0xFFB8922A)),
+            icon: Icon(Icons.graphic_eq_rounded, color: AppColors.accent),
+            tooltip: 'صوت التكرار والعدّ',
+            onPressed: _pickCounterSound,
+          ),
+          IconButton(
+            icon: Icon(Icons.add_circle, color: AppColors.accent),
             tooltip: 'إضافة ذكر',
             onPressed: _showAddZikrDialog,
           ),
@@ -554,7 +580,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         children: [
           Container(
             width: double.infinity,
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             child: Center(
               child: ConstrainedBox(
                 constraints:
@@ -579,12 +605,12 @@ class _TasbihScreenState extends State<TasbihScreen> {
                               horizontal: 16, vertical: 9),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFF1565A8)
+                                ? AppColors.primary
                                 : Colors.white.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(25),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFFB8922A)
+                                  ? AppColors.accent
                                   : Colors.white.withOpacity(0.3),
                               width: 2,
                             ),
@@ -599,7 +625,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                   zikr['text'] as String,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: 16,
                                     color: isSelected
                                         ? Colors.white
@@ -641,10 +667,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
                       Text(
                         'المسبحة الإلكترونية',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFFB8922A),
+                          color: AppColors.accent,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -663,8 +689,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                 value: progress > 1 ? 1 : progress,
                                 strokeWidth: 8,
                                 backgroundColor: Colors.white.withOpacity(0.1),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                    Color(0xFFB8922A)),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    AppColors.accent),
                               ),
                             ),
                             GestureDetector(
@@ -674,17 +700,17 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                 height: inner,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
+                                  gradient: LinearGradient(
                                     colors: [
-                                      Color(0xFF1565A8),
-                                      Color(0xFF2180CC)
+                                      AppColors.primary,
+                                      AppColors.primaryLight
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF1565A8)
+                                      color: AppColors.primary
                                           .withOpacity(0.4),
                                       blurRadius: 20,
                                       offset: const Offset(0, 10),
@@ -696,7 +722,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                   children: [
                                     Text(
                                       '$_count',
-                                      style: GoogleFonts.amiri(
+                                      style: AppText.amiri(
                                         fontSize: countSize,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
@@ -704,7 +730,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                     ),
                                     Text(
                                       'اضغط',
-                                      style: GoogleFonts.amiri(
+                                      style: AppText.amiri(
                                         fontSize: 18,
                                         color: Colors.white.withOpacity(0.9),
                                       ),
@@ -724,13 +750,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
                           color: Colors.white.withOpacity(0.05),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: const Color(0xFFB8922A).withOpacity(0.3)),
+                              color: AppColors.accent.withOpacity(0.3)),
                         ),
                         child: Column(
                           children: [
                             Text(
                               currentZikr['text'] as String,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -746,13 +772,13 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color:
-                                      const Color(0xFFB8922A).withOpacity(0.2),
+                                      AppColors.accent.withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.info_outline,
-                                        color: Color(0xFFB8922A)),
+                                    Icon(Icons.info_outline,
+                                        color: AppColors.accent),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
@@ -761,15 +787,15 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                         children: [
                                           Text(
                                             'فضل الذكر:',
-                                            style: GoogleFonts.amiri(
+                                            style: AppText.amiri(
                                               fontSize: 14,
                                               fontWeight: FontWeight.bold,
-                                              color: const Color(0xFFB8922A),
+                                              color: AppColors.accent,
                                             ),
                                           ),
                                           Text(
                                             currentZikr['virtue'] as String,
-                                            style: GoogleFonts.amiri(
+                                            style: AppText.amiri(
                                               fontSize: 14,
                                               color: Colors.white,
                                             ),
@@ -790,9 +816,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         children: [
                           Text(
                             '$target / $_count',
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 20,
-                              color: const Color(0xFFB8922A),
+                              color: AppColors.accent,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -803,7 +829,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         onPressed: _resetCount,
                         icon: const Icon(Icons.refresh),
                         label: Text('إعادة',
-                            style: GoogleFonts.amiri(fontSize: 16)),
+                            style: AppText.amiri(fontSize: 16)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white.withOpacity(0.1),
                           foregroundColor: Colors.white,

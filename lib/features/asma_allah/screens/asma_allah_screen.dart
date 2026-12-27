@@ -1,31 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/asma_allah_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class AsmaAllahScreen extends StatefulWidget {
+class AsmaAllahScreen extends ConsumerStatefulWidget {
   const AsmaAllahScreen({super.key});
 
   @override
-  State<AsmaAllahScreen> createState() => _AsmaAllahScreenState();
+  ConsumerState<AsmaAllahScreen> createState() => _AsmaAllahScreenState();
 }
 
-class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
+class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
   String _searchQuery = '';
+
+  List<AsmaAllah> _names(ContentState content) {
+    final maps = content.loaded ? content.asmaAllah : asmaAllahDefaultMaps();
+    final list = <AsmaAllah>[];
+    for (var i = 0; i < maps.length; i++) {
+      final m = maps[i];
+      final name = (m['name'] ?? '').trim();
+      if (name.isEmpty) continue;
+      list.add(AsmaAllah(
+        number: int.tryParse(m['number'] ?? '') ?? i + 1,
+        name: name,
+        meaning: (m['meaning'] ?? '').trim(),
+      ));
+    }
+    return list;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final filteredNames = AsmaAllahData.searchNames(_searchQuery);
+    final content = ref.watch(contentProvider);
+    final allNames = _names(content);
+    final query = _searchQuery;
+    final filteredNames = query.isEmpty
+        ? allNames
+        : allNames
+            .where((a) => a.name.contains(query) || a.meaning.contains(query))
+            .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.star,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'أسماء الله الحسنى',
         ),
         centerTitle: true,
@@ -40,14 +66,14 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  style: GoogleFonts.amiri(color: Colors.white),
+                  style: AppText.amiri(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'ابحث عن اسم أو معنى...',
-                    hintStyle: GoogleFonts.amiri(color: Colors.white54),
+                    hintStyle: AppText.amiri(color: Colors.white54),
                     prefixIcon:
-                        const Icon(Icons.search, color: Color(0xFFB8922A)),
+                        Icon(Icons.search, color: AppColors.accent),
                     filled: true,
-                    fillColor: const Color(0xFF132033),
+                    fillColor: AppColors.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
@@ -98,14 +124,14 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
       onTap: () => _showDetails(asma),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF132033), Color(0xFF1E3A5F)],
+            colors: [AppColors.surface, AppColors.appBar],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-              color: const Color(0xFFB8922A).withOpacity(0.3), width: 1.5),
+              color: AppColors.accent.withOpacity(0.3), width: 1.5),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
@@ -128,14 +154,14 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      color: AppColors.accent.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _toArabicNumbers(asma.number),
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 14,
-                        color: const Color(0xFFB8922A),
+                        color: AppColors.accent,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -145,14 +171,14 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
                   Text(
                     asma.name,
                     maxLines: 1,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Icon(Icons.remove, color: Color(0xFFB8922A), size: 20),
+                  Icon(Icons.remove, color: AppColors.accent, size: 20),
                 ],
               ),
             ),
@@ -166,7 +192,7 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF132033),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -187,10 +213,10 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
               fit: BoxFit.scaleDown,
               child: Text(
                 asma.name,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 42,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFB8922A),
+                  color: AppColors.accent,
                 ),
               ),
             ),
@@ -198,7 +224,7 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
             Text(
               'الرقم ${_toArabicNumbers(asma.number)} من أسماء الله الحسنى',
               textAlign: TextAlign.center,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 16,
                 color: Colors.white54,
               ),
@@ -210,11 +236,11 @@ class _AsmaAllahScreenState extends State<AsmaAllahScreen> {
                 color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(16),
                 border:
-                    Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+                    Border.all(color: AppColors.accent.withOpacity(0.3)),
               ),
               child: Text(
                 asma.meaning,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 20,
                   color: Colors.white,
                   height: 1.8,

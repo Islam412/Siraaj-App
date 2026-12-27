@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
+
 /// A section entry shown on the home screen. The catalog is centralized so the
 /// home screen, per-user personalization and the admin UI config all agree on
 /// routes, titles and default icons.
@@ -91,6 +93,12 @@ const List<AppFeature> kAppFeatures = [
     iconAsset: 'assets/icons/books.png',
   ),
   AppFeature(
+    route: '/videos',
+    title: 'الفيديوهات',
+    subtitle: 'Videos',
+    iconAsset: 'assets/icons/lectures.png',
+  ),
+  AppFeature(
     route: '/asma-allah',
     title: 'أسماء الله',
     subtitle: '99 Names',
@@ -178,7 +186,50 @@ const List<AccentOption> kAccentOptions = [
   AccentOption('تركواز', Color(0xFF00897B)),
   AccentOption('بنفسجي', Color(0xFF6A4C93)),
   AccentOption('وردي', Color(0xFFB3476C)),
+  AccentOption('برتقالي', Color(0xFFE38B00)),
+  AccentOption('ياقوتي', Color(0xFFC62828)),
+  AccentOption('سماوي', Color(0xFF0288D1)),
+  AccentOption('فضي', Color(0xFF607D8B)),
+  AccentOption('بني دافئ', Color(0xFF6D4C41)),
+  AccentOption('نعناعي', Color(0xFF00897B)),
 ];
+
+const List<String> kThemeModeOptions = ['light', 'dark', 'system'];
+
+String themeModeLabel(String mode) {
+  switch (mode) {
+    case 'dark':
+      return 'ليلي';
+    case 'system':
+      return 'حسب النظام';
+    case 'light':
+    default:
+      return 'نهاري';
+  }
+}
+
+ThemeMode parseThemeMode(String? mode) {
+  switch (mode) {
+    case 'dark':
+      return ThemeMode.dark;
+    case 'system':
+      return ThemeMode.system;
+    case 'light':
+    default:
+      return ThemeMode.light;
+  }
+}
+
+String themeModeToId(ThemeMode mode) {
+  switch (mode) {
+    case ThemeMode.dark:
+      return 'dark';
+    case ThemeMode.system:
+      return 'system';
+    case ThemeMode.light:
+      return 'light';
+  }
+}
 
 const List<String> kIconFrameOptions = [
   'none',
@@ -207,29 +258,138 @@ class GlobalUiConfig {
   final List<String> hiddenRoutes;
   final Map<String, String> iconOverrides;
 
+  /// Admin-managed global appearance defaults. `null` means "not set by the
+  /// admin", so each user's own preference is kept. Once the admin sets a
+  /// value (or enables [forceAppearance]), it propagates to every device.
+  final String? themeMode;
+  final int? paletteIndex;
+  final int? accentIndex;
+  final String? fontFamily;
+  final double? fontScale;
+  final String? cornerStyle;
+  final bool? reducedMotion;
+  final int? iconFrameIndex;
+  final bool forceAppearance;
+
   const GlobalUiConfig({
     this.hiddenRoutes = const [],
     this.iconOverrides = const {},
+    this.themeMode,
+    this.paletteIndex,
+    this.accentIndex,
+    this.fontFamily,
+    this.fontScale,
+    this.cornerStyle,
+    this.reducedMotion,
+    this.iconFrameIndex,
+    this.forceAppearance = false,
   });
+
+  bool get hasAppearanceOverride =>
+      themeMode != null ||
+      paletteIndex != null ||
+      accentIndex != null ||
+      fontFamily != null ||
+      fontScale != null ||
+      cornerStyle != null ||
+      reducedMotion != null ||
+      iconFrameIndex != null ||
+      forceAppearance;
 
   bool isVisible(String route) => !hiddenRoutes.contains(route);
 
   String iconFor(String route, String fallback) =>
       iconOverrides[route] ?? fallback;
 
+  static String? _validThemeMode(dynamic value) {
+    final mode = '${value ?? ''}'.trim();
+    return kThemeModeOptions.contains(mode) ? mode : null;
+  }
+
+  static int? _validIndex(dynamic value, int length) {
+    final parsed = int.tryParse('${value ?? ''}');
+    if (parsed == null || parsed < 0 || parsed >= length) return null;
+    return parsed;
+  }
+
+  static String? _validFont(dynamic value) {
+    final font = '${value ?? ''}'.trim();
+    for (final option in kFontFamilyOptions) {
+      if (option.id == font) return font;
+    }
+    return null;
+  }
+
+  static String? _validCorner(dynamic value) {
+    final corner = '${value ?? ''}'.trim();
+    for (final option in kCornerStyleOptions) {
+      if (option.id == corner) return corner;
+    }
+    return null;
+  }
+
+  static double? _validScale(dynamic value) {
+    final parsed = double.tryParse('${value ?? ''}');
+    if (parsed == null) return null;
+    return parsed.clamp(0.8, 1.5).toDouble();
+  }
+
   GlobalUiConfig copyWith({
     List<String>? hiddenRoutes,
     Map<String, String>? iconOverrides,
+    Object? themeMode = _unset,
+    Object? paletteIndex = _unset,
+    Object? accentIndex = _unset,
+    Object? fontFamily = _unset,
+    Object? fontScale = _unset,
+    Object? cornerStyle = _unset,
+    Object? reducedMotion = _unset,
+    Object? iconFrameIndex = _unset,
+    bool? forceAppearance,
   }) {
     return GlobalUiConfig(
       hiddenRoutes: hiddenRoutes ?? this.hiddenRoutes,
       iconOverrides: iconOverrides ?? this.iconOverrides,
+      themeMode: identical(themeMode, _unset)
+          ? this.themeMode
+          : themeMode as String?,
+      paletteIndex: identical(paletteIndex, _unset)
+          ? this.paletteIndex
+          : paletteIndex as int?,
+      accentIndex: identical(accentIndex, _unset)
+          ? this.accentIndex
+          : accentIndex as int?,
+      fontFamily: identical(fontFamily, _unset)
+          ? this.fontFamily
+          : fontFamily as String?,
+      fontScale: identical(fontScale, _unset)
+          ? this.fontScale
+          : fontScale as double?,
+      cornerStyle: identical(cornerStyle, _unset)
+          ? this.cornerStyle
+          : cornerStyle as String?,
+      reducedMotion: identical(reducedMotion, _unset)
+          ? this.reducedMotion
+          : reducedMotion as bool?,
+      iconFrameIndex: identical(iconFrameIndex, _unset)
+          ? this.iconFrameIndex
+          : iconFrameIndex as int?,
+      forceAppearance: forceAppearance ?? this.forceAppearance,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'hiddenRoutes': hiddenRoutes,
         'iconOverrides': iconOverrides,
+        if (themeMode != null) 'themeMode': themeMode,
+        if (paletteIndex != null) 'paletteIndex': paletteIndex,
+        if (accentIndex != null) 'accentIndex': accentIndex,
+        if (fontFamily != null) 'fontFamily': fontFamily,
+        if (fontScale != null) 'fontScale': fontScale,
+        if (cornerStyle != null) 'cornerStyle': cornerStyle,
+        if (reducedMotion != null) 'reducedMotion': reducedMotion,
+        if (iconFrameIndex != null) 'iconFrameIndex': iconFrameIndex,
+        'forceAppearance': forceAppearance,
       };
 
   factory GlobalUiConfig.fromJson(Map<String, dynamic> json) {
@@ -252,9 +412,28 @@ class GlobalUiConfig {
         }
       });
     }
-    return GlobalUiConfig(hiddenRoutes: hidden, iconOverrides: icons);
+    return GlobalUiConfig(
+      hiddenRoutes: hidden,
+      iconOverrides: icons,
+      themeMode: _validThemeMode(json['themeMode']),
+      paletteIndex: _validIndex(json['paletteIndex'], kColorPaletteOptions.length),
+      accentIndex: _validIndex(json['accentIndex'], kAccentOptions.length),
+      fontFamily: _validFont(json['fontFamily']),
+      fontScale: _validScale(json['fontScale']),
+      cornerStyle: _validCorner(json['cornerStyle']),
+      reducedMotion: json['reducedMotion'] is bool
+          ? json['reducedMotion'] as bool
+          : (json['reducedMotion'] == null
+              ? null
+              : '${json['reducedMotion']}'.toLowerCase() == 'true'),
+      iconFrameIndex: _validIndex(json['iconFrameIndex'], kIconFrameOptions.length),
+      forceAppearance: json['forceAppearance'] == true ||
+          '${json['forceAppearance']}'.toLowerCase() == 'true',
+    );
   }
 }
+
+const Object _unset = Object();
 
 /// Personal, per-user interface preferences. Each account (and the guest
 /// profile) gets its own independent storage key; one user's changes never
@@ -265,6 +444,16 @@ class UserUiPrefs {
   final int accentIndex;
   final double fontScale;
   final String iconFrame;
+  final String themeMode;
+  final int paletteIndex;
+  final String fontFamily;
+  final String cornerStyle;
+  final bool reducedMotion;
+
+  /// When true (default) the user receives the admin's global appearance
+  /// settings whenever they exist. Changing any appearance control locally
+  /// switches this off so personalization always wins for this account.
+  final bool followGlobalAppearance;
 
   const UserUiPrefs({
     this.hiddenRoutes = const [],
@@ -272,12 +461,42 @@ class UserUiPrefs {
     this.accentIndex = 0,
     this.fontScale = 1.0,
     this.iconFrame = 'none',
+    this.themeMode = 'light',
+    this.paletteIndex = 0,
+    this.fontFamily = 'Amiri',
+    this.cornerStyle = 'rounded',
+    this.reducedMotion = false,
+    this.followGlobalAppearance = true,
   });
 
   int get safeAccentIndex =>
       accentIndex >= 0 && accentIndex < kAccentOptions.length ? accentIndex : 0;
 
+  int get safePaletteIndex => paletteIndex >= 0 &&
+          paletteIndex < kColorPaletteOptions.length
+      ? paletteIndex
+      : 0;
+
   Color get accentColor => kAccentOptions[safeAccentIndex].color;
+
+  Color get primaryColor => kColorPaletteOptions[safePaletteIndex].primary;
+
+  String get safeFontFamily {
+    for (final option in kFontFamilyOptions) {
+      if (option.id == fontFamily) return option.id;
+    }
+    return kFontFamilyOptions.first.id;
+  }
+
+  String get safeThemeMode =>
+      kThemeModeOptions.contains(themeMode) ? themeMode : 'light';
+
+  CornerStyleOption get cornerOption {
+    for (final option in kCornerStyleOptions) {
+      if (option.id == cornerStyle) return option;
+    }
+    return kCornerStyleOptions.first;
+  }
 
   bool isHidden(String route) => hiddenRoutes.contains(route);
 
@@ -322,6 +541,12 @@ class UserUiPrefs {
     int? accentIndex,
     double? fontScale,
     String? iconFrame,
+    String? themeMode,
+    int? paletteIndex,
+    String? fontFamily,
+    String? cornerStyle,
+    bool? reducedMotion,
+    bool? followGlobalAppearance,
   }) {
     return UserUiPrefs(
       hiddenRoutes: hiddenRoutes ?? this.hiddenRoutes,
@@ -329,6 +554,13 @@ class UserUiPrefs {
       accentIndex: accentIndex ?? this.accentIndex,
       fontScale: fontScale ?? this.fontScale,
       iconFrame: iconFrame ?? this.iconFrame,
+      themeMode: themeMode ?? this.themeMode,
+      paletteIndex: paletteIndex ?? this.paletteIndex,
+      fontFamily: fontFamily ?? this.fontFamily,
+      cornerStyle: cornerStyle ?? this.cornerStyle,
+      reducedMotion: reducedMotion ?? this.reducedMotion,
+      followGlobalAppearance:
+          followGlobalAppearance ?? this.followGlobalAppearance,
     );
   }
 
@@ -338,6 +570,12 @@ class UserUiPrefs {
         'accentIndex': accentIndex,
         'fontScale': fontScale,
         'iconFrame': iconFrame,
+        'themeMode': themeMode,
+        'paletteIndex': paletteIndex,
+        'fontFamily': fontFamily,
+        'cornerStyle': cornerStyle,
+        'reducedMotion': reducedMotion,
+        'followGlobalAppearance': followGlobalAppearance,
       };
 
   factory UserUiPrefs.fromJson(Map<String, dynamic> json) {
@@ -362,12 +600,118 @@ class UserUiPrefs {
     final accent = int.tryParse('${json['accentIndex'] ?? 0}') ?? 0;
     final scale = double.tryParse('${json['fontScale'] ?? 1.0}') ?? 1.0;
     final frame = '${json['iconFrame'] ?? 'none'}';
+    final mode = '${json['themeMode'] ?? 'light'}';
+    final palette = int.tryParse('${json['paletteIndex'] ?? 0}') ?? 0;
+    final font = '${json['fontFamily'] ?? 'Amiri'}';
+    final corner = '${json['cornerStyle'] ?? 'rounded'}';
+    final validFont = kFontFamilyOptions.any((o) => o.id == font)
+        ? font
+        : kFontFamilyOptions.first.id;
+    final validCorner = kCornerStyleOptions.any((o) => o.id == corner)
+        ? corner
+        : kCornerStyleOptions.first.id;
     return UserUiPrefs(
       hiddenRoutes: hidden,
       featureOrder: order,
       accentIndex: accent.clamp(0, kAccentOptions.length - 1),
-      fontScale: scale.clamp(0.85, 1.4),
+      fontScale: scale.clamp(0.8, 1.5),
       iconFrame: kIconFrameOptions.contains(frame) ? frame : 'none',
+      themeMode: kThemeModeOptions.contains(mode) ? mode : 'light',
+      paletteIndex: palette.clamp(0, kColorPaletteOptions.length - 1),
+      fontFamily: validFont,
+      cornerStyle: validCorner,
+      reducedMotion: json['reducedMotion'] == true ||
+          '${json['reducedMotion']}'.toLowerCase() == 'true',
+      followGlobalAppearance: json.containsKey('followGlobalAppearance')
+          ? json['followGlobalAppearance'] != false &&
+              '${json['followGlobalAppearance']}'.toLowerCase() != 'false'
+          : true,
+    );
+  }
+}
+
+/// The final appearance after merging admin global settings with the user's
+/// own preferences. Global fields take effect on every device unless the user
+/// opted out (or the admin forces the global appearance).
+class EffectiveAppearance {
+  final String themeMode;
+  final int paletteIndex;
+  final int accentIndex;
+  final String fontFamily;
+  final double fontScale;
+  final String cornerStyle;
+  final String iconFrame;
+  final bool reducedMotion;
+  final bool fromGlobal;
+
+  const EffectiveAppearance({
+    required this.themeMode,
+    required this.paletteIndex,
+    required this.accentIndex,
+    required this.fontFamily,
+    required this.fontScale,
+    required this.cornerStyle,
+    required this.iconFrame,
+    required this.reducedMotion,
+    required this.fromGlobal,
+  });
+
+  Color get primaryColor => kColorPaletteOptions[paletteIndex].primary;
+  Color get accentColor => kAccentOptions[accentIndex].color;
+
+  double get radius {
+    for (final option in kCornerStyleOptions) {
+      if (option.id == cornerStyle) return option.radius;
+    }
+    return kCornerStyleOptions.first.radius;
+  }
+
+  ThemeMode get themeModeValue => parseThemeMode(themeMode);
+
+  factory EffectiveAppearance.resolve(
+    UserUiPrefs user,
+    GlobalUiConfig global,
+  ) {
+    final useGlobal = global.forceAppearance || user.followGlobalAppearance;
+    final mode = (useGlobal ? global.themeMode : null) ?? user.safeThemeMode;
+    final palette =
+        (useGlobal ? global.paletteIndex : null) ?? user.safePaletteIndex;
+    final accent =
+        (useGlobal ? global.accentIndex : null) ?? user.safeAccentIndex;
+    final font = (useGlobal ? global.fontFamily : null) ?? user.safeFontFamily;
+    final scale = (useGlobal ? global.fontScale : null) ?? user.fontScale;
+    final corner = (useGlobal ? global.cornerStyle : null) ?? user.cornerStyle;
+    final frameOption = (useGlobal ? global.iconFrameIndex : null);
+    final frame = frameOption != null &&
+            frameOption >= 0 &&
+            frameOption < kIconFrameOptions.length
+        ? kIconFrameOptions[frameOption]
+        : user.iconFrame;
+    final motion =
+        (useGlobal ? global.reducedMotion : null) ?? user.reducedMotion;
+    final fromGlobal = useGlobal &&
+        (global.themeMode != null ||
+            global.paletteIndex != null ||
+            global.accentIndex != null ||
+            global.fontFamily != null ||
+            global.fontScale != null ||
+            global.cornerStyle != null ||
+            global.reducedMotion != null ||
+            global.iconFrameIndex != null);
+    return EffectiveAppearance(
+      themeMode: kThemeModeOptions.contains(mode) ? mode : 'light',
+      paletteIndex: palette.clamp(0, kColorPaletteOptions.length - 1),
+      accentIndex: accent.clamp(0, kAccentOptions.length - 1),
+      fontFamily: kFontFamilyOptions.any((o) => o.id == font)
+          ? font
+          : kFontFamilyOptions.first.id,
+      fontScale: scale.clamp(0.8, 1.5).toDouble(),
+      cornerStyle: kCornerStyleOptions.any((o) => o.id == corner)
+          ? corner
+          : kCornerStyleOptions.first.id,
+      iconFrame: kIconFrameOptions.contains(frame) ? frame : 'none',
+      reducedMotion: motion,
+      fromGlobal: fromGlobal,
     );
   }
 }

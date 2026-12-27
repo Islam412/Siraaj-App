@@ -22,6 +22,15 @@
 		A51AB0000000000000000004 /* chime_golden.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000004 /* chime_golden.wav */; };
 		A51AB0000000000000000005 /* chime_warm.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000005 /* chime_warm.wav */; };
 		A51AB0000000000000000006 /* chime_calm.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000006 /* chime_calm.wav */; };
+		A51AB0000000000000000007 /* adhan_short.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000007 /* adhan_short.mp3 */; };
+		A51AB0000000000000000008 /* adhan_calm.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000008 /* adhan_calm.mp3 */; };
+		A51AB0000000000000000009 /* adhan_clear.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000009 /* adhan_clear.mp3 */; };
+		A51AB0000000000000000010 /* tick_soft.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000010 /* tick_soft.wav */; };
+		A51AB0000000000000000011 /* tick_wood.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000011 /* tick_wood.wav */; };
+		A51AB0000000000000000012 /* tick_click.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000012 /* tick_click.wav */; };
+		A51AB0000000000000000013 /* tick_bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000013 /* tick_bell.wav */; };
+		A51AB0000000000000000014 /* tick_drop.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000014 /* tick_drop.wav */; };
+		A51AB0000000000000000015 /* tick_deep.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000015 /* tick_deep.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +80,15 @@
 		A51AA0000000000000000004 /* chime_golden.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_golden.wav"; sourceTree = "<group>"; };
 		A51AA0000000000000000005 /* chime_warm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_warm.wav"; sourceTree = "<group>"; };
 		A51AA0000000000000000006 /* chime_calm.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chime_calm.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000007 /* adhan_short.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_short.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000008 /* adhan_calm.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_calm.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000009 /* adhan_clear.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_clear.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000010 /* tick_soft.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_soft.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000011 /* tick_wood.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_wood.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000012 /* tick_click.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_click.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000013 /* tick_bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_bell.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000014 /* tick_drop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_drop.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000015 /* tick_deep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_deep.wav"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -142,6 +160,15 @@
 				A51AA0000000000000000004 /* chime_golden.wav */,
 				A51AA0000000000000000005 /* chime_warm.wav */,
 				A51AA0000000000000000006 /* chime_calm.wav */,
+				A51AA0000000000000000007 /* adhan_short.mp3 */,
+				A51AA0000000000000000008 /* adhan_calm.mp3 */,
+				A51AA0000000000000000009 /* adhan_clear.mp3 */,
+				A51AA0000000000000000010 /* tick_soft.wav */,
+				A51AA0000000000000000011 /* tick_wood.wav */,
+				A51AA0000000000000000012 /* tick_click.wav */,
+				A51AA0000000000000000013 /* tick_bell.wav */,
+				A51AA0000000000000000014 /* tick_drop.wav */,
+				A51AA0000000000000000015 /* tick_deep.wav */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -253,6 +280,15 @@
 				A51AB0000000000000000004 /* chime_golden.wav in Resources */,
 				A51AB0000000000000000005 /* chime_warm.wav in Resources */,
 				A51AB0000000000000000006 /* chime_calm.wav in Resources */,
+				A51AB0000000000000000007 /* adhan_short.mp3 in Resources */,
+				A51AB0000000000000000008 /* adhan_calm.mp3 in Resources */,
+				A51AB0000000000000000009 /* adhan_clear.mp3 in Resources */,
+				A51AB0000000000000000010 /* tick_soft.wav in Resources */,
+				A51AB0000000000000000011 /* tick_wood.wav in Resources */,
+				A51AB0000000000000000012 /* tick_click.wav in Resources */,
+				A51AB0000000000000000013 /* tick_bell.wav in Resources */,
+				A51AB0000000000000000014 /* tick_drop.wav in Resources */,
+				A51AB0000000000000000015 /* tick_deep.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

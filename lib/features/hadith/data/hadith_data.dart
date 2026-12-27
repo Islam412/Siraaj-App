@@ -660,3 +660,37 @@ class HadithData {
     ),
   ];
 }
+
+/// Seeded defaults for the admin-editable `hadithCategories` collection.
+List<Map<String, String>> hadithDefaultCategoryMaps() {
+  return List.generate(HadithData.categories.length, (i) {
+    final cat = HadithData.categories[i];
+    return <String, String>{
+      'id': 'hcat_$i',
+      'name': cat.name,
+      'icon': cat.icon,
+      'color': cat.color,
+    };
+  });
+}
+
+/// Seeded defaults for the admin-editable `hadithLibrary` collection.
+List<Map<String, String>> hadithDefaultLibraryMaps() {
+  final items = <Map<String, String>>[];
+  for (var ci = 0; ci < HadithData.categories.length; ci++) {
+    final cat = HadithData.categories[ci];
+    for (var hi = 0; hi < cat.hadiths.length; hi++) {
+      final h = cat.hadiths[hi];
+      items.add(<String, String>{
+        'id': 'hadith_${ci}_$hi',
+        'category': cat.name,
+        'number': '${h['number'] ?? hi + 1}',
+        'title': '',
+        'text': '${h['text'] ?? ''}',
+        'narrator': '${h['narrator'] ?? ''}',
+        'source': '${h['source'] ?? ''}',
+      });
+    }
+  }
+  return items;
+}

@@ -1,18 +1,22 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/utils/link_launcher.dart';
 import '../data/podcast_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class PodcastScreen extends StatefulWidget {
+class PodcastScreen extends ConsumerStatefulWidget {
   const PodcastScreen({super.key});
 
   @override
-  State<PodcastScreen> createState() => _PodcastScreenState();
+  ConsumerState<PodcastScreen> createState() => _PodcastScreenState();
 }
 
-class _PodcastScreenState extends State<PodcastScreen> {
+class _PodcastScreenState extends ConsumerState<PodcastScreen> {
   final AudioPlayer _player = AudioPlayer();
   PodcastEpisode? _current;
   bool _isPlaying = false;
@@ -53,6 +57,22 @@ class _PodcastScreenState extends State<PodcastScreen> {
   }
 
   Future<void> _toggleEpisode(PodcastEpisode episode) async {
+    if (episode.type == MediaType.video ||
+        episode.type == MediaType.link ||
+        episode.mediaUrl.startsWith('http://') ||
+        episode.mediaUrl.startsWith('https://')) {
+      final opened = await openExternalLink(episode.mediaUrl);
+      if (!mounted) return;
+      if (!opened) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تعذر فتح الرابط — قد يحتاج اتصالاً بالإنترنت'),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
+      return;
+    }
     try {
       if (_current?.id == episode.id && _isPlaying) {
         await _player.pause();
@@ -69,7 +89,11 @@ class _PodcastScreenState extends State<PodcastScreen> {
         _duration = Duration.zero;
       });
       await _player.stop();
-      await _player.play(AssetSource(episode.mediaUrl));
+      await _player.play(
+        episode.mediaUrl.startsWith('http')
+            ? UrlSource(episode.mediaUrl)
+            : AssetSource(episode.mediaUrl),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -91,11 +115,19 @@ class _PodcastScreenState extends State<PodcastScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBar = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    const gold = Color(0xFFB8922A);
-    final categories = ['الكل', ...PodcastData.getCategories()];
-    final episodes = PodcastData.getEpisodesByCategory(_selectedCategory);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final appBar = isDark ? AppColors.appBar : AppColors.primary;
+    final gold = AppColors.accent;
+    final content = ref.watch(contentProvider);
+    final allEpisodes =
+        content.podcasts.map(PodcastEpisode.fromMap).toList();
+    final categories = [
+      'الكل',
+      ...allEpisodes.map((e) => e.category).toSet(),
+    ];
+    final episodes = _selectedCategory == 'الكل'
+        ? allEpisodes
+        : allEpisodes.where((e) => e.category == _selectedCategory).toList();
 
     return Scaffold(
       backgroundColor: bg,
@@ -104,9 +136,9 @@ class _PodcastScreenState extends State<PodcastScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.podcasts_rounded,
-          iconColor: Color(0xFFD4AC4E),
+          iconColor: AppColors.accentLight,
           title: 'البودكاست والتلاوات',
           fontSize: 21,
           iconSize: 23,
@@ -131,17 +163,16 @@ class _PodcastScreenState extends State<PodcastScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.offline_pin_rounded,
-                        color: gold, size: 19),
+                    Icon(Icons.offline_pin_rounded, color: gold, size: 19),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'تلاوات محفوظة داخل التطبيق — تعمل بالكامل بدون إنترنت',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 13,
                             color: isDark
                                 ? Colors.white
-                                : const Color(0xFF333333)),
+                                : AppColors.muted),
                       ),
                     ),
                   ],
@@ -168,10 +199,10 @@ class _PodcastScreenState extends State<PodcastScreen> {
                         label: Text(category,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.amiri(fontSize: 13)),
+                            style: AppText.amiri(fontSize: 13)),
                         selected: selected,
                         selectedColor: gold,
-                        labelStyle: GoogleFonts.amiri(
+                        labelStyle: AppText.amiri(
                           fontSize: 13,
                           color: selected
                               ? Colors.white
@@ -180,7 +211,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? const Color(0xFF132033) : Colors.white,
+                            isDark ? AppColors.surface : Colors.white,
                         side: BorderSide(
                             color: selected
                                 ? gold
@@ -245,9 +276,9 @@ class _PodcastScreenState extends State<PodcastScreen> {
     bool isDark,
     Color gold,
   ) {
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     return Container(
       decoration: BoxDecoration(
         color: surface,
@@ -257,7 +288,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
               ? gold
               : (isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE1E7EF)),
+                  : AppColors.border),
           width: isCurrent ? 1.6 : 1,
         ),
       ),
@@ -275,8 +306,8 @@ class _PodcastScreenState extends State<PodcastScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: isDark
-                            ? const [Color(0xFF1B4B70), Color(0xFF0E2A3F)]
-                            : const [Color(0xFFDFF0FE), Color(0xFFF4F9FF)],
+                            ? [AppColors.primaryDark, AppColors.primaryDark]
+                            : [AppColors.surfaceAlt, AppColors.surfaceAlt],
                       ),
                     ),
                   ),
@@ -301,8 +332,15 @@ class _PodcastScreenState extends State<PodcastScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      'أوفلاين',
-                      style: GoogleFonts.amiri(
+                      ep.type == MediaType.audio &&
+                              !ep.mediaUrl.startsWith('http')
+                          ? 'أوفلاين'
+                          : ep.type == MediaType.video
+                              ? 'فيديو'
+                              : ep.type == MediaType.link
+                                  ? 'رابط'
+                                  : 'بث صوتي',
+                      style: AppText.amiri(
                           fontSize: 10,
                           color: Colors.white,
                           fontWeight: FontWeight.bold),
@@ -321,7 +359,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                   ep.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 15, fontWeight: FontWeight.bold, color: text),
                 ),
                 const SizedBox(height: 3),
@@ -329,7 +367,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                   '${ep.speaker} · ${ep.duration}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(fontSize: 11.5, color: muted),
+                  style: AppText.amiri(fontSize: 11.5, color: muted),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
@@ -342,15 +380,21 @@ class _PodcastScreenState extends State<PodcastScreen> {
                             : Icons.play_arrow_rounded,
                         size: 18),
                     label: Text(
-                      playing ? 'إيقاف مؤقت' : 'استمع أوفلاين',
+                      playing
+                          ? 'إيقاف مؤقت'
+                          : ep.type == MediaType.video
+                              ? 'مشاهدة الفيديو'
+                              : ep.type == MediaType.link
+                                  ? 'فتح الرابط'
+                                  : 'استمع',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          isCurrent ? gold : const Color(0xFF1565A8),
+                          isCurrent ? gold : AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 9),
@@ -369,9 +413,9 @@ class _PodcastScreenState extends State<PodcastScreen> {
 
   Widget _buildPlayerBar(BuildContext context, bool isDark, Color gold) {
     final ep = _current!;
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     final progress = _duration.inMilliseconds > 0
         ? (_position.inMilliseconds / _duration.inMilliseconds).clamp(0.0, 1.0)
         : 0.0;
@@ -409,7 +453,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                             ep.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: text),
@@ -417,7 +461,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                           Text(
                             '${_fmt(_position)} / ${_duration.inMilliseconds > 0 ? _fmt(_duration) : ep.duration}',
                             style:
-                                GoogleFonts.amiri(fontSize: 11.5, color: muted),
+                                AppText.amiri(fontSize: 11.5, color: muted),
                           ),
                         ],
                       ),
@@ -433,7 +477,7 @@ class _PodcastScreenState extends State<PodcastScreen> {
                               _isPlaying
                                   ? Icons.pause_circle_filled_rounded
                                   : Icons.play_circle_fill_rounded,
-                              color: const Color(0xFF1565A8),
+                              color: AppColors.primary,
                               size: 34),
                     ),
                   ],

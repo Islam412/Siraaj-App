@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class FadaelScreen extends StatefulWidget {
   const FadaelScreen({super.key});
@@ -104,14 +105,14 @@ class _FadaelScreenState extends State<FadaelScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.star,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'فضائل السور',
         ),
         centerTitle: true,
@@ -129,24 +130,24 @@ class _FadaelScreenState extends State<FadaelScreen> {
     return Container(
       width: double.infinity,
       padding: Responsive.pageInsets(context, top: 12, bottom: 12),
-      color: const Color(0xFF132033),
+      color: AppColors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: DropdownButton<int>(
             value: _selectedSurah,
             isExpanded: true,
-            dropdownColor: const Color(0xFF1E3A5F),
-            style: GoogleFonts.amiri(
+            dropdownColor: AppColors.appBar,
+            style: AppText.amiri(
                 fontSize: 18,
-                color: const Color(0xFFB8922A),
+                color: AppColors.accent,
                 fontWeight: FontWeight.bold),
             underline: const SizedBox(),
             items: _surahFadael.map<DropdownMenuItem<int>>((s) {
               return DropdownMenuItem<int>(
                 value: s['number'] as int,
                 child: Text('سورة ${s['name']}',
-                    style: GoogleFonts.amiri(fontSize: 16),
+                    style: AppText.amiri(fontSize: 16),
                     overflow: TextOverflow.ellipsis),
               );
             }).toList(),
@@ -175,13 +176,13 @@ class _FadaelScreenState extends State<FadaelScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFB8922A), Color(0xFF8B6914)],
+                  gradient: LinearGradient(
+                    colors: [AppColors.accent, AppColors.accentDark],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFB8922A).withOpacity(0.4),
+                      color: AppColors.accent.withOpacity(0.4),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -193,7 +194,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
                     const SizedBox(height: 12),
                     Text(
                       'سورة ${surahData['name']}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
                           color: Colors.white),
@@ -201,7 +202,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'فضائل وأحاديث',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 16, color: Colors.white.withOpacity(0.9)),
                     ),
                   ],
@@ -210,10 +211,10 @@ class _FadaelScreenState extends State<FadaelScreen> {
               const SizedBox(height: 24),
               Text(
                 'الأحاديث الصحيحة:',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFB8922A)),
+                    color: AppColors.accent),
               ),
               const SizedBox(height: 16),
               ...(surahData['fadael'] as List<String>)
@@ -233,7 +234,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+        border: Border.all(color: AppColors.accent.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,21 +244,21 @@ class _FadaelScreenState extends State<FadaelScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB8922A).withOpacity(0.2),
+                  color: AppColors.accent.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.format_quote,
-                    color: Color(0xFFB8922A), size: 20),
+                child: Icon(Icons.format_quote,
+                    color: AppColors.accent, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'حديث شريف',
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFFB8922A)),
+                      color: AppColors.accent),
                 ),
               ),
             ],
@@ -265,7 +266,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
           const SizedBox(height: 16),
           Text(
             hadith,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
                 fontSize: 18, height: 2.0, color: Colors.white),
             textAlign: TextAlign.right,
           ),

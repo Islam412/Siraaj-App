@@ -1,5 +1,84 @@
 # CHANGES — Siraaj App
 
+## 2026-12-28 — تحديث 2.2.0+13 (تخصيص واجهة كامل + كل المحتوى من لوحة التحكم + أصوات الأذان والعدّ)
+
+### نظام مظهر ديناميكي كامل (ألوان/شكل/أسلوب/خطوط)
+- `lib/core/theme/app_palette.dart`: 10 لوحات ألوان كاملة (`kColorPaletteOptions`)، 12 لون تمييز، 4 أنماط حواف (`rounded/soft/sharp/pill`)، 4 خطوط (`Amiri`, `NotoNaskhArabic`, `NotoSansArabic`, `DroidKufi`)، `SiraajPalette` كـ `ThemeExtension`، ورموز `AppColors` ديناميكية مع `AppColors.apply(palette)`.
+- `lib/core/theme/app_text.dart`: خط ديناميكي موحّد `AppText` و`AppText.amiri(...)`/`AppText.theme(...)`.
+- `lib/core/theme/app_theme.dart`: `AppTheme.build(palette:, radius:, reducedMotion:)` يبني الثيم الفاتح/الداكن حسب اللوحة والحواف وتقليل الحركة.
+- ترحيل شامل لكل `Color(0xFF...)` و`GoogleFonts.amiri` في `lib/` إلى `AppColors`/`AppText`، وإزالة حزمة `google_fonts` و`GoogleFonts.config.allowRuntimeFetching` نهائياً (كل الخطوط محلية).
+- إضافة الخطوط: `NotoNaskhArabic-Regular.ttf`, `NotoSansArabic-Regular.ttf`, `DroidKufi-Regular.ttf`, `DroidKufi-Bold.ttf` إلى `assets/fonts/` و`pubspec.yaml`.
+
+### تخصيص مستخدم + إعدادات مظهر عامة للمشرف (تُزامن لكل الأجهزة)
+- `appearance_models.dart`: توسيع `GlobalUiConfig` بحقول `themeMode`, `paletteIndex`, `accentIndex`, `fontFamily`, `fontScale`, `cornerStyle`, `reducedMotion`, `iconFrameIndex`, `forceAppearance` + `hasAppearanceOverride`؛ توسيع `UserUiPrefs` بنفس الحقول + `followGlobalAppearance`؛ إضافة `EffectiveAppearance.resolve(user, global)` لدمج تفضيل المستخدم مع إعداد المشرف.
+- `appearance_providers.dart`: `effectiveAppearanceProvider`، محدّثو المظهر للمستخدم، وتعديلات المستخدم اليدوية تُوقف متابعة المظهر العام.
+- `main.dart`: يحسب `EffectiveAppearance` ويطبّق اللوحة/الخط/الحواف/تقليل الحركة/`textScaler` على كل التطبيق.
+- شاشة `/appearance`: اختيار نمط الثيم، لوحة الألوان، لون التمييز، الخط، حجم الخط، شكل الحواف، إطار الأيقونة، تقليل الحركة، متابعة مظهر المشرف، ترتيب/إخفاء الأقسام.
+- لوحة التحكم: بطاقة «المظهر العام» كاملة ضمن تبويب الواجهة والأيقونات (صلاحية `manage_ui`) مع خيار إلزام الجميع (`forceAppearance`)، و`tools/sync_server.py` يتحقق من صحة كل حقول المظهر في `sanitize_ui_config`.
+
+### لوحة التحكم تدير كل محتوى التطبيق (23 قسماً) + شاشات ديناميكية
+- إضافة دوال بذر `defaultMaps()` لمصادر البيانات: `hadithDefaultCategoryMaps`, `hadithDefaultLibraryMaps`, `azkarDefaultCategoryMaps`, `azkarDefaultLibraryMaps`, `duaDefaultMaps`, `asmaAllahDefaultMaps`, `muhasabaDefaultMaps`, `zakatDefaultMaps`, `citiesDefaultMaps`, `recitersDefaultMaps`, `qiraatDefaultMaps`, `tafsirDefaultMaps`, `quranTrackerDefaultPlanMaps`.
+- توسيع `ContentState`/`ContentNotifier` بـ 13 مجموعة جديدة: `hadithCategories`, `hadithLibrary`, `azkarCategories`, `azkarLibrary`, `duas`, `asmaAllah`, `muhasaba`, `zakat`, `cities`, `reciters`, `qiraat`, `tafsirBooks`, `khatamPlans` مع تحميل/بذر/حفظ محلي، `saveItem`/`deleteItem`، ولقطات `replace` للمزامنة.
+- `tools/sync_server.py` و`sync_providers.dart`: إضافة المجموعات الجديدة إلى `LIBRARY_COLLECTIONS` والبذر التلقائي للسيرفرات القديمة عند أول مزامنة لحساب يملك `manage_content`.
+- تحديث الشاشات لتقرأ من `contentProvider` مع الاحتفاظ بالبيانات المضمّنة كاحتياط: `hadith_screen` (تصنيفات/مكتبة + المضافة)، `azkar_screen`، `dua_screen`، `asma_allah_screen`، `muhasaba_screen`، `zakat_screen` (مع نافذة تفاصيل الفروق)، `prayer_screen`/`qibla_screen` (المدن)، `quran_tracker_screen` (خطط الختمة)، `recitation_screen` (القراء)، `tafsir_screen` (كتب التفسير).
+- لوحة التحكم: تبويب المحتوى يعرض 23 قسماً مع أزرار إضافة/تعديل/حذف ونماذج حقول لكل مجموعة، وتحديث إحصائيات النظرة العامة لتعتمد على المحتوى الديناميكي.
+
+### أصوات التكرار والعدّ + أصوات الأذان الإضافية
+- توليد 6 نقرات WAV متناغمة (`tick_soft`, `tick_wood`, `tick_click`, `tick_bell`, `tick_drop`, `tick_deep`) في `assets/audio/tones/`.
+- اشتقاق 3 نسخ أذان من الأذان الأصلي CC0 (`adhan_aaqib.mp3`): `adhan_short.mp3` (مختصر)، `adhan_calm.mp3` (هادئ)، `adhan_clear.mp3` (واضح).
+- نسخ كل الملفات الجديدة إلى `android/app/src/main/res/raw/` و`ios/Runner/` وإضافة مراجعها إلى `ios/Runner.xcodeproj/project.pbxproj`.
+- `reminder_models.dart`: توسيع `ReminderSound.all` بالأصوات الجديدة + `adhanSounds`/`adhanIds`، وإضافة `CounterSound.all` و`byId`.
+- `widgets/counter_sound_picker.dart`: حفظ صوت العدّ (`siraaj_counter_sound_v1`) وتشغيل معاينة/نقرات، وربطه بشاشتي المسبحة (`tasbih_screen`) والأذكار (`azkar_list_widget`) مع زر تغيير الصوت.
+- شاشة التذكيرات تستخدم قائمة أصوات الأذان (4 نسخ + الصلاة على النبي).
+
+### الاختبارات والإصدار 2.2.0+13
+- اختبارات جديدة: `EffectiveAppearance` والإعداد العام للمظهر، أصوات الأذان الجديدة و`CounterSound`، بذر وCRUD المجموعات الجديدة (مدينة/دعاء/تصنيفات وأحاديث وأذكار...).
+- اختبار تكامل فعلي لخادم المزامنة: bootstrap، ظهور المجموعات الجديدة في `/api/state` العام، `replace`/`upsert` للمدن والأدعية و`uiConfig` بصلاحية المشرف، و401 للتوكن غير الصالح.
+- `flutter analyze`: 0 errors / 0 warnings (495 info/deprecation قديمة)؛ `flutter test`: 25/25 ناجحة.
+- رفع الإصدار إلى `2.2.0+13` في `pubspec.yaml` و`web/version.json` ونص الإصدار في الرئيسية.
+- بناء Web (`build/web/version.json` = 2.2.0 / 13) وAndroid APK (~81MB، versionName 2.2.0 / versionCode 13).
+- المخرجات وتحديث `releases/` وسطح المكتب وحذف نسخ `2.1.0+12`:
+  - `releases/Siraaj-2.2.0+13-android-release.apk` — SHA-256: `b63beaf0f16166c8cb3e4af22870c09042cb7736bb45e71376e09b8a43c7947f`.
+  - `releases/Siraaj-2.2.0+13-web.zip` — SHA-256: `e3c0646d2e438b441dd26aa6ee3e566779eb201b8eaa3320361b406641fdf87b`.
+  - `releases/Siraaj-2.2.0+13-source.zip` — SHA-256: `058c2adab74b0708962d02969975490781f3aadc4dd323d18d72a538d71e9346`.
+  - `/home/islam/Desktop/Siraaj-2.2.0+13-android-release.apk`.
+
+## 2026-12-27 — تحديث 2.1.0+12 (لوحة تحكم شاملة لكل المحتوى + فيديوهات + روابط قابلة للتعديل + مزامنة لكل الأجهزة)
+
+### دخول إلزامي للوحة التحكم في كل مرة
+- `DashboardGate` يطلب تسجيل الدخول من جديد في كل مرة تُفتح فيها لوحة التحكم، حتى لو كانت هناك جلسة محفوظة في الذاكرة/التخزين للمزامنة.
+- يُسمح بالدخول لحساب المشرف العام أو أي حساب أنشأه المشرف بدور لديه `dashboard.view` أو أي صلاحية إدارة؛ الحسابات بدون صلاحية تُرفض برسالة واضحة وتُسجَّل خروجها.
+- تسجيل الدخول المحلي يجلب توكن المزامنة في الخلفية مع إعادة محاولة عند تأخر تهيئة السيرفر (409) دون تعطيل الدخول المحلي أو الأوفلاين، ويُلغى التوكن إذا تغيّرت الجلسة أثناء الطلب.
+
+### لوحة تحكم شاملة لكل بيانات التطبيق
+- إضافة مجموعات محتوى جديدة قابلة للتعديل ومزامنة في `ContentNotifier`/`ContentState`: `books`, `lectures`, `podcasts`, `radio`, `stories`, `videos`, `contactLinks`؛ تُبذَر تلقائياً من البيانات المضمّنة عند أول تشغيل أو ترقية، وتُحفظ محلياً لكل مجموعة.
+- تبويب «المحتوى» يعرض الآن 10 أقسام مع أزرار إضافة/تعديل/حذف: الإعلانات، الأحاديث، الأذكار، الكتب (روابط القراءة/التحميل/الغلاف)، المحاضرات والبودكاست (صوت/فيديو/رابط خارجي)، الإذاعات (روابط البث والبديل)، القصص (نص/فيديو/صورة مصغرة)، الفيديوهات (رابط الفيديو والتصنيف والمدة)، وروابط التواصل (تعديل/حذف/إضافة روابط جديدة).
+- بطاقات «نظرة عامة» تعرض عدادات الكتب والمحاضرات والبودكاست والإذاعات والقصص والفيديوهات وروابط التواصل.
+- شاشات التطبيق تقرأ المحتوى من `contentProvider` بدلاً من القوائم الثابتة: المكتبة، المحاضرات، البودكاست، الإذاعة، القصص وتفاصيلها، صفحة التواصل.
+- دعم فتح الروابط الخارجية (YouTube/PDF/بث/روابط) عبر `lib/core/utils/link_launcher.dart` مع رسالة واضحة عند عدم توفر الإنترنت.
+- إضافة قسم «الفيديوهات» `/videos` (`lib/features/videos/`) إلى الرئيسية وكتالوج `kAppFeatures` وإعدادات التخصيص.
+- زر «قراءة الكتاب» و«تحميل» في صفحة الكتاب يفتحان الروابط القابلة للتعديل من لوحة التحكم، وعرض النص الإضافي للقصة إن وُجد.
+
+### مزامنة كل المحتوى لكل الأجهزة (بما فيها الأجهزة غير المسجّلة)
+- `tools/sync_server.py`: إضافة مجموعات المكتبة إلى `CONTENT_COLLECTIONS` وتخزينها في `sync_state.json`؛ `/api/state` العام يعرضها بدون توكن (بينما تبقى الكتابة محمية بتوكن وصلاحية `manage_content`).
+- دعم عملية `replace` لاستبدال قائمة كاملة (إضافة/تعديل/حذف مضمون)، مع الحفاظ على `None` للمجموعات غير الموجودة في ملفات الحالة القديمة (حتى تُرقّى تلقائياً عند أول مزامنة لحساب يملك `manage_content` دون الكتابة فوق البيانات المحلية).
+- `SyncController` يطبّق مجموعات المكتبة القادمة من السيرفر في كل الأجهزة حتى بدون تسجيل دخول، ويُهيّئ المجموعات الناقصة على السيرفرات القديمة تلقائياً؛ `SyncClient.fetchState` بعد انتهاء التوكن يعيد جلب الحالة العامة بدلاً من إيقاف تحديث المحتوى.
+- `AuthNotifier` يطبّق مجموعات المكتبة أيضاً فور تسجيل الدخول عبر السيرفر.
+
+### الاختبارات والتحقق
+- اختبارات جديدة في `test/auth_content_test.dart` (بذر كل مجموعات المكتبة، إضافة/تعديل/حذف فيديو وكتاب ومحاضرة ورابط تواصل، وتطبيق المحتوى البعيد مع الحفاظ على المحلي عند غياب المجموعة).
+- اختبار واجهة `DashboardGate` في `test/widget_test.dart`: يظل يطلب الدخول مع وجود جلسة محفوظة، ورفض الحسابات بدون صلاحية لوحة التحكم.
+- اختبار تكامل فعلي لخادم المزامنة: ترقية حالة قديمة بدون مكتبة، `replace` للكتب/الفيديوهات/الروابط، ظهورها في `/api/state` العام، الرفض لغير صاحب `manage_content`، و401 للتوكن غير الصالح.
+- `flutter analyze`: 0 errors / 0 warnings (باقي 489 info/deprecation قديمة).
+- `flutter test`: 24/24 ناجحة.
+
+### الإصدار 2.1.0+12
+- رفع الإصدار في `pubspec.yaml` و`ios/Flutter/Generated.xcconfig` إلى `2.1.0` / `12`، وتحديث نص الإصدار في إعدادات الرئيسية.
+- بناء Web (`flutter build web --release` — `version.json` = 2.1.0 / 12) وAndroid APK (`flutter build apk --release` — ~78MB).
+- تحديث `releases/`: `Siraaj-2.1.0+12-android-release.apk`، `Siraaj-2.1.0+12-web.zip`، `Siraaj-2.1.0+12-source.zip`، وحذف نسخ `2.0.0+11`، ونسخ APK إلى `/home/islam/Desktop/Siraaj-2.1.0+12-android-release.apk`.
+  - SHA-256: APK `dc2b4977a81fe20a089f9972a5c1b1cea7295e0bd2ce3911e347b35ef2890155`، Web `9b15af65aac3f84fa7bd1f6635942b8171227fd5700b2d972c5fc744e6c68331`، Source `7122163246e0817aca8bd7ebae36436a9bfdedacd1ba9dc65affb1fb69bcfdbd`.
+- تحديث `AGENTS.md` و`README.md` و`PLATFORMS.md` و`releases/README.md`.
+
 ## 2026-12-27 — تحديث 2.0.0+11 (المساعد الصوتي + المزامنة + التذكيرات + التخصيص + حساب super)
 
 ### حساب المشرف العام الجديد

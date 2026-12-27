@@ -46,13 +46,150 @@ class ReminderSound {
     ),
     ReminderSound(
       id: 'adhan',
-      label: 'الأذان',
+      label: 'الأذان الكامل (عقيق)',
       asset: 'assets/audio/adhan/adhan_aaqib.mp3',
       androidRaw: 'adhan',
     ),
+    ReminderSound(
+      id: 'adhan_short',
+      label: 'أذان مختصر',
+      asset: 'assets/audio/adhan/adhan_short.mp3',
+      androidRaw: 'adhan_short',
+    ),
+    ReminderSound(
+      id: 'adhan_calm',
+      label: 'أذان هادئ',
+      asset: 'assets/audio/adhan/adhan_calm.mp3',
+      androidRaw: 'adhan_calm',
+    ),
+    ReminderSound(
+      id: 'adhan_clear',
+      label: 'أذان واضح',
+      asset: 'assets/audio/adhan/adhan_clear.mp3',
+      androidRaw: 'adhan_clear',
+    ),
+    ReminderSound(
+      id: 'tick_soft',
+      label: 'نقرة ناعمة',
+      asset: 'assets/audio/tones/tick_soft.wav',
+      androidRaw: 'tick_soft',
+    ),
+    ReminderSound(
+      id: 'tick_wood',
+      label: 'نقرة خشبية',
+      asset: 'assets/audio/tones/tick_wood.wav',
+      androidRaw: 'tick_wood',
+    ),
+    ReminderSound(
+      id: 'tick_click',
+      label: 'نقرة سريعة',
+      asset: 'assets/audio/tones/tick_click.wav',
+      androidRaw: 'tick_click',
+    ),
+    ReminderSound(
+      id: 'tick_bell',
+      label: 'جرس لطيف',
+      asset: 'assets/audio/tones/tick_bell.wav',
+      androidRaw: 'tick_bell',
+    ),
+    ReminderSound(
+      id: 'tick_drop',
+      label: 'قطرة ماء',
+      asset: 'assets/audio/tones/tick_drop.wav',
+      androidRaw: 'tick_drop',
+    ),
+    ReminderSound(
+      id: 'tick_deep',
+      label: 'نبضة عميقة',
+      asset: 'assets/audio/tones/tick_deep.wav',
+      androidRaw: 'tick_deep',
+    ),
   ];
 
+  static const List<String> adhanIds = [
+    'adhan',
+    'adhan_short',
+    'adhan_calm',
+    'adhan_clear',
+    'salawat_voice',
+  ];
+
+  static List<ReminderSound> get adhanSounds =>
+      all.where((s) => adhanIds.contains(s.id)).toList();
+
   static ReminderSound byId(String? id) {
+    for (final sound in all) {
+      if (sound.id == id) return sound;
+    }
+    return all.first;
+  }
+}
+
+/// Short selectable sounds played while counting tasbih/azkar.
+class CounterSound {
+  final String id;
+  final String label;
+  final String asset;
+  final String? androidRaw;
+
+  const CounterSound({
+    required this.id,
+    required this.label,
+    required this.asset,
+    this.androidRaw,
+  });
+
+  static const List<CounterSound> all = [
+    CounterSound(
+      id: 'tick_soft',
+      label: 'نقرة ناعمة',
+      asset: 'assets/audio/tones/tick_soft.wav',
+      androidRaw: 'tick_soft',
+    ),
+    CounterSound(
+      id: 'tick_wood',
+      label: 'نقرة خشبية',
+      asset: 'assets/audio/tones/tick_wood.wav',
+      androidRaw: 'tick_wood',
+    ),
+    CounterSound(
+      id: 'tick_click',
+      label: 'نقرة سريعة',
+      asset: 'assets/audio/tones/tick_click.wav',
+      androidRaw: 'tick_click',
+    ),
+    CounterSound(
+      id: 'tick_bell',
+      label: 'جرس لطيف',
+      asset: 'assets/audio/tones/tick_bell.wav',
+      androidRaw: 'tick_bell',
+    ),
+    CounterSound(
+      id: 'tick_drop',
+      label: 'قطرة ماء',
+      asset: 'assets/audio/tones/tick_drop.wav',
+      androidRaw: 'tick_drop',
+    ),
+    CounterSound(
+      id: 'tick_deep',
+      label: 'نبضة عميقة',
+      asset: 'assets/audio/tones/tick_deep.wav',
+      androidRaw: 'tick_deep',
+    ),
+    CounterSound(
+      id: 'chime_soft',
+      label: 'نغمة هادئة',
+      asset: 'assets/audio/tones/chime_soft.wav',
+      androidRaw: 'chime_soft',
+    ),
+    CounterSound(
+      id: 'none',
+      label: 'بدون صوت',
+      asset: '',
+    ),
+  ];
+
+  static CounterSound byId(String? id) {
     for (final sound in all) {
       if (sound.id == id) return sound;
     }

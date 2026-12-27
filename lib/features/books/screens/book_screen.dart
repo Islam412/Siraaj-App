@@ -1,35 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/utils/link_launcher.dart';
 import '../data/book_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class BookScreen extends StatefulWidget {
+class BookScreen extends ConsumerStatefulWidget {
   const BookScreen({super.key});
 
   @override
-  State<BookScreen> createState() => _BookScreenState();
+  ConsumerState<BookScreen> createState() => _BookScreenState();
 }
 
-class _BookScreenState extends State<BookScreen> {
+class _BookScreenState extends ConsumerState<BookScreen> {
   BookCategory _selectedCategory = BookCategory.tafsir;
 
   Color _categoryColor(BookCategory category) {
     switch (category) {
       case BookCategory.tafsir:
-        return const Color(0xFF2E7D32);
+        return AppColors.success;
       case BookCategory.aqeedah:
-        return const Color(0xFF1565A8);
+        return AppColors.primary;
       case BookCategory.faith:
-        return const Color(0xFF7B1FA2);
+        return AppColors.primaryLight;
       case BookCategory.qiyamah:
-        return const Color(0xFFE38B00);
+        return AppColors.warning;
       case BookCategory.children:
-        return const Color(0xFFD81B60);
+        return AppColors.danger;
       case BookCategory.hadith:
-        return const Color(0xFF6D4C41);
+        return AppColors.accentDark;
       case BookCategory.general:
-        return const Color(0xFF546E7A);
+        return AppColors.muted;
     }
   }
 
@@ -43,11 +47,15 @@ class _BookScreenState extends State<BookScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBar = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    const gold = Color(0xFFB8922A);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final appBar = isDark ? AppColors.appBar : AppColors.primary;
+    final gold = AppColors.accent;
     final categories = BookCategory.values;
-    final books = BookData.getBooksByCategory(_selectedCategory);
+    final content = ref.watch(contentProvider);
+    final books = content.books
+        .map(Book.fromMap)
+        .where((b) => b.category == _selectedCategory)
+        .toList();
 
     return Scaffold(
       backgroundColor: bg,
@@ -56,9 +64,9 @@ class _BookScreenState extends State<BookScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.auto_stories_rounded,
-          iconColor: Color(0xFFD4AC4E),
+          iconColor: AppColors.accentLight,
           title: 'المكتبة',
         ),
       ),
@@ -81,16 +89,15 @@ class _BookScreenState extends State<BookScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.offline_pin_rounded,
-                        color: gold, size: 19),
+                    Icon(Icons.offline_pin_rounded, color: gold, size: 19),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'مكتبة تعمل بالكامل بدون إنترنت — تصفح الكتب وتعرّف على محتواها.',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 13,
                           color:
-                              isDark ? Colors.white : const Color(0xFF333333),
+                              isDark ? Colors.white : AppColors.muted,
                         ),
                       ),
                     ),
@@ -119,11 +126,11 @@ class _BookScreenState extends State<BookScreen> {
                           BookData.getCategoryName(category),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(fontSize: 13),
+                          style: AppText.amiri(fontSize: 13),
                         ),
                         selected: selected,
                         selectedColor: gold,
-                        labelStyle: GoogleFonts.amiri(
+                        labelStyle: AppText.amiri(
                           fontSize: 13,
                           color: selected
                               ? Colors.white
@@ -132,7 +139,7 @@ class _BookScreenState extends State<BookScreen> {
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? const Color(0xFF132033) : Colors.white,
+                            isDark ? AppColors.surface : Colors.white,
                         side: BorderSide(
                           color: selected
                               ? gold
@@ -186,9 +193,9 @@ class _BookScreenState extends State<BookScreen> {
   }
 
   Widget _buildBookCard(BuildContext context, Book book, bool isDark) {
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     final color = _categoryColor(book.category);
     return Material(
       color: surface,
@@ -202,7 +209,7 @@ class _BookScreenState extends State<BookScreen> {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE1E7EF),
+                  : AppColors.border,
             ),
           ),
           child: Column(
@@ -245,7 +252,7 @@ class _BookScreenState extends State<BookScreen> {
                           ),
                           child: Text(
                             BookData.getCategoryName(book.category),
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                                 fontSize: 10.5,
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold),
@@ -265,7 +272,7 @@ class _BookScreenState extends State<BookScreen> {
                       book.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color: text),
@@ -275,7 +282,7 @@ class _BookScreenState extends State<BookScreen> {
                       '${book.author} · ${book.pages} صفحة',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 11.5, color: muted),
+                      style: AppText.amiri(fontSize: 11.5, color: muted),
                     ),
                     const SizedBox(height: 8),
                     Container(
@@ -290,7 +297,7 @@ class _BookScreenState extends State<BookScreen> {
                         'عرض الكتاب أوفلاين',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.white : color,
@@ -316,22 +323,22 @@ class BookReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor:
-            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+            isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         centerTitle: true,
         title: Text(
           book.title,
           maxLines: 1,
-          style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold),
+          style: AppText.amiri(fontSize: 18, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
       ),
@@ -345,10 +352,10 @@ class BookReaderScreen extends StatelessWidget {
                 height: Responsive.width(context) < 360 ? 120 : 150,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF1E3A5F), Color(0xFF0E2A3F)],
+                    colors: [AppColors.appBar, AppColors.primaryDark],
                   ),
                 ),
                 child: Center(
@@ -356,10 +363,8 @@ class BookReaderScreen extends StatelessWidget {
                     'assets/icons/books.png',
                     width: 76,
                     height: 76,
-                    errorBuilder: (_, __, ___) => const Icon(
-                        Icons.menu_book_rounded,
-                        size: 58,
-                        color: gold),
+                    errorBuilder: (_, __, ___) => Icon(
+                        Icons.menu_book_rounded, size: 58, color: gold),
                   ),
                 ),
               ),
@@ -372,7 +377,7 @@ class BookReaderScreen extends StatelessWidget {
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.08)
-                        : const Color(0xFFE1E7EF),
+                        : AppColors.border,
                   ),
                 ),
                 child: Column(
@@ -380,7 +385,7 @@ class BookReaderScreen extends StatelessWidget {
                   children: [
                     Text(
                       book.title,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: text),
@@ -388,7 +393,7 @@ class BookReaderScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       book.author,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 15,
                           color: gold,
                           fontWeight: FontWeight.bold),
@@ -400,7 +405,7 @@ class BookReaderScreen extends StatelessWidget {
                       children: [
                         _chip(BookData.getCategoryName(book.category), gold,
                             isDark),
-                        _chip('${book.pages} صفحة', const Color(0xFF1565A8),
+                        _chip('${book.pages} صفحة', AppColors.primary,
                             isDark),
                         _chip('يعمل بدون إنترنت', Colors.green, isDark),
                       ],
@@ -408,9 +413,49 @@ class BookReaderScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       book.description,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 15.5, color: text, height: 1.8),
                     ),
+                    if (book.pdfUrl.trim().isNotEmpty ||
+                        book.downloadUrl.trim().isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (book.pdfUrl.trim().isNotEmpty)
+                            ElevatedButton.icon(
+                              onPressed: () => _openBookLink(
+                                context,
+                                book.pdfUrl,
+                                label: 'فتح الكتاب',
+                              ),
+                              icon: const Icon(Icons.menu_book_rounded,
+                                  size: 18),
+                              label: const Text('قراءة الكتاب'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          if (book.downloadUrl.trim().isNotEmpty)
+                            OutlinedButton.icon(
+                              onPressed: () => _openBookLink(
+                                context,
+                                book.downloadUrl,
+                                label: 'تحميل الكتاب',
+                              ),
+                              icon: const Icon(Icons.download_rounded,
+                                  size: 18),
+                              label: const Text('تحميل'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: gold,
+                                side: BorderSide(color: gold),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -421,14 +466,13 @@ class BookReaderScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline_rounded,
-                              color: gold, size: 18),
+                          Icon(Icons.info_outline_rounded, color: gold, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'هذه الصفحة تعمل بالكامل بدون إنترنت وتعرض بيانات الكتاب ووصفه. '
-                              'محتوى الكتب الكاملة يمكن إضافته لاحقاً إلى مجلد assets/data داخل التطبيق.',
-                              style: GoogleFonts.amiri(
+                              'تفاصيل الكتاب محفوظة على الجهاز وتظهر بدون إنترنت. '
+                              'روابط القراءة والتحميل يمكن أن تحتاج اتصالاً بالإنترنت.',
+                              style: AppText.amiri(
                                   fontSize: 12.5, color: muted, height: 1.6),
                             ),
                           ),
@@ -445,6 +489,21 @@ class BookReaderScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _openBookLink(
+    BuildContext context,
+    String url, {
+    required String label,
+  }) async {
+    final opened = await openExternalLink(url);
+    if (!context.mounted || opened) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('تعذر فتح رابط $label — قد تحتاج اتصالاً بالإنترنت'),
+        backgroundColor: AppColors.accent,
+      ),
+    );
+  }
+
   Widget _chip(String label, Color color, bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -455,7 +514,7 @@ class BookReaderScreen extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white : color,

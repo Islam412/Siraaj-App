@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_models.dart';
 import '../../../core/auth/auth_providers.dart';
 import '../../../core/content/content_providers.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/ui/appearance_models.dart';
 import '../../../core/ui/appearance_providers.dart';
 import '../../azkar/data/azkar_data.dart';
 import '../../hadith/data/hadith_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class _AdminPalette {
   final bool isDark;
@@ -38,13 +38,13 @@ class _AdminPalette {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _AdminPalette(
       isDark: isDark,
-      bg: isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8),
-      surface: isDark ? const Color(0xFF132033) : Colors.white,
-      text: isDark ? Colors.white : const Color(0xFF1A1A1A),
-      muted: isDark ? Colors.white70 : const Color(0xFF5A5A5A),
-      appBar: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
-      gold: const Color(0xFFB8922A),
-      blue: const Color(0xFF1565A8),
+      bg: isDark ? AppColors.background : AppColors.background,
+      surface: isDark ? AppColors.surface : Colors.white,
+      text: isDark ? Colors.white : AppColors.text,
+      muted: isDark ? Colors.white70 : AppColors.muted,
+      appBar: isDark ? AppColors.appBar : AppColors.primary,
+      gold: AppColors.accent,
+      blue: AppColors.primary,
     );
   }
 }
@@ -120,17 +120,17 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           actions: [
             IconButton(
               tooltip: 'المزامنة والحالة',
-              icon: const Icon(Icons.sync_rounded, color: Color(0xFFD4AC4E)),
+              icon: Icon(Icons.sync_rounded, color: AppColors.accentLight),
               onPressed: () => context.push('/sync'),
             ),
             IconButton(
               tooltip: p.isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
               icon: Icon(
                 p.isDark ? Icons.light_mode : Icons.dark_mode,
-                color: const Color(0xFFD4AC4E),
+                color: AppColors.accentLight,
               ),
               onPressed: () =>
-                  ref.read(themeModeProvider.notifier).toggleTheme(),
+                  ref.read(userUiPrefsProvider.notifier).toggleTheme(),
             ),
             IconButton(
               tooltip: 'تسجيل الخروج من لوحة التحكم',
@@ -143,13 +143,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            indicatorColor: const Color(0xFFD4AC4E),
+            indicatorColor: AppColors.accentLight,
             indicatorWeight: 3,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             labelStyle:
-                GoogleFonts.amiri(fontSize: 14.5, fontWeight: FontWeight.bold),
-            unselectedLabelStyle: GoogleFonts.amiri(fontSize: 14),
+                AppText.amiri(fontSize: 14.5, fontWeight: FontWeight.bold),
+            unselectedLabelStyle: AppText.amiri(fontSize: 14),
             tabs: tabs
                 .map(
                   (t) => Tab(
@@ -190,7 +190,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: p.text,
@@ -200,7 +200,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 13.5, color: p.muted, height: 1.5),
                   ),
                 ],
@@ -231,7 +231,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         border: Border.all(
           color: p.isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : const Color(0xFFE2E6ED),
+              : AppColors.border,
         ),
       ),
       child: child,
@@ -242,7 +242,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.amiri(fontSize: 15)),
+        content: Text(message, style: AppText.amiri(fontSize: 15)),
         backgroundColor: error ? Colors.red.shade700 : Colors.green.shade700,
         behavior: SnackBarBehavior.floating,
       ),
@@ -263,11 +263,20 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final role = auth.currentRole ?? AppRole.regularRole();
     final contentCount = content.announcements.length +
         content.hadiths.length +
-        content.azkar.length;
-    final builtInHadiths =
-        HadithData.categories.fold<int>(0, (sum, c) => sum + c.hadiths.length);
-    final builtInAzkar =
-        AzkarData.categories.fold<int>(0, (sum, c) => sum + c.azkar.length);
+        content.azkar.length +
+        content.libraryCount;
+    final hadithCategoryCount = content.loaded
+        ? content.hadithCategories.length
+        : HadithData.categories.length;
+    final builtInHadiths = content.loaded
+        ? content.hadithLibrary.length
+        : HadithData.categories.fold<int>(0, (sum, c) => sum + c.hadiths.length);
+    final azkarCategoryCount = content.loaded
+        ? content.azkarCategories.length
+        : AzkarData.categories.length;
+    final builtInAzkar = content.loaded
+        ? content.azkarLibrary.length
+        : AzkarData.categories.fold<int>(0, (sum, c) => sum + c.azkar.length);
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
@@ -281,8 +290,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: p.isDark
-                  ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
-                  : const [Color(0xFF1565A8), Color(0xFF2B86D1)],
+                  ? [AppColors.appBar, AppColors.primaryDark]
+                  : [AppColors.primary, AppColors.primaryLight],
             ),
           ),
           child: Row(
@@ -299,7 +308,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   (user?.displayName.isNotEmpty ?? false)
                       ? user!.displayName.characters.first
                       : 'م',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -313,7 +322,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   children: [
                     Text(
                       'أهلاً ${user?.displayName ?? 'بك'}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -322,9 +331,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     ),
                     Text(
                       'دورك الحالي: ${role.name}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 13.5,
-                        color: const Color(0xFFF1DBA8),
+                        color: AppColors.accentSoft,
                       ),
                     ),
                   ],
@@ -394,14 +403,56 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   Colors.pink
                 ),
                 (
-                  'إجمالي المضاف',
+                  'إجمالي المحتوى',
                   '$contentCount',
                   Icons.add_box_rounded,
                   Colors.indigo
                 ),
                 (
+                  'الكتب',
+                  '${content.books.length}',
+                  Icons.auto_stories_rounded,
+                  p.gold
+                ),
+                (
+                  'المحاضرات',
+                  '${content.lectures.length}',
+                  Icons.school_rounded,
+                  p.blue
+                ),
+                (
+                  'البودكاست',
+                  '${content.podcasts.length}',
+                  Icons.podcasts_rounded,
+                  Colors.purple
+                ),
+                (
+                  'الإذاعات',
+                  '${content.radio.length}',
+                  Icons.radio_rounded,
+                  Colors.teal
+                ),
+                (
+                  'القصص',
+                  '${content.stories.length}',
+                  Icons.auto_stories,
+                  Colors.deepOrange
+                ),
+                (
+                  'الفيديوهات',
+                  '${content.videos.length}',
+                  Icons.ondemand_video_rounded,
+                  Colors.red
+                ),
+                (
+                  'روابط التواصل',
+                  '${content.contactLinks.length}',
+                  Icons.link_rounded,
+                  Colors.blueGrey
+                ),
+                (
                   'أقسام الأحاديث',
-                  '${HadithData.categories.length}',
+                  '$hadithCategoryCount',
                   Icons.category_rounded,
                   p.blue
                 ),
@@ -413,7 +464,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ),
                 (
                   'أقسام الأذكار',
-                  '${AzkarData.categories.length}',
+                  '$azkarCategoryCount',
                   Icons.grid_view_rounded,
                   p.blue
                 ),
@@ -438,7 +489,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         border: Border.all(
                           color: p.isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : const Color(0xFFE2E6ED),
+                              : AppColors.border,
                         ),
                       ),
                       child: Column(
@@ -448,7 +499,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           const SizedBox(height: 8),
                           Text(
                             it.$2,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 25,
                               fontWeight: FontWeight.bold,
                               color: p.text,
@@ -457,7 +508,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           Text(
                             it.$1,
                             style:
-                                GoogleFonts.amiri(fontSize: 13, color: p.muted),
+                                AppText.amiri(fontSize: 13, color: p.muted),
                           ),
                         ],
                       ),
@@ -490,12 +541,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   border: Border.all(
                     color: p.isDark
                         ? Colors.white.withValues(alpha: 0.08)
-                        : const Color(0xFFE2E6ED),
+                        : AppColors.border,
                   ),
                 ),
                 child: Text(
                   '${r.name} · ${r.permissions.length} صلاحية · $count مستخدم',
-                  style: GoogleFonts.amiri(fontSize: 12.5, color: p.text),
+                  style: AppText.amiri(fontSize: 12.5, color: p.text),
                 ),
               );
             }).toList(),
@@ -515,12 +566,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Row(
               children: [
-                const Icon(Icons.visibility_rounded, color: Color(0xFF1565A8)),
+                Icon(Icons.visibility_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'عدد صلاحيات المشاهدة الأساسية: ${Permissions.viewOnlyKeys.length} صلاحية',
-                    style: GoogleFonts.amiri(fontSize: 14.5, color: p.text),
+                    style: AppText.amiri(fontSize: 14.5, color: p.text),
                   ),
                 ),
               ],
@@ -534,13 +585,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               p,
               child: Row(
                 children: [
-                  const Icon(Icons.person_add_alt_1_rounded,
-                      color: Color(0xFF2E7D32)),
+                  Icon(Icons.person_add_alt_1_rounded,
+                      color: AppColors.success),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'التسجيل الذاتي مفعّل: أي زائر يمكنه إنشاء حساب عادي بصلاحيات مشاهدة فقط.',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13.5, color: p.muted, height: 1.5),
                     ),
                   ),
@@ -576,7 +627,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             onPressed: () => _openUserDialog(context),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: Text('إضافة',
-                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+                style: AppText.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
               foregroundColor: Colors.white,
@@ -609,7 +660,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                                   : u.username)
                               .characters
                               .first,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontWeight: FontWeight.bold,
                             color: p.isDark ? Colors.white : p.blue,
                           ),
@@ -628,7 +679,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                                         ? u.displayName
                                         : u.username,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                       color: p.text,
@@ -643,7 +694,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                             ),
                             Text(
                               '@${u.username}${u.email.isNotEmpty ? ' · ${u.email}' : ''}',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: 12.5, color: p.muted),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -694,7 +745,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
       child: Text(
         text,
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: p.isDark ? Colors.white : color,
@@ -754,21 +805,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         title: Text('حذف المستخدم',
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text(
           'هل تريد حذف الحساب @${user.username} نهائياً؟',
-          style: GoogleFonts.amiri(fontSize: 15),
+          style: AppText.amiri(fontSize: 15),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: GoogleFonts.amiri()),
+            child: Text('إلغاء', style: AppText.amiri()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
@@ -801,7 +852,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             onPressed: () => _openRoleDialog(context, role: null),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: Text('دور جديد',
-                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+                style: AppText.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
               foregroundColor: Colors.white,
@@ -850,7 +901,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                                   child: Text(
                                     role.name,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                       color: p.text,
@@ -867,7 +918,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               role.description.isEmpty
                                   ? 'بدون وصف'
                                   : role.description,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: 12.5, color: p.muted),
                             ),
                           ],
@@ -939,21 +990,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         title: Text('حذف الدور',
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text(
           'سيتم حذف دور "${role.name}" ونقل أي مستخدمين عليه إلى دور "مستخدم عادي".',
-          style: GoogleFonts.amiri(fontSize: 15, height: 1.6),
+          style: AppText.amiri(fontSize: 15, height: 1.6),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: GoogleFonts.amiri()),
+            child: Text('إلغاء', style: AppText.amiri()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
@@ -978,13 +1029,93 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final labels = [
       'الإعلانات والتذكيرات',
       'الأحاديث المضافة',
-      'الأذكار المضافة'
+      'الأذكار المضافة',
+      'الكتب',
+      'المحاضرات',
+      'البودكاست',
+      'الإذاعات',
+      'القصص',
+      'الفيديوهات',
+      'روابط التواصل',
+      'تصنيفات الأحاديث',
+      'مكتبة الأحاديث',
+      'تصنيفات الأذكار',
+      'مكتبة الأذكار',
+      'الأدعية',
+      'أسماء الله الحسنى',
+      'المحاسبة',
+      'الزكاة والصدقات',
+      'المدن والمواقيت',
+      'القراء',
+      'القراءات',
+      'كتب التفسير',
+      'خطط الختمة',
     ];
-    int countFor(int index) => index == 0
-        ? content.announcements.length
-        : index == 1
-            ? content.hadiths.length
-            : content.azkar.length;
+    const collections = <String?>[
+      null,
+      null,
+      null,
+      'books',
+      'lectures',
+      'podcasts',
+      'radio',
+      'stories',
+      'videos',
+      'contactLinks',
+      'hadithCategories',
+      'hadithLibrary',
+      'azkarCategories',
+      'azkarLibrary',
+      'duas',
+      'asmaAllah',
+      'muhasaba',
+      'zakat',
+      'cities',
+      'reciters',
+      'qiraat',
+      'tafsirBooks',
+      'khatamPlans',
+    ];
+    if (_contentSection < 0 || _contentSection >= labels.length) {
+      _contentSection = 0;
+    }
+    int countFor(int index) {
+      final collection = collections[index];
+      if (collection == null) {
+        return index == 0
+            ? content.announcements.length
+            : index == 1
+                ? content.hadiths.length
+                : content.azkar.length;
+      }
+      return content.itemsFor(collection).length;
+    }
+
+    const addLabels = [
+      'إضافة إعلان / تذكير',
+      'إضافة حديث',
+      'إضافة ذكر',
+      'إضافة كتاب',
+      'إضافة محاضرة',
+      'إضافة بودكاست',
+      'إضافة إذاعة',
+      'إضافة قصة',
+      'إضافة فيديو',
+      'إضافة رابط تواصل',
+      'إضافة تصنيف أحاديث',
+      'إضافة حديث للمكتبة',
+      'إضافة تصنيف أذكار',
+      'إضافة ذكر للمكتبة',
+      'إضافة دعاء',
+      'إضافة اسم من أسماء الله',
+      'إضافة سؤال محاسبة',
+      'إضافة محتوى زكاة/صدقة',
+      'إضافة مدينة',
+      'إضافة قارئ',
+      'إضافة قراءة',
+      'إضافة كتاب تفسير',
+      'إضافة خطة ختمة',
+    ];
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
@@ -994,7 +1125,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           p: p,
           title: 'إدارة المحتوى',
           subtitle:
-              'أضف أو احذف محتوى يظهر فوراً للمستخدمين داخل التطبيق (بدون إنترنت).',
+              'تحكم كامل في كل بيانات التطبيق: الإعلانات والأحاديث والأذكار والأدعية وأسماء الله والمحاسبة والزكاة والكتب والمحاضرات والبودكاست والإذاعات والقصص والفيديوهات والقراء والتفسير والمدن وخطط الختمة. أضف أو عدّل أو احذف المحتوى، وتظهر التغييرات فوراً لكل الأجهزة (وتعمل بدون إنترنت).',
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
@@ -1020,12 +1151,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           ? p.blue
                           : (p.isDark
                               ? Colors.white.withValues(alpha: 0.10)
-                              : const Color(0xFFDDE2EA)),
+                              : AppColors.border),
                     ),
                   ),
                   child: Text(
                     '${labels[i]} (${countFor(i)})',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 13.5,
                       fontWeight:
                           selected ? FontWeight.bold : FontWeight.normal,
@@ -1042,15 +1173,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: ElevatedButton.icon(
-              onPressed: () => _openContentDialog(context),
+              onPressed: () {
+                final collection = collections[_contentSection];
+                if (collection == null) {
+                  _openContentDialog(context);
+                } else {
+                  _openLibraryDialog(context, collection);
+                }
+              },
               icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(
-                _contentSection == 0
-                    ? 'إضافة إعلان / تذكير'
-                    : _contentSection == 1
-                        ? 'إضافة حديث'
-                        : 'إضافة ذكر',
-                style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                addLabels[_contentSection],
+                style: AppText.amiri(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: p.blue,
@@ -1067,8 +1201,16 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           ..._buildAnnouncementList(context, content, p)
         else if (_contentSection == 1)
           ..._buildCustomHadithList(context, content, p)
+        else if (_contentSection == 2)
+          ..._buildCustomZikrList(context, content, p)
         else
-          ..._buildCustomZikrList(context, content, p),
+          ..._buildLibraryList(
+            context,
+            content,
+            p,
+            collections[_contentSection]!,
+            labels[_contentSection],
+          ),
       ],
     );
   }
@@ -1086,7 +1228,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Text(
               'لا توجد إعلانات مضافة بعد. أضف تذكيراً ليظهر في الصفحة الرئيسية.',
-              style: GoogleFonts.amiri(fontSize: 14, color: p.muted),
+              style: AppText.amiri(fontSize: 14, color: p.muted),
             ),
           ),
         ),
@@ -1109,7 +1251,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   children: [
                     Text(
                       a['title'] ?? '',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: p.text,
@@ -1118,7 +1260,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     const SizedBox(height: 3),
                     Text(
                       a['body'] ?? '',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                   ],
@@ -1129,8 +1271,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined,
-                        color: Color(0xFF1565A8)),
+                    icon: Icon(Icons.edit_outlined,
+                        color: AppColors.primary),
                     onPressed: () => _openContentDialog(context, existing: a),
                   ),
                   IconButton(
@@ -1165,7 +1307,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Text(
               'لا توجد أحاديث مضافة. الأحاديث المضافة تظهر داخل شاشة الأحاديث النبوية.',
-              style: GoogleFonts.amiri(fontSize: 14, color: p.muted),
+              style: AppText.amiri(fontSize: 14, color: p.muted),
             ),
           ),
         ),
@@ -1180,7 +1322,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.menu_book_rounded, color: Color(0xFFB8922A)),
+              Icon(Icons.menu_book_rounded, color: AppColors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1189,7 +1331,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     if ((h['title'] ?? '').isNotEmpty)
                       Text(
                         h['title']!,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
                           color: p.text,
@@ -1199,13 +1341,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       h['text'] ?? '',
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${h['narrator'] ?? ''} · ${h['source'] ?? ''}',
-                      style: GoogleFonts.amiri(fontSize: 12, color: p.gold),
+                      style: AppText.amiri(fontSize: 12, color: p.gold),
                     ),
                   ],
                 ),
@@ -1215,8 +1357,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined,
-                        color: Color(0xFF1565A8)),
+                    icon: Icon(Icons.edit_outlined,
+                        color: AppColors.primary),
                     onPressed: () => _openContentDialog(context, existing: h),
                   ),
                   IconButton(
@@ -1251,7 +1393,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Text(
               'لا توجد أذكار مضافة. الذكر المضاف يظهر في شاشة أذكار اليوم ضمن "أذكار مضافة".',
-              style: GoogleFonts.amiri(fontSize: 14, color: p.muted),
+              style: AppText.amiri(fontSize: 14, color: p.muted),
             ),
           ),
         ),
@@ -1266,7 +1408,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.auto_awesome, color: Color(0xFFB8922A)),
+              Icon(Icons.auto_awesome, color: AppColors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1274,7 +1416,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   children: [
                     Text(
                       '${z['text'] ?? ''} (${z['count'] ?? '1'} مرات)',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 15.5,
                         fontWeight: FontWeight.bold,
                         color: p.text,
@@ -1285,7 +1427,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       z['arabic'] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13.5, color: p.muted, height: 1.55),
                     ),
                   ],
@@ -1296,8 +1438,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   IconButton(
                     tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined,
-                        color: Color(0xFF1565A8)),
+                    icon: Icon(Icons.edit_outlined,
+                        color: AppColors.primary),
                     onPressed: () => _openContentDialog(context, existing: z),
                   ),
                   IconButton(
@@ -1319,6 +1461,582 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     }).toList();
   }
 
+  IconData _libraryIcon(String collection) {
+    switch (collection) {
+      case 'books':
+        return Icons.auto_stories_rounded;
+      case 'lectures':
+        return Icons.school_rounded;
+      case 'podcasts':
+        return Icons.podcasts_rounded;
+      case 'radio':
+        return Icons.radio_rounded;
+      case 'stories':
+        return Icons.auto_stories;
+      case 'videos':
+        return Icons.ondemand_video_rounded;
+      case 'contactLinks':
+        return Icons.link_rounded;
+      case 'hadithCategories':
+        return Icons.category_rounded;
+      case 'hadithLibrary':
+        return Icons.menu_book_rounded;
+      case 'azkarCategories':
+        return Icons.label_rounded;
+      case 'azkarLibrary':
+        return Icons.spa_rounded;
+      case 'duas':
+        return Icons.volunteer_activism_rounded;
+      case 'asmaAllah':
+        return Icons.auto_awesome_rounded;
+      case 'muhasaba':
+        return Icons.psychology_alt_rounded;
+      case 'zakat':
+        return Icons.savings_rounded;
+      case 'cities':
+        return Icons.location_city_rounded;
+      case 'reciters':
+        return Icons.record_voice_over_rounded;
+      case 'qiraat':
+        return Icons.library_music_rounded;
+      case 'tafsirBooks':
+        return Icons.menu_book_rounded;
+      case 'khatamPlans':
+        return Icons.event_note_rounded;
+      default:
+        return Icons.library_books_rounded;
+    }
+  }
+
+  String _libraryTitle(String collection, Map<String, String> item) {
+    if (collection == 'radio') return item['name'] ?? '';
+    if (collection == 'reciters') return item['name'] ?? '';
+    if (collection == 'cities') return item['name'] ?? '';
+    if (collection == 'qiraat') return item['name'] ?? '';
+    if (collection == 'asmaAllah') {
+      return '${item['number'] ?? ''} - ${item['name'] ?? ''}';
+    }
+    if (collection == 'muhasaba') return item['question'] ?? '';
+    if (collection == 'hadithLibrary') return item['category'] ?? '';
+    if (collection == 'azkarLibrary') return item['category'] ?? '';
+    return item['title'] ?? item['name'] ?? item['text'] ?? '';
+  }
+
+  String _librarySubtitle(String collection, Map<String, String> item) {
+    switch (collection) {
+      case 'books':
+        return '${item['author'] ?? ''} · ${item['category'] ?? ''} · ${item['pages'] ?? '0'} صفحة';
+      case 'lectures':
+      case 'podcasts':
+        return '${item['speaker'] ?? ''} · ${item['category'] ?? ''} · ${item['type'] ?? 'audio'} · ${item['mediaUrl'] ?? ''}';
+      case 'radio':
+        return '${item['country'] ?? ''} · ${item['city'] ?? ''} · ${item['streamUrl'] ?? ''}${(item['assetPath'] ?? '').trim().isNotEmpty ? ' · ${item['assetPath']}' : ''}';
+      case 'stories':
+        return '${item['category'] ?? ''} · ${item['type'] ?? 'text'}${(item['videoUrl'] ?? '').trim().isNotEmpty ? ' · ${item['videoUrl']}' : ''}';
+      case 'videos':
+        return '${item['category'] ?? ''} · ${item['url'] ?? ''}';
+      case 'contactLinks':
+        return '${item['value'] ?? ''} · ${item['url'] ?? ''}';
+      case 'hadithCategories':
+        return '${item['icon'] ?? ''} · ${item['color'] ?? ''}';
+      case 'hadithLibrary':
+        return '${item['text'] ?? ''} · ${item['source'] ?? ''}';
+      case 'azkarCategories':
+        return '${item['icon'] ?? ''}';
+      case 'azkarLibrary':
+        return '${item['text'] ?? ''} · ${item['count'] ?? '1'} مرة';
+      case 'duas':
+        return '${item['category'] ?? ''} · ${item['source'] ?? ''}';
+      case 'asmaAllah':
+        return item['meaning'] ?? '';
+      case 'muhasaba':
+        return '${item['category'] ?? ''} · ${item['icon'] ?? ''}';
+      case 'zakat':
+        return '${item['kind'] ?? ''} · ${item['subcategory'] ?? ''}';
+      case 'cities':
+        return '${item['country'] ?? ''} · ${item['latitude'] ?? ''}, ${item['longitude'] ?? ''}';
+      case 'reciters':
+        return '${item['englishName'] ?? ''} · ${item['format'] ?? ''}';
+      case 'qiraat':
+        return '${item['reader'] ?? ''} · ${item['description'] ?? ''}';
+      case 'tafsirBooks':
+        return '${item['author'] ?? ''} · ${item['description'] ?? ''}';
+      case 'khatamPlans':
+        return '${item['durationDays'] ?? ''} يوم · ${item['pagesPerDay'] ?? ''} صفحة/يوم';
+      default:
+        return '';
+    }
+  }
+
+  List<Widget> _buildLibraryList(
+    BuildContext context,
+    ContentState content,
+    _AdminPalette p,
+    String collection,
+    String sectionLabel,
+  ) {
+    final items = content.itemsFor(collection);
+    if (items.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+          child: _card(
+            p,
+            child: Text(
+              'لا توجد عناصر في "$sectionLabel" حالياً. اضغط زر الإضافة لإضافة أول عنصر.',
+              style: AppText.amiri(fontSize: 14, color: p.muted),
+            ),
+          ),
+        ),
+      ];
+    }
+    return items.map((item) {
+      final id = item['id'] ?? '';
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: _card(
+          p,
+          margin: EdgeInsets.zero,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Icon(_libraryIcon(collection), color: p.gold, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _libraryTitle(collection, item),
+                      style: AppText.amiri(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                        color: p.text,
+                      ),
+                    ),
+                    if ((item['description'] ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        item['description']!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.amiri(
+                            fontSize: 13, color: p.muted, height: 1.5),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      _librarySubtitle(collection, item),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: TextDirection.rtl,
+                      style: AppText.amiri(fontSize: 11.5, color: p.gold),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'تعديل',
+                    icon: Icon(Icons.edit_outlined,
+                        color: AppColors.primary),
+                    onPressed: () => _openLibraryDialog(
+                      context,
+                      collection,
+                      existing: item,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'حذف',
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        color: Colors.redAccent),
+                    onPressed: () => _deleteContent(context, () async {
+                      await ref
+                          .read(contentProvider.notifier)
+                          .deleteItem(collection, id);
+                    }),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }).toList();
+  }
+
+  Future<String?> _saveLibraryItem(
+    BuildContext context,
+    String collection,
+    Map<String, String>? existing,
+    Map<String, String> data,
+  ) async {
+    final next = <String, String>{...?existing};
+    next.addAll(data);
+    if ((next['category'] ?? '').trim().isEmpty &&
+        (collection == 'books' ||
+            collection == 'lectures' ||
+            collection == 'podcasts' ||
+            collection == 'videos')) {
+      next['category'] = 'عام';
+    }
+    if (collection == 'radio') {
+      final stream = (next['streamUrl'] ?? '').trim();
+      final asset = (next['assetPath'] ?? '').trim();
+      if (stream.isEmpty && asset.isEmpty) {
+        return 'أدخل رابط البث المباشر أو مسار ملف داخلي';
+      }
+      if ((next['country'] ?? '').trim().isEmpty) next['country'] = 'عالمية';
+      if ((next['flagEmoji'] ?? '').trim().isEmpty) {
+        next['flagEmoji'] = '📻';
+      }
+      final liveValue = (next['isLive'] ?? 'true').trim().toLowerCase();
+      next['isLive'] =
+          (liveValue == 'false' || liveValue == '0' || liveValue == 'لا')
+              ? 'false'
+              : 'true';
+    }
+    if (collection == 'lectures' || collection == 'podcasts') {
+      final type = (next['type'] ?? '').trim().toLowerCase();
+      next['type'] = (type == 'video' || type == 'فيديو')
+          ? 'video'
+          : (type == 'link' || type == 'رابط')
+              ? 'link'
+              : 'audio';
+    }
+    if (collection == 'stories') {
+      final type = (next['type'] ?? '').trim().toLowerCase();
+      next['type'] = (type == 'video' || type == 'فيديو')
+          ? 'video'
+          : (type == 'both' || type == 'كلاهما')
+              ? 'both'
+              : 'text';
+    }
+    await ref.read(contentProvider.notifier).saveItem(collection, next);
+    return null;
+  }
+
+  Future<void> _openLibraryDialog(
+    BuildContext context,
+    String collection, {
+    Map<String, String>? existing,
+  }) async {
+    final isEdit = existing != null;
+    final List<_FieldSpec> fields;
+    final String itemName;
+    switch (collection) {
+      case 'books':
+        itemName = 'كتاب';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'عنوان الكتاب', required: true),
+          _FieldSpec(key: 'author', label: 'المؤلف'),
+          _FieldSpec(key: 'description', label: 'الوصف', maxLines: 3),
+          _FieldSpec(
+            key: 'category',
+            label: 'التصنيف',
+            hint: 'tafsir / aqeedah / faith / qiyamah / children / hadith / general',
+          ),
+          _FieldSpec(
+              key: 'pages',
+              label: 'عدد الصفحات',
+              hint: '0',
+              keyboardType: TextInputType.number),
+          _FieldSpec(key: 'coverImageUrl', label: 'رابط صورة الغلاف'),
+          _FieldSpec(key: 'pdfUrl', label: 'رابط القراءة / PDF'),
+          _FieldSpec(key: 'downloadUrl', label: 'رابط التحميل'),
+        ];
+        break;
+      case 'lectures':
+      case 'podcasts':
+        itemName = collection == 'lectures' ? 'محاضرة' : 'حلقة بودكاست';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'العنوان', required: true),
+          _FieldSpec(key: 'speaker', label: 'المتحدث / الشيخ'),
+          _FieldSpec(key: 'description', label: 'الوصف', maxLines: 3),
+          _FieldSpec(
+              key: 'category', label: 'التصنيف', hint: 'تلاوات / دروس'),
+          _FieldSpec(key: 'duration', label: 'المدة', hint: '05:00'),
+          _FieldSpec(
+            key: 'type',
+            label: 'النوع',
+            hint: 'audio / video / link',
+          ),
+          _FieldSpec(
+            key: 'mediaUrl',
+            label: 'رابط الصوت/الفيديو أو المسار الداخلي',
+            hint: 'https://... أو audio/surahs/1.mp3',
+            required: true,
+          ),
+          _FieldSpec(key: 'imageUrl', label: 'رابط الصورة (اختياري)'),
+        ];
+        break;
+      case 'radio':
+        itemName = 'إذاعة';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم الإذاعة', required: true),
+          _FieldSpec(key: 'country', label: 'الدولة', hint: 'مصر'),
+          _FieldSpec(key: 'city', label: 'المدينة'),
+          _FieldSpec(key: 'mosque', label: 'المسجد / الجهة'),
+          _FieldSpec(
+            key: 'streamUrl',
+            label: 'رابط البث المباشر',
+            hint: 'https://...',
+          ),
+          _FieldSpec(key: 'flagEmoji', label: 'رمز الدولة', hint: '📻'),
+          _FieldSpec(key: 'isLive', label: 'بث مباشر؟', hint: 'true / false'),
+          _FieldSpec(key: 'alternativeUrl', label: 'رابط بديل (اختياري)'),
+          _FieldSpec(
+            key: 'assetPath',
+            label: 'مسار ملف داخلي (اختياري)',
+            hint: 'audio/surahs/1.mp3',
+          ),
+        ];
+        break;
+      case 'stories':
+        itemName = 'قصة';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'عنوان القصة', required: true),
+          _FieldSpec(
+              key: 'description', label: 'الوصف', maxLines: 3, required: true),
+          _FieldSpec(
+            key: 'category',
+            label: 'التصنيف',
+            hint: 'prophets / companions / heroes / battles / conquests / states / children / general',
+          ),
+          _FieldSpec(
+              key: 'type', label: 'النوع', hint: 'text / video / both'),
+          _FieldSpec(key: 'duration', label: 'المدة', hint: '10 دقائق'),
+          _FieldSpec(key: 'videoUrl', label: 'رابط الفيديو (يوتيوب أو غيره)'),
+          _FieldSpec(key: 'thumbnailUrl', label: 'رابط الصورة المصغرة'),
+          _FieldSpec(key: 'tags', label: 'الوسوم (مفصولة بفاصلة)'),
+          _FieldSpec(key: 'heroName', label: 'اسم البطل/الصحابي (اختياري)'),
+          _FieldSpec(
+              key: 'textContent', label: 'نص إضافي للقصة (اختياري)', maxLines: 4),
+        ];
+        break;
+      case 'videos':
+        itemName = 'فيديو';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'عنوان الفيديو', required: true),
+          _FieldSpec(key: 'description', label: 'الوصف', maxLines: 3),
+          _FieldSpec(
+            key: 'url',
+            label: 'رابط الفيديو',
+            hint: 'https://youtube.com/...',
+            required: true,
+          ),
+          _FieldSpec(key: 'category', label: 'التصنيف', hint: 'عام'),
+          _FieldSpec(key: 'duration', label: 'المدة', hint: '05:00'),
+          _FieldSpec(key: 'speaker', label: 'المتحدث (اختياري)'),
+          _FieldSpec(key: 'thumbnailUrl', label: 'رابط الصورة المصغرة'),
+        ];
+        break;
+      case 'hadithCategories':
+        itemName = 'تصنيف أحاديث';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم التصنيف', required: true),
+          _FieldSpec(key: 'icon', label: 'الأيقونة (رمز تعبيري)', hint: '📖'),
+          _FieldSpec(
+              key: 'color',
+              label: 'اللون',
+              hint: '0xFF1565A8',
+              required: false),
+        ];
+        break;
+      case 'hadithLibrary':
+        itemName = 'حديث';
+        fields = const [
+          _FieldSpec(key: 'category', label: 'التصنيف', required: true),
+          _FieldSpec(
+              key: 'number',
+              label: 'الرقم',
+              keyboardType: TextInputType.number),
+          _FieldSpec(key: 'title', label: 'العنوان (اختياري)'),
+          _FieldSpec(
+              key: 'text', label: 'نص الحديث', maxLines: 4, required: true),
+          _FieldSpec(key: 'narrator', label: 'الراوي'),
+          _FieldSpec(key: 'source', label: 'المصدر', hint: 'متفق عليه'),
+        ];
+        break;
+      case 'azkarCategories':
+        itemName = 'تصنيف أذكار';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم التصنيف', required: true),
+          _FieldSpec(key: 'icon', label: 'الأيقونة (رمز تعبيري)', hint: '📿'),
+        ];
+        break;
+      case 'azkarLibrary':
+        itemName = 'ذكر';
+        fields = const [
+          _FieldSpec(key: 'category', label: 'التصنيف', required: true),
+          _FieldSpec(key: 'text', label: 'العنوان', required: true),
+          _FieldSpec(
+              key: 'arabic', label: 'النص العربي', maxLines: 4, required: true),
+          _FieldSpec(
+              key: 'count',
+              label: 'عدد المرات',
+              hint: '1',
+              keyboardType: TextInputType.number),
+          _FieldSpec(key: 'virtue', label: 'الفضل', maxLines: 2),
+        ];
+        break;
+      case 'duas':
+        itemName = 'دعاء';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'العنوان', required: true),
+          _FieldSpec(
+              key: 'text', label: 'نص الدعاء', maxLines: 4, required: true),
+          _FieldSpec(
+              key: 'category',
+              label: 'التصنيف',
+              hint: 'أدعية يومية',
+              required: true),
+          _FieldSpec(key: 'virtue', label: 'الفضل'),
+          _FieldSpec(key: 'source', label: 'المصدر'),
+          _FieldSpec(key: 'icon', label: 'الأيقونة', hint: '🤲'),
+          _FieldSpec(key: 'prophetName', label: 'اسم النبي (اختياري)'),
+        ];
+        break;
+      case 'asmaAllah':
+        itemName = 'اسم من أسماء الله';
+        fields = const [
+          _FieldSpec(
+              key: 'number',
+              label: 'الرقم',
+              keyboardType: TextInputType.number),
+          _FieldSpec(key: 'name', label: 'الاسم', required: true),
+          _FieldSpec(
+              key: 'meaning', label: 'المعنى', maxLines: 3, required: true),
+        ];
+        break;
+      case 'muhasaba':
+        itemName = 'سؤال محاسبة';
+        fields = const [
+          _FieldSpec(key: 'category', label: 'التصنيف', required: true),
+          _FieldSpec(
+              key: 'question',
+              label: 'السؤال',
+              maxLines: 3,
+              required: true),
+          _FieldSpec(key: 'icon', label: 'الأيقونة', hint: '🌙'),
+          _FieldSpec(key: 'color', label: 'اللون', hint: '0xFF4CAF50'),
+        ];
+        break;
+      case 'zakat':
+        itemName = 'محتوى زكاة/صدقة';
+        fields = const [
+          _FieldSpec(
+              key: 'kind',
+              label: 'النوع',
+              hint: 'zakat / sadaqah / difference',
+              required: true),
+          _FieldSpec(key: 'title', label: 'العنوان', required: true),
+          _FieldSpec(
+              key: 'content', label: 'المحتوى', maxLines: 5, required: true),
+          _FieldSpec(key: 'icon', label: 'الأيقونة', hint: '💰'),
+          _FieldSpec(key: 'subcategory', label: 'التصنيف الفرعي'),
+        ];
+        break;
+      case 'cities':
+        itemName = 'مدينة';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم المدينة', required: true),
+          _FieldSpec(key: 'country', label: 'الدولة'),
+          _FieldSpec(
+              key: 'latitude',
+              label: 'خط العرض',
+              hint: '24.7136',
+              keyboardType: TextInputType.number),
+          _FieldSpec(
+              key: 'longitude',
+              label: 'خط الطول',
+              hint: '46.6753',
+              keyboardType: TextInputType.number),
+        ];
+        break;
+      case 'reciters':
+        itemName = 'قارئ';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم القارئ', required: true),
+          _FieldSpec(key: 'englishName', label: 'الاسم بالإنجليزية'),
+          _FieldSpec(key: 'format', label: 'الصيغة', hint: 'mp3_128'),
+          _FieldSpec(key: 'audioUrl', label: 'رابط الصوت (اختياري)'),
+        ];
+        break;
+      case 'qiraat':
+        itemName = 'قراءة';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم القراءة', required: true),
+          _FieldSpec(key: 'reader', label: 'القارئ / الراوي'),
+          _FieldSpec(
+              key: 'description', label: 'الوصف', maxLines: 3),
+        ];
+        break;
+      case 'tafsirBooks':
+        itemName = 'كتاب تفسير';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم التفسير', required: true),
+          _FieldSpec(key: 'author', label: 'المؤلف'),
+          _FieldSpec(
+              key: 'description', label: 'الوصف', maxLines: 3),
+          _FieldSpec(key: 'apiEndpoint', label: 'المعرف/الرابط (اختياري)'),
+        ];
+        break;
+      case 'khatamPlans':
+        itemName = 'خطة ختمة';
+        fields = const [
+          _FieldSpec(key: 'name', label: 'اسم الخطة', required: true),
+          _FieldSpec(
+              key: 'durationDays',
+              label: 'عدد الأيام',
+              hint: '30',
+              keyboardType: TextInputType.number,
+              required: true),
+          _FieldSpec(
+              key: 'pagesPerDay',
+              label: 'صفحات يومياً',
+              hint: '20',
+              keyboardType: TextInputType.number,
+              required: true),
+          _FieldSpec(key: 'description', label: 'الوصف', maxLines: 2),
+        ];
+        break;
+      case 'contactLinks':
+      default:
+        itemName = 'رابط تواصل';
+        fields = const [
+          _FieldSpec(key: 'title', label: 'العنوان', required: true),
+          _FieldSpec(key: 'subtitle', label: 'وصف مختصر'),
+          _FieldSpec(key: 'value', label: 'القيمة المعروضة'),
+          _FieldSpec(
+              key: 'url', label: 'الرابط', hint: 'https://...', required: true),
+          _FieldSpec(key: 'copyValue', label: 'قيمة النسخ (اختياري)'),
+        ];
+        break;
+    }
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => _FieldsFormDialog(
+        title: isEdit ? 'تعديل $itemName' : 'إضافة $itemName',
+        submitLabel: isEdit ? 'حفظ التعديل' : 'إضافة',
+        fields: fields,
+        initialValues: existing,
+        onSubmit: (data) =>
+            _saveLibraryItem(context, collection, existing, data),
+        onDone: () => Navigator.pop(dialogContext, true),
+      ),
+    );
+    if (result == true && context.mounted) {
+      _toast(context, isEdit ? 'تم حفظ التعديلات' : 'تمت الإضافة بنجاح');
+    }
+  }
+
   Future<void> _deleteContent(
       BuildContext context, Future<void> Function() action) async {
     final confirmed = await showDialog<bool>(
@@ -1326,19 +2044,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         title: Text('حذف العنصر',
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+            style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text('هل تريد حذف هذا العنصر من المحتوى؟',
-            style: GoogleFonts.amiri(fontSize: 15)),
+            style: AppText.amiri(fontSize: 15)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: GoogleFonts.amiri()),
+            child: Text('إلغاء', style: AppText.amiri()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'حذف',
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
@@ -1482,7 +2200,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               'تحكّم في أيقونات الأقسام وإظهارها لجميع المستخدمين. تُزامن التغييرات تلقائياً مع كل الأجهزة والنسخ المتصلة. '
               'أي مستخدم يستطيع بعدها إخفاء أقسام إضافية أو ترتيبها لحسابه فقط.',
           action: OutlinedButton.icon(
-            onPressed: ui.hiddenRoutes.isEmpty && ui.iconOverrides.isEmpty
+            onPressed: ui.hiddenRoutes.isEmpty &&
+                    ui.iconOverrides.isEmpty &&
+                    !ui.hasAppearanceOverride
                 ? null
                 : () async {
                     try {
@@ -1498,8 +2218,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   },
             icon: const Icon(Icons.restart_alt_rounded, size: 18),
             label: Text('إعادة الضبط',
-                style: GoogleFonts.amiri(fontWeight: FontWeight.bold)),
+                style: AppText.amiri(fontWeight: FontWeight.bold)),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: _buildGlobalAppearanceCard(context, p, ui),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1507,12 +2231,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Row(
               children: [
-                const Icon(Icons.public_rounded, color: Color(0xFF1565A8)),
+                Icon(Icons.public_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'المخفية عامّياً: ${ui.hiddenRoutes.length} · الأيقونات المخصصة: ${ui.iconOverrides.length}',
-                    style: GoogleFonts.amiri(
+                    'المخفية عامّياً: ${ui.hiddenRoutes.length} · الأيقونات المخصصة: ${ui.iconOverrides.length}'
+                    '${ui.hasAppearanceOverride ? ' · مظهر عام مخصص' : ''}',
+                    style: AppText.amiri(
                       fontSize: 13.5,
                       color: p.text,
                       fontWeight: FontWeight.w600,
@@ -1555,7 +2280,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       children: [
                         Text(
                           feature.title,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
                             color: p.text,
@@ -1564,7 +2289,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         Text(
                           '${feature.route}${overridden ? ' · أيقونة مخصصة' : ''}',
                           textDirection: TextDirection.ltr,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 11.5,
                             color: p.muted,
                           ),
@@ -1627,6 +2352,326 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
+  Future<void> _updateGlobalAppearance({
+    Object? themeMode = _adminUnset,
+    Object? paletteIndex = _adminUnset,
+    Object? accentIndex = _adminUnset,
+    Object? fontFamily = _adminUnset,
+    Object? fontScale = _adminUnset,
+    Object? cornerStyle = _adminUnset,
+    Object? reducedMotion = _adminUnset,
+    Object? iconFrameIndex = _adminUnset,
+    bool? forceAppearance,
+    BuildContext? context,
+  }) async {
+    try {
+      await ref.read(globalUiConfigProvider.notifier).updateAppearance(
+            themeMode: themeMode,
+            paletteIndex: paletteIndex,
+            accentIndex: accentIndex,
+            fontFamily: fontFamily,
+            fontScale: fontScale,
+            cornerStyle: cornerStyle,
+            reducedMotion: reducedMotion,
+            iconFrameIndex: iconFrameIndex,
+            forceAppearance: forceAppearance,
+          );
+      if (context != null && context.mounted) {
+        _toast(context, 'تم حفظ المظهر العام وسيُزامن لكل الأجهزة المتصلة');
+      }
+    } on AuthException catch (e) {
+      if (context != null && context.mounted) {
+        _toast(context, e.message, error: true);
+      }
+    }
+  }
+
+  Widget _appearanceChip({
+    required bool selected,
+    required String label,
+    required VoidCallback onTap,
+    required Color accent,
+    required Color text,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: selected ? 0.2 : 0.06),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? accent : accent.withValues(alpha: 0.25),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppText.amiri(
+            fontSize: 12.5,
+            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+            color: text,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlobalAppearanceCard(
+    BuildContext context,
+    _AdminPalette p,
+    GlobalUiConfig ui,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _card(
+        p,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome_rounded, color: p.gold),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'المظهر العام لجميع الأجهزة',
+                    style: AppText.amiri(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: p.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'اختر الألوان والخط والحجم وشكل الحواف لتطبيقها على كل الأجهزة المتصلة (فون/كمبيوتر/ويب). أي خيار "افتراضي" يترك حرية التخصيص للمستخدم.',
+              style: AppText.amiri(fontSize: 12, color: p.muted, height: 1.5),
+            ),
+            const SizedBox(height: 10),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              activeColor: p.gold,
+              title: Text(
+                'إجبار جميع الأجهزة على المظهر العام',
+                style: AppText.amiri(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: p.text,
+                ),
+              ),
+              subtitle: Text(
+                'إن كان مفعّلاً يتجاوز المظهر العام أي تخصيص محلي لكل المستخدمين.',
+                style: AppText.amiri(fontSize: 11.5, color: p.muted),
+              ),
+              value: ui.forceAppearance,
+              onChanged: (v) => _updateGlobalAppearance(
+                forceAppearance: v,
+                context: context,
+              ),
+            ),
+            const Divider(height: 18),
+            Text('نمط الألوان',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.themeMode == null,
+                label: 'افتراضي',
+                accent: p.blue,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    themeMode: null, context: context),
+              ),
+              ...kThemeModeOptions.map((mode) => _appearanceChip(
+                    selected: ui.themeMode == mode,
+                    label: themeModeLabel(mode),
+                    accent: p.blue,
+                    text: p.text,
+                    onTap: () => _updateGlobalAppearance(
+                        themeMode: mode, context: context),
+                  )),
+            ]),
+            const SizedBox(height: 12),
+            Text('لوحة الألوان الكاملة',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.paletteIndex == null,
+                label: 'افتراضي',
+                accent: p.gold,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    paletteIndex: null, context: context),
+              ),
+              ...List.generate(
+                kColorPaletteOptions.length,
+                (i) => _appearanceChip(
+                  selected: ui.paletteIndex == i,
+                  label: kColorPaletteOptions[i].label,
+                  accent: kColorPaletteOptions[i].primary,
+                  text: p.text,
+                  onTap: () => _updateGlobalAppearance(
+                      paletteIndex: i, context: context),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Text('لون التمييز',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.accentIndex == null,
+                label: 'افتراضي',
+                accent: p.gold,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    accentIndex: null, context: context),
+              ),
+              ...List.generate(
+                kAccentOptions.length,
+                (i) => _appearanceChip(
+                  selected: ui.accentIndex == i,
+                  label: kAccentOptions[i].label,
+                  accent: kAccentOptions[i].color,
+                  text: p.text,
+                  onTap: () => _updateGlobalAppearance(
+                      accentIndex: i, context: context),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Text('الخط',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.fontFamily == null,
+                label: 'افتراضي',
+                accent: p.gold,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    fontFamily: null, context: context),
+              ),
+              ...kFontFamilyOptions.map((f) => _appearanceChip(
+                    selected: ui.fontFamily == f.id,
+                    label: f.label,
+                    accent: p.gold,
+                    text: p.text,
+                    onTap: () => _updateGlobalAppearance(
+                        fontFamily: f.id, context: context),
+                  )),
+            ]),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('حجم الخط',
+                      style: AppText.amiri(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: p.text)),
+                ),
+                if (ui.fontScale != null)
+                  TextButton(
+                    onPressed: () => _updateGlobalAppearance(
+                        fontScale: null, context: context),
+                    child: Text('افتراضي',
+                        style: AppText.amiri(fontSize: 12, color: p.muted)),
+                  ),
+              ],
+            ),
+            Slider(
+              value: (ui.fontScale ?? 1.0).clamp(0.85, 1.45),
+              min: 0.85,
+              max: 1.45,
+              divisions: 12,
+              activeColor: p.gold,
+              label: '${((ui.fontScale ?? 1.0) * 100).round()}%',
+              onChanged: (v) => _updateGlobalAppearance(
+                  fontScale: v, context: context),
+            ),
+            Text('شكل الحواف والأزرار',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.cornerStyle == null,
+                label: 'افتراضي',
+                accent: p.blue,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    cornerStyle: null, context: context),
+              ),
+              ...kCornerStyleOptions.map((c) => _appearanceChip(
+                    selected: ui.cornerStyle == c.id,
+                    label: c.label,
+                    accent: p.blue,
+                    text: p.text,
+                    onTap: () => _updateGlobalAppearance(
+                        cornerStyle: c.id, context: context),
+                  )),
+            ]),
+            const SizedBox(height: 12),
+            Text('إطار الأيقونات',
+                style: AppText.amiri(
+                    fontSize: 13.5, fontWeight: FontWeight.bold, color: p.text)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: [
+              _appearanceChip(
+                selected: ui.iconFrameIndex == null,
+                label: 'افتراضي',
+                accent: p.gold,
+                text: p.text,
+                onTap: () => _updateGlobalAppearance(
+                    iconFrameIndex: null, context: context),
+              ),
+              ...List.generate(
+                kIconFrameOptions.length,
+                (i) => _appearanceChip(
+                  selected: ui.iconFrameIndex == i,
+                  label: iconFrameLabel(kIconFrameOptions[i]),
+                  accent: p.gold,
+                  text: p.text,
+                  onTap: () => _updateGlobalAppearance(
+                      iconFrameIndex: i, context: context),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              activeColor: p.gold,
+              title: Text(
+                'تقليل الحركة والانتقالات',
+                style: AppText.amiri(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: p.text,
+                ),
+              ),
+              value: ui.reducedMotion ?? false,
+              onChanged: (v) => _updateGlobalAppearance(
+                  reducedMotion: v, context: context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _pickFeatureIcon(
     BuildContext context,
     AppFeature feature,
@@ -1653,7 +2698,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   children: [
                     Text(
                       'أيقونة قسم ${feature.title}',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
                         color: p.text,
@@ -1662,7 +2707,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'اختر أيقونة تظهر لجميع المستخدمين على كل الأجهزة.',
-                      style: GoogleFonts.amiri(fontSize: 12.5, color: p.muted),
+                      style: AppText.amiri(fontSize: 12.5, color: p.muted),
                     ),
                     const SizedBox(height: 12),
                     Flexible(
@@ -1697,7 +2742,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                                       ? p.gold
                                       : (p.isDark
                                           ? Colors.white.withValues(alpha: 0.12)
-                                          : const Color(0xFFE1E6EE)),
+                                          : AppColors.border),
                                   width: selected ? 2 : 1,
                                 ),
                               ),
@@ -1719,7 +2764,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                                     option.label,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 11.5,
                                       color: p.text,
                                     ),
@@ -1738,14 +2783,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         TextButton(
                           onPressed: () => Navigator.pop(dialogContext),
                           child: Text('إلغاء',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(width: 6),
                         TextButton(
                           onPressed: () => Navigator.pop(dialogContext, ''),
                           child: Text('استعادة الافتراضية',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontWeight: FontWeight.bold)),
                         ),
                       ],
@@ -1796,7 +2841,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               activeColor: p.gold,
               title: Text(
                 'السماح بإنشاء حسابات جديدة',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: p.text,
@@ -1806,7 +2851,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 allowSignup
                     ? 'مفعّل: أي حساب جديد يحصل على دور "مستخدم عادي" صلاحيات مشاهدة فقط.'
                     : 'متوقف: لا يمكن للزوار إنشاء حسابات جديدة حالياً.',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 13, color: p.muted, height: 1.5),
               ),
               value: allowSignup,
@@ -1838,7 +2883,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               children: [
                 Text(
                   'أمان المشرف',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: p.text,
@@ -1848,7 +2893,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 Text(
                   'غيّر كلمة مرور حساب المشرف أو بياناته من تبويب المستخدمون (زر التعديل بجانب حسابك). '
                   'كلمة المرور الافتراضية لأول تشغيل: admin / admin123.',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 13.5, color: p.muted, height: 1.6),
                 ),
                 const SizedBox(height: 10),
@@ -1860,7 +2905,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   icon: const Icon(Icons.manage_accounts_rounded),
                   label: Text(
                     'تعديل حسابي',
-                    style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                    style: AppText.amiri(fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: p.blue,
@@ -1879,13 +2924,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             p,
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: Color(0xFFB8922A)),
+                Icon(Icons.info_outline, color: AppColors.accent),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'البيانات (الحسابات، الأدوار، المحتوى المضاف) محفوظة محلياً على الجهاز. '
                     'لنوع الحساب: مشرف عام (كل الصلاحيات) ومستخدم عادي (مشاهدة فقط) وأدوار مخصصة تضيفها أنت.',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 13, color: p.muted, height: 1.55),
                   ),
                 ),
@@ -2001,7 +3046,7 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         widget.title,
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
             fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
@@ -2016,7 +3061,7 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
@@ -2026,11 +3071,11 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
                     controller: _controllers[f.key],
                     maxLines: f.maxLines,
                     keyboardType: f.keyboardType,
-                    style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                    style: AppText.amiri(fontSize: 15, color: p.text),
                     decoration: InputDecoration(
                       labelText: f.label,
                       hintText: f.hint,
-                      labelStyle: GoogleFonts.amiri(fontSize: 14),
+                      labelStyle: AppText.amiri(fontSize: 14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -2052,7 +3097,7 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text('إلغاء', style: GoogleFonts.amiri()),
+          child: Text('إلغاء', style: AppText.amiri()),
         ),
         ElevatedButton(
           onPressed: _saving ? null : _submit,
@@ -2064,7 +3109,7 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
           ),
           child: Text(
             _saving ? 'جارٍ الحفظ...' : widget.submitLabel,
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+            style: AppText.amiri(fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -2158,7 +3203,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         _isEdit ? 'تعديل المستخدم' : 'إضافة مستخدم',
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
             fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
@@ -2173,7 +3218,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
@@ -2182,10 +3227,10 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   TextFormField(
                     controller: _username,
                     enabled: !_saving,
-                    style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                    style: AppText.amiri(fontSize: 15, color: p.text),
                     decoration: InputDecoration(
                       labelText: 'اسم المستخدم',
-                      labelStyle: GoogleFonts.amiri(fontSize: 14),
+                      labelStyle: AppText.amiri(fontSize: 14),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2200,10 +3245,10 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 TextFormField(
                   controller: _displayName,
                   enabled: !_saving,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: 'الاسم المعروض',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2213,10 +3258,10 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   controller: _email,
                   enabled: !_saving,
                   keyboardType: TextInputType.emailAddress,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: 'البريد الإلكتروني (اختياري)',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2225,10 +3270,10 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 DropdownButtonFormField<String>(
                   value: _roleId,
                   isExpanded: true,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: 'الدور',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2254,12 +3299,12 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   controller: _password,
                   enabled: !_saving,
                   obscureText: true,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: _isEdit
                         ? 'كلمة مرور جديدة (اتركها فارغة لعدم التغيير)'
                         : 'كلمة المرور',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2281,7 +3326,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                     activeColor: p.gold,
                     title: Text(
                       'الحساب نشط',
-                      style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                      style: AppText.amiri(fontSize: 15, color: p.text),
                     ),
                     value: _active,
                     onChanged:
@@ -2296,7 +3341,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text('إلغاء', style: GoogleFonts.amiri()),
+          child: Text('إلغاء', style: AppText.amiri()),
         ),
         ElevatedButton(
           onPressed: _saving ? null : _submit,
@@ -2308,7 +3353,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
           ),
           child: Text(
             _saving ? 'جارٍ الحفظ...' : 'حفظ',
-            style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+            style: AppText.amiri(fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -2402,7 +3447,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
         controlAffinity: ListTileControlAffinity.leading,
         title: Text(
           info.ar,
-          style: GoogleFonts.amiri(fontSize: 14, color: p.text),
+          style: AppText.amiri(fontSize: 14, color: p.text),
         ),
         value: _selected.contains(info.key),
         onChanged: _saving || _isAdminRole
@@ -2423,7 +3468,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
       backgroundColor: p.surface,
       title: Text(
         widget.isNew ? 'دور جديد' : 'تعديل الدور',
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
             fontSize: 20, fontWeight: FontWeight.bold, color: p.text),
       ),
       content: SizedBox(
@@ -2438,7 +3483,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         color: Colors.redAccent, fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
@@ -2453,17 +3498,17 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                     ),
                     child: Text(
                       'دور المشرف العام يملك كل الصلاحيات دائماً ولا يمكن تعديله أو حذفه.',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 13, color: p.muted, height: 1.5),
                     ),
                   ),
                 TextFormField(
                   controller: _name,
                   enabled: _canEditName && !_saving && !_isAdminRole,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: 'اسم الدور',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2479,10 +3524,10 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                   controller: _description,
                   enabled: !_saving && !_isAdminRole,
                   maxLines: 2,
-                  style: GoogleFonts.amiri(fontSize: 15, color: p.text),
+                  style: AppText.amiri(fontSize: 15, color: p.text),
                   decoration: InputDecoration(
                     labelText: 'وصف مختصر (اختياري)',
-                    labelStyle: GoogleFonts.amiri(fontSize: 14),
+                    labelStyle: AppText.amiri(fontSize: 14),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2490,7 +3535,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                 const SizedBox(height: 14),
                 Text(
                   'صلاحيات الإدارة',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: p.gold,
@@ -2503,7 +3548,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                     Expanded(
                       child: Text(
                         'صلاحيات مشاهدة المحتوى',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: p.gold,
@@ -2528,7 +3573,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
                             },
                       child: Text(
                         'تحديد الكل / إلغاء',
-                        style: GoogleFonts.amiri(fontSize: 12.5),
+                        style: AppText.amiri(fontSize: 12.5),
                       ),
                     ),
                   ],
@@ -2542,7 +3587,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: Text('إلغاء', style: GoogleFonts.amiri()),
+          child: Text('إلغاء', style: AppText.amiri()),
         ),
         if (!_isAdminRole)
           ElevatedButton(
@@ -2555,10 +3600,12 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
             ),
             child: Text(
               _saving ? 'جارٍ الحفظ...' : 'حفظ الدور',
-              style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+              style: AppText.amiri(fontWeight: FontWeight.bold),
             ),
           ),
       ],
     );
   }
 }
+
+const Object _adminUnset = Object();

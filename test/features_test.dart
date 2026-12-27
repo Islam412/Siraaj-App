@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -58,6 +59,16 @@ void main() {
       expect(formatIntervalArabic(60), 'كل ساعة');
       expect(formatIntervalArabic(120), 'كل ساعتين');
       expect(formatIntervalArabic(90), 'كل 1 ساعة و30 دقيقة');
+
+      // Selectable adhan variants and counter/repetition sounds.
+      final adhanIds = ReminderSound.adhanSounds.map((s) => s.id).toList();
+      expect(adhanIds, containsAll(['adhan', 'adhan_short', 'adhan_calm', 'adhan_clear']));
+      expect(ReminderSound.byId('adhan_short').androidRaw, 'adhan_short');
+      expect(CounterSound.all.map((s) => s.id), contains('tick_wood'));
+      expect(CounterSound.byId('tick_bell').asset,
+          'assets/audio/tones/tick_bell.wav');
+      expect(CounterSound.byId('unknown').id, CounterSound.all.first.id);
+      expect(CounterSound.byId('none').asset, isEmpty);
     });
   });
 
@@ -180,6 +191,69 @@ void main() {
       userB.dispose();
       reloadA.dispose();
       resetA.dispose();
+    });
+
+    test('admin global appearance overrides user when followed or forced', () {
+      final config = GlobalUiConfig.fromJson({
+        'themeMode': 'dark',
+        'paletteIndex': 3,
+        'accentIndex': 5,
+        'fontFamily': 'NotoSansArabic',
+        'fontScale': 1.2,
+        'cornerStyle': 'sharp',
+        'reducedMotion': true,
+        'iconFrameIndex': 2,
+        'forceAppearance': true,
+      });
+      expect(config.hasAppearanceOverride, isTrue);
+      expect(config.forceAppearance, isTrue);
+      expect(config.paletteIndex, 3);
+      expect(config.fontFamily, 'NotoSansArabic');
+
+      // Invalid values from older/broken servers are dropped.
+      final invalid = GlobalUiConfig.fromJson({
+        'themeMode': 'neon',
+        'paletteIndex': 99,
+        'fontFamily': 'ComicSans',
+        'cornerStyle': 'blob',
+        'fontScale': 9,
+      });
+      expect(invalid.themeMode, isNull);
+      expect(invalid.paletteIndex, isNull);
+      expect(invalid.fontFamily, isNull);
+      expect(invalid.cornerStyle, isNull);
+      expect(invalid.fontScale, 1.5);
+
+      const user = UserUiPrefs(
+        paletteIndex: 1,
+        accentIndex: 2,
+        fontFamily: 'Amiri',
+        fontScale: 1.0,
+        cornerStyle: 'pill',
+        themeMode: 'light',
+      );
+      const forced = GlobalUiConfig(
+        paletteIndex: 4,
+        accentIndex: 1,
+        fontFamily: 'DroidKufi',
+        fontScale: 1.3,
+        cornerStyle: 'sharp',
+        themeMode: 'system',
+        forceAppearance: true,
+      );
+      final effective = EffectiveAppearance.resolve(user, forced);
+      expect(effective.paletteIndex, 4);
+      expect(effective.fontFamily, 'DroidKufi');
+      expect(effective.fontScale, 1.3);
+      expect(effective.cornerStyle, 'sharp');
+      expect(effective.themeModeValue, ThemeMode.system);
+      expect(effective.fromGlobal, isTrue);
+
+      // Without admin override, the user's own preferences apply.
+      final own = EffectiveAppearance.resolve(user, const GlobalUiConfig());
+      expect(own.paletteIndex, 1);
+      expect(own.fontFamily, 'Amiri');
+      expect(own.fromGlobal, isFalse);
     });
   });
 

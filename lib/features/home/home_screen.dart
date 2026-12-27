@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../core/content/content_providers.dart';
 import '../../core/providers/prayer_providers.dart';
-import '../../core/providers/settings_provider.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/ui/appearance_providers.dart';
 import '../prayer/services/prayer_time_service.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -33,12 +33,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final userUi = ref.watch(userUiPrefsProvider);
     final globalUi = ref.watch(globalUiConfigProvider);
+    final effective = ref.watch(effectiveAppearanceProvider);
     final features = userUi.orderedFeatures(globalUi);
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor:
-            isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+            isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         titleSpacing: 10,
@@ -53,9 +54,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 width: 32,
                 height: 32,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const Icon(
+                errorBuilder: (context, error, stackTrace) => Icon(
                   Icons.auto_stories,
-                  color: Color(0xFFD4AC4E),
+                  color: AppColors.accentLight,
                   size: 28,
                 ),
               ),
@@ -68,7 +69,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   Text(
                     'سراج',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -79,9 +80,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     'رفيقك اليومي إلى الخير',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 10.5,
-                      color: const Color(0xFFF1DBA8),
+                      color: AppColors.accentSoft,
                       height: 1.2,
                     ),
                   ),
@@ -97,7 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               color: Colors.white,
               size: 22,
             ),
-            onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+            onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
             tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
           ),
           IconButton(
@@ -109,9 +110,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 6),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.admin_panel_settings_outlined,
-                color: Color(0xFFF1DBA8),
+                color: AppColors.accentSoft,
                 size: 23,
               ),
               tooltip: 'لوحة التحكم (للمشرف)',
@@ -121,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: Container(
-        color: isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8),
+        color: isDark ? AppColors.background : AppColors.background,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final iconSize = _getIconSize(constraints.maxWidth);
@@ -163,8 +164,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 title: feature.title,
                                 subtitle: feature.subtitle,
                                 iconSize: iconSize,
-                                iconFrame: userUi.iconFrame,
-                                accent: userUi.accentColor,
+                                iconFrame: effective.iconFrame,
+                                accent: effective.accentColor,
                                 onTap: () => context.push(feature.route),
                               ),
                             )
@@ -182,27 +183,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildQuickActions(BuildContext context, bool isDark) {
-    final accent = ref.watch(userUiPrefsProvider.select((p) => p.accentColor));
+    final accent = AppColors.accent;
     final items = [
       ('التذكيرات', Icons.notifications_active_rounded, '/reminders', accent),
       (
         'أوقات الصلاة',
         Icons.access_time_filled_rounded,
         '/prayer',
-        const Color(0xFF1565A8)
+        AppColors.primary
       ),
       (
         'المساعد الذكي',
         Icons.auto_awesome_rounded,
         '/assistant',
-        const Color(0xFF2E7D32)
+        AppColors.success
       ),
-      ('القبلة', Icons.explore_rounded, '/qibla', const Color(0xFFB8922A)),
+      ('القبلة', Icons.explore_rounded, '/qibla', AppColors.accent),
     ];
     return Row(
       children: List.generate(items.length, (i) {
         final item = items[i];
-        final surface = isDark ? const Color(0xFF132033) : Colors.white;
+        final surface = isDark ? AppColors.surface : Colors.white;
         return Expanded(
           child: Padding(
             padding:
@@ -221,7 +222,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : const Color(0xFFE3E8EF),
+                          : AppColors.border,
                     ),
                   ),
                   child: Column(
@@ -232,11 +233,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         item.$1,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1A1A1A),
+                              isDark ? Colors.white : AppColors.text,
                         ),
                       ),
                     ],
@@ -256,35 +257,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFB8922A).withValues(alpha: 0.15),
+            color: AppColors.accent.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.grid_view_rounded,
-              size: 17, color: Color(0xFFB8922A)),
+          child: Icon(Icons.grid_view_rounded,
+              size: 17, color: AppColors.accent),
         ),
         const SizedBox(width: 8),
         Text(
           'أقسام التطبيق',
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+            color: isDark ? Colors.white : AppColors.text,
           ),
         ),
         const Spacer(),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           decoration: BoxDecoration(
-            color: (isDark ? Colors.white : const Color(0xFF1565A8))
+            color: (isDark ? Colors.white : AppColors.primary)
                 .withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             '$count قسماً',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : const Color(0xFF1565A8),
+              color: isDark ? Colors.white70 : AppColors.primary,
             ),
           ),
         ),
@@ -302,15 +303,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.campaign_rounded,
-                color: Color(0xFFB8922A), size: 20),
+            Icon(Icons.campaign_rounded,
+                color: AppColors.accent, size: 20),
             const SizedBox(width: 6),
             Text(
               'تذكيرات وإعلانات',
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                color: isDark ? Colors.white : AppColors.text,
               ),
             ),
           ],
@@ -321,10 +322,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF132033) : Colors.white,
+              color: isDark ? AppColors.surface : Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFFB8922A).withValues(alpha: 0.4),
+                color: AppColors.accent.withValues(alpha: 0.4),
               ),
             ),
             child: Row(
@@ -338,20 +339,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       Text(
                         a['title'] ?? '',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1A1A1A),
+                              isDark ? Colors.white : AppColors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         a['body'] ?? '',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 13.5,
                           color:
-                              isDark ? Colors.white70 : const Color(0xFF555555),
+                              isDark ? Colors.white70 : AppColors.muted,
                           height: 1.55,
                         ),
                       ),
@@ -398,15 +399,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Image.asset(
               'assets/images/app_banner.png',
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const DecoratedBox(
+              errorBuilder: (context, error, stackTrace) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF1565A8),
-                      Color(0xFF2180CC),
-                      Color(0xFF42A5F5)
+                      AppColors.primary,
+                      AppColors.primaryLight,
+                      AppColors.primaryLight
                     ],
                   ),
                 ),
@@ -420,9 +421,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x660B1623),
-                    Color(0x990B1623),
-                    Color(0xCC1565A8)
+                    AppColors.background,
+                    AppColors.background,
+                    AppColors.primary
                   ],
                 ),
               ),
@@ -435,8 +436,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
-                        color: Color(0xFFF1DBA8), size: 16),
+                    Icon(Icons.calendar_today_rounded,
+                        color: AppColors.accentSoft, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -444,7 +445,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Text(
                             prayer.gregorianDateLabel,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               color: Colors.white,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -454,8 +455,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Text(
                             prayer.hijriDateLabel,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.amiri(
-                              color: const Color(0xFFF1DBA8),
+                            style: AppText.amiri(
+                              color: AppColors.accentSoft,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -468,7 +469,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 14),
                 Text(
                   'الصلاة التالية',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
@@ -477,7 +478,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 6),
                 Text(
                   prayer.nextPrayerNameAr,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     color: Colors.white,
                     fontSize: 38,
                     fontWeight: FontWeight.bold,
@@ -500,7 +501,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(width: 8),
                       Text(
                         _formatDuration(prayer.timeRemaining),
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           color: Colors.white,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -515,7 +516,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ? 'الساعة ${PrayerTimeService.formatTime(prayer.nextPrayerTime!, true)}'
                       : (prayer.error ?? 'جارٍ تحديد الموقع...'),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 15,
                   ),
@@ -540,7 +541,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor =
-        isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE1E7EF);
+        isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.border;
     final icon = Image.asset(
       iconPath,
       width: iconSize,
@@ -549,7 +550,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       errorBuilder: (context, error, stackTrace) {
         return Icon(
           Icons.auto_stories_rounded,
-          color: isDark ? Colors.white54 : const Color(0xFF1565A8),
+          color: isDark ? Colors.white54 : AppColors.primary,
           size: iconSize * 0.72,
         );
       },
@@ -616,8 +617,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: isDark
-                    ? const [Color(0xFF162A40), Color(0xFF101D2E)]
-                    : const [Color(0xFFFFFFFF), Color(0xFFF6F9FD)],
+                    ? [AppColors.primaryDark, AppColors.surfaceAlt]
+                    : [Colors.white, AppColors.surfaceAlt],
               ),
             ),
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
@@ -631,10 +632,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : const Color(0xFF16283C),
+                    color: isDark ? Colors.white : AppColors.primaryDark,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -643,9 +644,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 11,
-                    color: isDark ? Colors.white60 : const Color(0xFF6B7788),
+                    color: isDark ? Colors.white60 : AppColors.muted,
                   ),
                 ),
               ],
@@ -658,8 +659,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _showSettings(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
 
     showModalBottomSheet<void>(
       context: context,
@@ -693,7 +694,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 14),
                   Text(
                     'الإعدادات',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
                       color: text,
@@ -702,12 +703,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.dashboard_rounded,
-                        color: Color(0xFF1565A8)),
+                    leading: Icon(Icons.dashboard_rounded,
+                        color: AppColors.primary),
                     title: Text('لوحة التحكم (دخول المشرف)',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('إدارة المستخدمين والمحتوى والإعدادات',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/dashboard');
@@ -715,12 +716,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.notifications_active_rounded,
-                        color: Color(0xFFB8922A)),
+                    leading: Icon(Icons.notifications_active_rounded,
+                        color: AppColors.accent),
                     title: Text('الأذان والتذكيرات',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('تنبيهات الصلاة والصلوات والأذكار',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/reminders');
@@ -728,12 +729,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.palette_rounded,
-                        color: Color(0xFF1565A8)),
+                    leading: Icon(Icons.palette_rounded,
+                        color: AppColors.primary),
                     title: Text('تخصيص الواجهة (لكل مستخدم)',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('الثيم والألوان والخط وترتيب الأقسام',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/appearance');
@@ -742,11 +743,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading:
-                        const Icon(Icons.sync_rounded, color: Color(0xFF2E7D32)),
+                        Icon(Icons.sync_rounded, color: AppColors.success),
                     title: Text('المزامنة والحساب',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('المزامنة بين الأجهزة وإدارة الجلسة',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/sync');
@@ -755,11 +756,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading:
-                        const Icon(Icons.my_location, color: Color(0xFF1565A8)),
+                        Icon(Icons.my_location, color: AppColors.primary),
                     title: Text('تحديث الموقع',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('الحصول على الموقع الحالي',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       ref.read(prayerProvider.notifier).refreshLocation();
@@ -767,12 +768,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.location_city,
-                        color: Color(0xFF1565A8)),
+                    leading: Icon(Icons.location_city,
+                        color: AppColors.primary),
                     title: Text('اختيار مدينة',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('تحديد مدينة يدوياً',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/prayer');
@@ -780,12 +781,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.auto_awesome,
-                        color: Color(0xFFB8922A)),
+                    leading: Icon(Icons.auto_awesome,
+                        color: AppColors.accent),
                     title: Text('المساعد الذكي',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('اسأل في أساسيات الإسلام والأذكار والأدعية',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/assistant');
@@ -793,12 +794,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.contact_support_outlined,
-                        color: Color(0xFFB8922A)),
+                    leading: Icon(Icons.contact_support_outlined,
+                        color: AppColors.accent),
                     title: Text('تواصل مع المطور',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('مهندس اسلام حمدى - معلومات التواصل والدعم',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       context.push('/contact');
@@ -808,19 +809,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text('الوضع الليلي',
-                        style: GoogleFonts.amiri(fontSize: 16)),
+                        style: AppText.amiri(fontSize: 16)),
                     subtitle: Text('تفعيل الوضع الداكن',
-                        style: GoogleFonts.amiri(fontSize: 12)),
+                        style: AppText.amiri(fontSize: 12)),
                     value: Theme.of(context).brightness == Brightness.dark,
                     onChanged: (value) {
-                      ref.read(themeModeProvider.notifier).toggleTheme();
+                      ref.read(userUiPrefsProvider.notifier).toggleTheme();
                     },
                   ),
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.0.0',
-                      style: GoogleFonts.amiri(
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.2.0',
+                      style: AppText.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),
                       ),

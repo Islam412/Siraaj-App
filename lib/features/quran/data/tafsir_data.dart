@@ -67,3 +67,16 @@ class TafsirData {
     ),
   ];
 }
+
+/// Seeded defaults for the admin-editable `tafsirBooks` collection.
+List<Map<String, String>> tafsirDefaultMaps() {
+  return TafsirData.books.map((b) {
+    return <String, String>{
+      'id': b.id,
+      'name': b.name,
+      'author': b.author,
+      'description': b.description,
+      'apiEndpoint': b.apiEndpoint ?? '',
+    };
+  }).toList();
+}

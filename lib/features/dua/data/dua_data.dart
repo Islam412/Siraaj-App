@@ -851,3 +851,55 @@ class DuaData {
     }
   }
 }
+
+String _duaCategoryLabel(DuaCategory category) {
+  switch (category) {
+    case DuaCategory.prophets:
+      return 'أدعية الأنبياء';
+    case DuaCategory.quran:
+      return 'أدعية قرآنية';
+    case DuaCategory.rizq:
+      return 'أدعية الرزق';
+    case DuaCategory.rain:
+      return 'أدعية المطر';
+    case DuaCategory.morning:
+      return 'أدعية الصباح';
+    case DuaCategory.evening:
+      return 'أدعية المساء';
+    case DuaCategory.distress:
+      return 'أدعية الكرب';
+    case DuaCategory.travel:
+      return 'أدعية السفر';
+    case DuaCategory.sickness:
+      return 'أدعية المرض';
+    case DuaCategory.parents:
+      return 'أدعية الوالدين';
+    case DuaCategory.forgiveness:
+      return 'أدعية المغفرة';
+    case DuaCategory.guidance:
+      return 'أدعية الهداية';
+    case DuaCategory.protection:
+      return 'أدعية الحماية';
+    case DuaCategory.daily:
+      return 'أدعية يومية';
+    case DuaCategory.miscellaneous:
+      return 'أدعية متنوعة';
+  }
+}
+
+/// Seeded defaults for the admin-editable `duas` collection.
+List<Map<String, String>> duaDefaultMaps() {
+  return DuaData.duas.map((dua) {
+    return <String, String>{
+      'id': 'dua_${dua.id}',
+      'title': dua.title,
+      'text': dua.text,
+      'virtue': dua.virtue,
+      'category': _duaCategoryLabel(dua.category),
+      'icon': DuaData.getCategoryIcon(dua.category),
+      'source': dua.source,
+      'repeatCount': '${dua.repeatCount}',
+      'prophetName': dua.prophetName ?? '',
+    };
+  }).toList();
+}

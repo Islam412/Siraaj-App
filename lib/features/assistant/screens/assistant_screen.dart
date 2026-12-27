@@ -5,15 +5,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../reminders/providers/reminders_provider.dart';
 import '../services/assistant_command_service.dart';
 import '../services/islamic_ai_service.dart';
+import '../../../core/ui/appearance_providers.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class _ChatMessage {
   final bool isUser;
@@ -113,7 +114,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             SnackBar(
               content: Text(
                 'التعرف على الصوت غير متاح على هذا الجهاز حالياً',
-                style: GoogleFonts.amiri(),
+                style: AppText.amiri(),
               ),
             ),
           );
@@ -149,7 +150,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           SnackBar(
             content: Text(
               'تعذر بدء الإدخال الصوتي، تأكد من إذن الميكروفون',
-              style: GoogleFonts.amiri(),
+              style: AppText.amiri(),
             ),
           ),
         );
@@ -162,7 +163,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   ) async {
     switch (command.type) {
       case AssistantActionType.setTheme:
-        final notifier = ref.read(themeModeProvider.notifier);
+        final notifier = ref.read(userUiPrefsProvider.notifier);
         if (command.themeMode == 'toggle') {
           notifier.toggleTheme();
         } else {
@@ -335,22 +336,22 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           'مسح المحادثة',
-          style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+          style: AppText.amiri(fontWeight: FontWeight.bold),
         ),
         content: Text(
           'هل تريد مسح كل رسائل المحادثة؟',
-          style: GoogleFonts.amiri(fontSize: 16),
+          style: AppText.amiri(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('إلغاء', style: GoogleFonts.amiri()),
+            child: Text('إلغاء', style: AppText.amiri()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'مسح',
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 color: Colors.red,
                 fontWeight: FontWeight.bold,
               ),
@@ -376,15 +377,15 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF132033)
+          ? AppColors.surface
           : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
         final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-        final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+        final textColor = isDark ? Colors.white : AppColors.text;
+        final muted = isDark ? Colors.white70 : AppColors.muted;
         return SafeArea(
           top: false,
           child: Center(
@@ -404,13 +405,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.vpn_key_rounded,
-                            color: Color(0xFFB8922A)),
+                        Icon(Icons.vpn_key_rounded,
+                            color: AppColors.accent),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'إعدادات الموديل المجاني',
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 21,
                               fontWeight: FontWeight.bold,
                               color: textColor,
@@ -427,7 +428,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       'المساعد يعمل بالإنترنت لاستدعاء موديلات ذكاء اصطناعي مجانية قوية: OpenRouter Free Router / Gemini 2.5 Flash / Groq، '
                       'وبدون مفتاح يحاول تلقائياً LLM7 (gpt-oss:20b) ثم Pollinations. أضف مفتاحاً مجانياً واحداً على الأقل لأفضل جودة '
                       '(Groq أو Google AI Studio أو OpenRouter) — يُحفظ على جهازك فقط. وبدون إنترنت يجيب من المعرفة المحلية.',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 14, color: muted, height: 1.6),
                     ),
                     const SizedBox(height: 14),
@@ -465,7 +466,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                             SnackBar(
                               content: Text(
                                 'تم حفظ إعدادات الموديل المجاني',
-                                style: GoogleFonts.amiri(fontSize: 15),
+                                style: AppText.amiri(fontSize: 15),
                               ),
                               backgroundColor: Colors.green,
                             ),
@@ -475,11 +476,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       icon: const Icon(Icons.save_rounded),
                       label: Text(
                         'حفظ الإعدادات',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1565A8),
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -511,11 +512,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       controller: controller,
       obscureText: true,
       style: TextStyle(
-          color: isDark ? Colors.white : const Color(0xFF1A1A1A), fontSize: 14),
+          color: isDark ? Colors.white : AppColors.text, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: GoogleFonts.amiri(fontSize: 14),
+        labelStyle: AppText.amiri(fontSize: 14),
         hintStyle: TextStyle(
           color: isDark ? Colors.white38 : Colors.black38,
           fontSize: 13,
@@ -530,13 +531,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
+    final bgColor = isDark ? AppColors.background : AppColors.background;
     final appBarColor =
-        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
+        isDark ? AppColors.appBar : AppColors.primary;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final textColor = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -545,9 +546,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.auto_awesome,
-          iconColor: Color(0xFFD4AC4E),
+          iconColor: AppColors.accentLight,
           title: 'المساعد الذكي',
           fontSize: 20,
           iconSize: 21,
@@ -555,7 +556,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         actions: [
           IconButton(
             tooltip: 'إعدادات الموديل المجاني',
-            icon: const Icon(Icons.vpn_key_rounded, color: Color(0xFFD4AC4E)),
+            icon: Icon(Icons.vpn_key_rounded, color: AppColors.accentLight),
             onPressed: _openSettingsSheet,
           ),
           IconButton(
@@ -567,9 +568,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
             icon: Icon(
               isDark ? Icons.light_mode : Icons.dark_mode,
-              color: const Color(0xFFD4AC4E),
+              color: AppColors.accentLight,
             ),
-            onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+            onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
           ),
         ],
       ),
@@ -636,7 +637,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF1565A8).withValues(alpha: 0.25),
+                      color: AppColors.primary.withValues(alpha: 0.25),
                       blurRadius: 24,
                       offset: const Offset(0, 10),
                     ),
@@ -647,9 +648,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   'assets/icons/assistant.png',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
-                    color: const Color(0xFF1565A8),
-                    child: const Icon(Icons.auto_awesome,
-                        color: Color(0xFFD4AC4E), size: 46),
+                    color: AppColors.primary,
+                    child: Icon(Icons.auto_awesome,
+                        color: AppColors.accentLight, size: 46),
                   ),
                 ),
               ),
@@ -657,7 +658,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               Text(
                 'أهلاً بك في مساعد سراج 🌙',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: textColor,
@@ -670,7 +671,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 '\nالمساعد مربوط بموديل مجاني بدون مفتاح (LLM7/Pollinations)، ولو تعذر الاتصال يجيبك من المعرفة المحلية.',
                 textAlign: TextAlign.center,
                 style:
-                    GoogleFonts.amiri(fontSize: 15, color: muted, height: 1.7),
+                    AppText.amiri(fontSize: 15, color: muted, height: 1.7),
               ),
               const SizedBox(height: 22),
               Wrap(
@@ -704,7 +705,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     Flexible(
                       child: Text(
                         'المسائل الفقهية الدقيقة يُرجع فيها إلى أهل العلم الموثوقين.',
-                        style: GoogleFonts.amiri(fontSize: 12.5, color: muted),
+                        style: AppText.amiri(fontSize: 12.5, color: muted),
                       ),
                     ),
                   ],
@@ -740,7 +741,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       side: BorderSide(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : const Color(0xFFDADADA),
+                            : AppColors.border,
                       ),
                     ),
                     child: InkWell(
@@ -751,7 +752,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                             horizontal: 12, vertical: 8),
                         child: Text(
                           suggestion,
-                          style: GoogleFonts.amiri(fontSize: 13, color: muted),
+                          style: AppText.amiri(fontSize: 13, color: muted),
                         ),
                       ),
                     ),
@@ -780,7 +781,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         ? gold.withValues(alpha: 0.55)
         : (isDark
             ? Colors.white.withValues(alpha: 0.08)
-            : const Color(0xFFE4E4E8));
+            : AppColors.border);
 
     return Align(
       alignment: isUser
@@ -820,7 +821,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   Flexible(
                     child: Text(
                       message.provider,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 11,
                         color: message.fallback ? muted : gold,
                         fontWeight: FontWeight.w600,
@@ -834,7 +835,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             SelectableText(
               message.text,
               textDirection: TextDirection.rtl,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 16,
                 color: textColor,
                 height: 1.75,
@@ -858,24 +859,24 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE4E4E8),
+                : AppColors.border,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 15,
               height: 15,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Color(0xFFB8922A),
+                color: AppColors.accent,
               ),
             ),
             const SizedBox(width: 9),
             Text(
               'سراج يفكر...',
-              style: GoogleFonts.amiri(fontSize: 13.5, color: muted),
+              style: AppText.amiri(fontSize: 13.5, color: muted),
             ),
           ],
         ),
@@ -901,7 +902,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             top: BorderSide(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE0E0E0),
+                  : AppColors.border,
             ),
           ),
         ),
@@ -919,14 +920,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _sendMessage(),
-                    style: GoogleFonts.amiri(fontSize: 16, color: textColor),
+                    style: AppText.amiri(fontSize: 16, color: textColor),
                     decoration: InputDecoration(
                       hintText: 'اكتب سؤالك هنا...',
-                      hintStyle: GoogleFonts.amiri(fontSize: 15, color: muted),
+                      hintStyle: AppText.amiri(fontSize: 15, color: muted),
                       filled: true,
                       fillColor: isDark
                           ? Colors.white.withValues(alpha: 0.05)
-                          : const Color(0xFFF5F6F8),
+                          : AppColors.background,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 15, vertical: 12),
                       border: OutlineInputBorder(
@@ -934,7 +935,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         borderSide: BorderSide(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.10)
-                              : const Color(0xFFDADADA),
+                              : AppColors.border,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
@@ -942,13 +943,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         borderSide: BorderSide(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.10)
-                              : const Color(0xFFDADADA),
+                              : AppColors.border,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(22),
-                        borderSide: const BorderSide(
-                            color: Color(0xFF1565A8), width: 1.5),
+                        borderSide: BorderSide(
+                            color: AppColors.primary, width: 1.5),
                       ),
                     ),
                   ),
@@ -970,10 +971,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   child: ElevatedButton(
                     onPressed: canSend ? () => _sendMessage() : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1565A8),
+                      backgroundColor: AppColors.primary,
                       disabledBackgroundColor: isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : const Color(0xFFDADADA),
+                          : AppColors.border,
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.zero,
                       shape: const CircleBorder(),
@@ -1022,9 +1023,9 @@ class _SuggestionChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
           child: Text(
             label,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 13.5,
-              color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+              color: isDark ? Colors.white : AppColors.text,
             ),
           ),
         ),

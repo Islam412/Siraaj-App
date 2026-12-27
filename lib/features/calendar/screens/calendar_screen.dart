@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -121,14 +122,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
         DateFormat('MMMM yyyy', 'ar').format(_currentDate);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.calendar_today,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'التقويم',
           fontSize: 23,
         ),
@@ -173,7 +174,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   gregorianMonthName,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: narrow ? 17 : 20,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
@@ -185,10 +186,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   '${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: narrow ? 13 : 15,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFB8922A),
+                                    color: AppColors.accent,
                                   ),
                                 ),
                               ),
@@ -225,7 +226,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       fit: BoxFit.scaleDown,
                                       child: Text(
                                         day,
-                                        style: GoogleFonts.amiri(
+                                        style: AppText.amiri(
                                             fontSize: narrow ? 11 : 14,
                                             color: Colors.white54,
                                             fontWeight: FontWeight.bold),
@@ -272,15 +273,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1565A8), Color(0xFF2180CC)],
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1565A8).withOpacity(0.4),
+            color: AppColors.primary.withOpacity(0.4),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -291,14 +292,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.calendar_month_rounded,
-                  color: Color(0xFFF1DBA8), size: 20),
+              Icon(Icons.calendar_month_rounded,
+                  color: AppColors.accentSoft, size: 20),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   DateFormat('EEEE، d MMMM yyyy', 'ar').format(_currentDate),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -310,10 +311,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 6),
           Text(
             '${_currentHijriDate.hDay} ${_hijriMonths[_currentHijriDate.hMonth - 1]} ${_currentHijriDate.hYear}هـ',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFFF1DBA8),
+              color: AppColors.accentSoft,
             ),
             textAlign: TextAlign.center,
           ),
@@ -329,13 +330,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(todayEvent['icon'] as IconData,
-                      color: const Color(0xFFB8922A), size: 18),
+                      color: AppColors.accent, size: 18),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       todayEvent['name'] as String,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 14,
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -363,11 +364,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: isToday ? const Color(0xFFB8922A) : const Color(0xFF132033),
+        color: isToday ? AppColors.accent : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color:
-              isToday ? const Color(0xFFB8922A) : Colors.white.withOpacity(0.1),
+              isToday ? AppColors.accent : Colors.white.withOpacity(0.1),
           width: 1.5,
         ),
       ),
@@ -384,7 +385,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 if (event != null)
                   Icon(
                     event['icon'] as IconData,
-                    color: isToday ? Colors.white : const Color(0xFFE91E63),
+                    color: isToday ? Colors.white : AppColors.danger,
                     size: 14,
                   )
                 else
@@ -395,7 +396,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 // اليوم الميلادي
                 Text(
                   gregorian,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -411,14 +412,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   decoration: BoxDecoration(
                     color: isToday
                         ? Colors.white.withOpacity(0.2)
-                        : const Color(0xFFB8922A).withOpacity(0.2),
+                        : AppColors.accent.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     hijri,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 11,
-                      color: isToday ? Colors.white : const Color(0xFFB8922A),
+                      color: isToday ? Colors.white : AppColors.accent,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -450,21 +451,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF132033),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+        border: Border.all(color: AppColors.accent.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.event, color: Color(0xFFB8922A), size: 20),
+              Icon(Icons.event, color: AppColors.accent, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'مناسبات هذا الشهر',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -476,7 +477,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (upcomingEvents.isEmpty)
             Text(
               'لا توجد مناسبات هذا الشهر',
-              style: GoogleFonts.amiri(fontSize: 14, color: Colors.white54),
+              style: AppText.amiri(fontSize: 14, color: Colors.white54),
             )
           else
             ...upcomingEvents.map((event) =>
@@ -495,12 +496,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Expanded(
             child: Row(
               children: [
-                Icon(icon, color: const Color(0xFFB8922A), size: 18),
+                Icon(icon, color: AppColors.accent, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     title,
-                    style: GoogleFonts.amiri(fontSize: 15, color: Colors.white),
+                    style: AppText.amiri(fontSize: 15, color: Colors.white),
                   ),
                 ),
               ],
@@ -510,14 +511,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFB8922A).withOpacity(0.2),
+              color: AppColors.accent.withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               date,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                   fontSize: 12,
-                  color: const Color(0xFFB8922A),
+                  color: AppColors.accent,
                   fontWeight: FontWeight.bold),
             ),
           ),

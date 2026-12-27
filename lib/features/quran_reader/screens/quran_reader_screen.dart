@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../../core/offline/offline_quran_service.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class QuranReaderScreen extends StatefulWidget {
   const QuranReaderScreen({super.key});
@@ -86,7 +87,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text('تعذر تحميل السورة من الملفات المحلية',
-                  style: GoogleFonts.amiri())),
+                  style: AppText.amiri())),
         );
       }
     }
@@ -104,9 +105,9 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             SnackBar(
               content: Text(
                 'التلاوة الصوتية المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). النص والتفسير متاحان لكل القرآن بدون إنترنت.',
-                style: GoogleFonts.amiri(),
+                style: AppText.amiri(),
               ),
-              backgroundColor: const Color(0xFFB8922A),
+              backgroundColor: AppColors.accent,
             ),
           );
         }
@@ -138,7 +139,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text('تعذر تشغيل التلاوة المحفوظة',
-                  style: GoogleFonts.amiri()),
+                  style: AppText.amiri()),
               backgroundColor: Colors.red),
         );
       }
@@ -149,7 +150,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     if (_tafsirs.isEmpty || ayahIndex >= _tafsirs.length) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('التفسير غير متوفر', style: GoogleFonts.amiri())),
+            content: Text('التفسير غير متوفر', style: AppText.amiri())),
       );
       return;
     }
@@ -159,7 +160,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF132033),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) => ResponsiveSheetBody(
@@ -184,20 +185,20 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                      color: const Color(0xFFB8922A).withOpacity(0.2),
+                      color: AppColors.accent.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(8)),
                   child: Text('$ayahNumber',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFFB8922A))),
+                          color: AppColors.accent)),
                 ),
                 const Spacer(),
                 Text('التفسير',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFB8922A))),
+                        color: AppColors.accent)),
               ],
             ),
             const SizedBox(height: 16),
@@ -207,11 +208,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 color: Colors.white.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
                 border:
-                    Border.all(color: const Color(0xFFB8922A).withOpacity(0.3)),
+                    Border.all(color: AppColors.accent.withOpacity(0.3)),
               ),
               child: Text(
                 tafsir,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 16, color: Colors.white, height: 2),
                 textAlign: TextAlign.right,
               ),
@@ -227,14 +228,14 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     if (_surahs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('جاري تحميل السور...', style: GoogleFonts.amiri())),
+            content: Text('جاري تحميل السور...', style: AppText.amiri())),
       );
       return;
     }
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF132033),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheetContext) => Center(
@@ -260,10 +261,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text('اختر السورة',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFB8922A))),
+                        color: AppColors.accent)),
                 const SizedBox(height: 16),
                 Expanded(
                   child: ListView.builder(
@@ -281,19 +282,19 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           height: 40,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFB8922A)
-                                : const Color(0xFFB8922A).withOpacity(0.2),
+                                ? AppColors.accent
+                                : AppColors.accent.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Center(
                             child: Text(
                               '${surah['number']}',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: isSelected
                                     ? Colors.white
-                                    : const Color(0xFFB8922A),
+                                    : AppColors.accent,
                               ),
                             ),
                           ),
@@ -302,7 +303,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           surah['name'] ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 18,
                               color: Colors.white,
                               fontWeight: isSelected
@@ -313,11 +314,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           '$ayahsCount آية - ${revelationType == 'Meccan' ? 'مكية' : 'مدنية'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 12, color: Colors.white54),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: Color(0xFFB8922A))
+                            ? Icon(Icons.check, color: AppColors.accent)
                             : null,
                         onTap: () {
                           _loadAyahsAndTafsir(surah['number']);
@@ -338,7 +339,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   void _showReciterSelector() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF132033),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheetContext) => Center(
@@ -364,10 +365,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text('اختر القارئ',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFB8922A))),
+                        color: AppColors.accent)),
                 const SizedBox(height: 16),
                 Expanded(
                   child: ListView.builder(
@@ -378,18 +379,18 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                       return ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isSelected
-                              ? const Color(0xFFB8922A)
-                              : const Color(0xFFB8922A).withOpacity(0.2),
+                              ? AppColors.accent
+                              : AppColors.accent.withOpacity(0.2),
                           child: Icon(Icons.record_voice_over,
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFFB8922A)),
+                                  : AppColors.accent),
                         ),
                         title: Text(
                           reciter['name']!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 16,
                               color: Colors.white,
                               fontWeight: isSelected
@@ -397,7 +398,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                                   : FontWeight.normal),
                         ),
                         trailing: isSelected
-                            ? const Icon(Icons.check, color: Color(0xFFB8922A))
+                            ? Icon(Icons.check, color: AppColors.accent)
                             : null,
                         onTap: () {
                           setState(() {
@@ -429,14 +430,14 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F0),
+      backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.menu_book,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'قراءة القرآن',
           fontSize: 21,
         ),
@@ -457,7 +458,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.book, color: Colors.white),
-            color: const Color(0xFF132033),
+            color: AppColors.surface,
             onSelected: (value) {
               setState(() => _selectedTafsir = value);
               _loadAyahsAndTafsir(_currentSurah);
@@ -468,10 +469,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 child: Row(
                   children: [
                     if (_selectedTafsir == tafsir['id'])
-                      const Icon(Icons.check, color: Color(0xFFB8922A)),
+                      Icon(Icons.check, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Text(tafsir['name']!,
-                        style: GoogleFonts.amiri(color: Colors.white)),
+                        style: AppText.amiri(color: Colors.white)),
                   ],
                 ),
               );
@@ -481,8 +482,8 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFB8922A)))
+          ? Center(
+              child: CircularProgressIndicator(color: AppColors.accent))
           : Column(
               children: [
                 _buildTopControls(),
@@ -524,11 +525,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(Responsive.isCompact(context) ? 14 : 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E3A5F), Color(0xFF1565A8)],
+          colors: [AppColors.appBar, AppColors.primary],
         ),
       ),
       child: Center(
@@ -538,14 +539,14 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             children: [
               Text(
                 'سورة $surahName',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Colors.white),
               ),
               Text(
                 '$ayahsCount آية',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 14, color: Colors.white.withOpacity(0.8)),
               ),
               const SizedBox(height: 16),
@@ -558,10 +559,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                       label: Text('فهرس السور',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 14, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFB8922A),
+                        backgroundColor: AppColors.accent,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -577,7 +578,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                       label: Text('القراء',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                               fontSize: 14, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white.withOpacity(0.2),
@@ -611,8 +612,8 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
               color: isPlaying
-                  ? const Color(0xFFB8922A)
-                  : const Color(0xFFB8922A).withOpacity(0.3),
+                  ? AppColors.accent
+                  : AppColors.accent.withOpacity(0.3),
               width: isPlaying ? 2 : 1),
           boxShadow: [
             BoxShadow(
@@ -629,16 +630,16 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isPlaying
-                        ? const Color(0xFFB8922A)
-                        : const Color(0xFFB8922A).withOpacity(0.1),
+                        ? AppColors.accent
+                        : AppColors.accent.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${ayah['numberInSurah']}',
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: isPlaying ? Colors.white : const Color(0xFFB8922A),
+                      color: isPlaying ? Colors.white : AppColors.accent,
                     ),
                   ),
                 ),
@@ -647,8 +648,8 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                   icon: Icon(
                     isPlaying ? Icons.pause_circle : Icons.play_circle,
                     color: isPlaying
-                        ? const Color(0xFFB8922A)
-                        : const Color(0xFFB8922A),
+                        ? AppColors.accent
+                        : AppColors.accent,
                     size: 36,
                   ),
                   onPressed: () => _playAyah(index),
@@ -662,7 +663,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 fontFamily: 'Amiri',
                 fontSize: _fontSize,
                 height: 2.3,
-                color: const Color(0xFF1E3A5F),
+                color: AppColors.appBar,
               ),
               textAlign: TextAlign.right,
             ),
@@ -670,11 +671,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             Row(
               children: [
                 Icon(Icons.auto_stories,
-                    color: const Color(0xFFB8922A).withOpacity(0.7), size: 16),
+                    color: AppColors.accent.withOpacity(0.7), size: 16),
                 const SizedBox(width: 6),
                 Text(
                   'اضغط لعرض التفسير',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 12,
                       color: Colors.grey.shade600,
                       fontStyle: FontStyle.italic),

@@ -1,38 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'auth_providers.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text.dart';
 
 class PermissionGate extends ConsumerWidget {
   final String permission;
   final Widget child;
+  final bool Function(AuthState auth)? allow;
 
   const PermissionGate({
     super.key,
     required this.permission,
     required this.child,
+    this.allow,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-    if (auth.can(permission)) return child;
+    if (allow?.call(auth) ?? auth.can(permission)) return child;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         title: Text(
           'غير مصرح',
-          style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+          style: AppText.amiri(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -45,20 +48,20 @@ class PermissionGate extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB8922A).withValues(alpha: 0.14),
+                  color: AppColors.accent.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.lock_outline_rounded,
                   size: 54,
-                  color: Color(0xFFB8922A),
+                  color: AppColors.accent,
                 ),
               ),
               const SizedBox(height: 18),
               Text(
                 'ليست لديك صلاحية لهذا القسم',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: text,
@@ -68,7 +71,7 @@ class PermissionGate extends ConsumerWidget {
               Text(
                 'اطلب من المشرف العام منحك الصلاحية المناسبة من لوحة التحكم.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(fontSize: 15, color: muted, height: 1.6),
+                style: AppText.amiri(fontSize: 15, color: muted, height: 1.6),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
@@ -76,10 +79,10 @@ class PermissionGate extends ConsumerWidget {
                 icon: const Icon(Icons.home_rounded),
                 label: Text(
                   'العودة للرئيسية',
-                  style: GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                  style: AppText.amiri(fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1565A8),
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
                   shape: RoundedRectangleBorder(

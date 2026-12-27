@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/content/content_providers.dart';
-import '../../../core/providers/settings_provider.dart';
 import '../data/hadith_data.dart';
+import '../../../core/ui/appearance_providers.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class HadithScreen extends ConsumerStatefulWidget {
   const HadithScreen({super.key});
@@ -18,10 +19,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
+    final bgColor = isDark ? AppColors.background : AppColors.background;
     final appBarColor =
-        isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    final sidebarColor = isDark ? const Color(0xFF132033) : Colors.white;
+        isDark ? AppColors.appBar : AppColors.primary;
+    final sidebarColor = isDark ? AppColors.surface : Colors.white;
     final content = ref.watch(contentProvider);
     final categories = _allCategories(content);
     final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
@@ -37,17 +38,17 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         title: Text(
           'الأحاديث النبوية',
           maxLines: 1,
-          style: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.bold),
+          style: AppText.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode : Icons.dark_mode,
-              color: const Color(0xFFD4AC4E),
+              color: AppColors.accentLight,
             ),
             tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
-            onPressed: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+            onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
           ),
         ],
       ),
@@ -80,7 +81,56 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   }
 
   List<HadithCategory> _allCategories(ContentState content) {
-    final list = <HadithCategory>[...HadithData.categories];
+    if (!content.loaded) return HadithData.categories;
+    final categorySpecs = <String, Map<String, String>>{};
+    final order = <String>[];
+    for (final c in content.hadithCategories) {
+      final name = (c['name'] ?? '').trim();
+      if (name.isEmpty || categorySpecs.containsKey(name)) continue;
+      categorySpecs[name] = c;
+      order.add(name);
+    }
+    for (final h in content.hadithLibrary) {
+      final name = (h['category'] ?? '').trim().isEmpty
+          ? 'أحاديث عامة'
+          : h['category']!.trim();
+      if (!categorySpecs.containsKey(name)) {
+        categorySpecs[name] = {
+          'name': name,
+          'icon': '📖',
+          'color': '0xFF1565A8',
+        };
+        order.add(name);
+      }
+    }
+    final grouped = <String, List<Map<String, dynamic>>>{
+      for (final name in order) name: <Map<String, dynamic>>[],
+    };
+    for (final h in content.hadithLibrary) {
+      final name = (h['category'] ?? '').trim().isEmpty
+          ? 'أحاديث عامة'
+          : h['category']!.trim();
+      final title = (h['title'] ?? '').trim();
+      final body = (h['text'] ?? '').trim();
+      grouped[name]!.add({
+        'number': int.tryParse(h['number'] ?? '') ?? (grouped[name]!.length + 1),
+        'text': title.isEmpty ? body : '$title\n$body',
+        'narrator': h['narrator'] ?? '',
+        'source': (h['source'] ?? '').trim().isEmpty
+            ? 'متفق عليه'
+            : h['source']!,
+      });
+    }
+    final list = <HadithCategory>[];
+    for (final name in order) {
+      final spec = categorySpecs[name]!;
+      list.add(HadithCategory(
+        name: name,
+        icon: spec['icon'] ?? '📖',
+        color: _normalizeHexColor(spec['color']),
+        hadiths: grouped[name]!,
+      ));
+    }
     if (content.hadiths.isNotEmpty) {
       final custom = <Map<String, dynamic>>[];
       for (var i = 0; i < content.hadiths.length; i++) {
@@ -120,7 +170,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           bottom: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE0E0E0),
+                : AppColors.border,
           ),
         ),
       ),
@@ -131,7 +181,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
           children: List.generate(categories.length, (index) {
             final category = categories[index];
             final isSelected = index == selectedIndex;
-            final color = Color(int.parse(category.color));
+            final color = _parseHexColor(category.color);
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Material(
@@ -144,7 +194,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                         ? color
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : const Color(0xFFDADADA)),
+                            : AppColors.border),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -164,7 +214,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                         ],
                         Text(
                           category.name,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: 14,
                             fontWeight:
                                 isSelected ? FontWeight.bold : FontWeight.w500,
@@ -172,7 +222,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                 ? (isDark ? Colors.white : color)
                                 : (isDark
                                     ? Colors.white70
-                                    : const Color(0xFF444444)),
+                                    : AppColors.muted),
                           ),
                         ),
                       ],
@@ -195,8 +245,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     List<HadithCategory> categories,
     int selectedIndex,
   ) {
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF666666);
+    final textColor = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
 
     return Container(
       color: sidebarColor,
@@ -222,7 +272,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'مكتبة الأحاديث',
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -237,7 +287,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
               itemBuilder: (context, index) {
                 final category = categories[index];
                 final isSelected = index == selectedIndex;
-                final color = Color(int.parse(category.color));
+                final color = _parseHexColor(category.color);
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Material(
@@ -282,7 +332,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                     category.name,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 15,
                                       fontWeight: isSelected
                                           ? FontWeight.bold
@@ -292,7 +342,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                   ),
                                   Text(
                                     '${category.hadiths.length} حديث',
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                         fontSize: 11, color: muted),
                                   ),
                                 ],
@@ -318,7 +368,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 Expanded(
                   child: Text(
                     'جميع الأحاديث صحيحة',
-                    style: GoogleFonts.amiri(fontSize: 12, color: muted),
+                    style: AppText.amiri(fontSize: 12, color: muted),
                   ),
                 ),
               ],
@@ -331,9 +381,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
 
   Widget _buildHadithList(
       BuildContext context, bool isDark, HadithCategory category) {
-    final cardColor = isDark ? const Color(0xFF132033) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final categoryColor = Color(int.parse(category.color));
+    final cardColor = isDark ? AppColors.surface : Colors.white;
+    final textColor = isDark ? Colors.white : AppColors.text;
+    final categoryColor = _parseHexColor(category.color);
     final compact = MediaQuery.sizeOf(context).width < 420;
 
     return Center(
@@ -387,7 +437,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                               const SizedBox(width: 5),
                               Text(
                                 'حديث ${hadith['number']}',
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
@@ -408,7 +458,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                           ),
                           child: Text(
                             hadith['source'] as String,
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                               fontSize: 12,
                               color: isDark
                                   ? sourceColor.withValues(alpha: 0.95)
@@ -425,17 +475,17 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.05)
-                            : const Color(0xFFF7F7F9),
+                            : AppColors.surfaceAlt,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : const Color(0xFFE5E5EA),
+                              : AppColors.border,
                         ),
                       ),
                       child: Text(
                         hadith['text'] as String,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: compact ? 19 : 22,
                           color: textColor,
                           height: 2.05,
@@ -473,7 +523,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                               children: [
                                 Text(
                                   'الراوي',
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: 11,
                                     color: categoryColor,
                                     fontWeight: FontWeight.bold,
@@ -481,7 +531,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                 ),
                                 Text(
                                   hadith['narrator'] as String,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontSize: 14, color: textColor),
                                 ),
                               ],
@@ -501,9 +551,25 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   }
 
   Color _getSourceColor(String source) {
-    if (source.contains('متفق')) return const Color(0xFF2E7D32);
-    if (source.contains('البخاري')) return const Color(0xFF1565A8);
-    if (source.contains('مسلم')) return const Color(0xFF2E7D32);
-    return const Color(0xFFB8922A);
+    if (source.contains('متفق')) return AppColors.success;
+    if (source.contains('البخاري')) return AppColors.primary;
+    if (source.contains('مسلم')) return AppColors.success;
+    return AppColors.accent;
   }
+}
+
+String _normalizeHexColor(String? value) {
+  final raw = (value ?? '').trim();
+  if (raw.isEmpty) return '0xFF1565A8';
+  try {
+    int.parse(raw);
+    return raw.startsWith('0x') || raw.startsWith('0X') ? raw : '0xFF$raw';
+  } catch (_) {
+    return '0xFF1565A8';
+  }
+}
+
+Color _parseHexColor(String? value) {
+  final normalized = _normalizeHexColor(value);
+  return Color(int.parse(normalized));
 }

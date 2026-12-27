@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/providers/prayer_providers.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/cities_data.dart';
 import '../services/prayer_time_service.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class PrayerScreen extends ConsumerStatefulWidget {
   const PrayerScreen({super.key});
@@ -52,13 +54,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       builder: (context) => const CitySelectionDialog(),
     );
     if (result == null) return;
-    final city = CitiesData.getCityByName(result['name']!, result['country']!);
-    if (city == null) return;
+    final lat = double.tryParse(result['latitude'] ?? '');
+    final lng = double.tryParse(result['longitude'] ?? '');
+    final fallback =
+        CitiesData.getCityByName(result['name'] ?? '', result['country'] ?? '');
+    if (lat == null || lng == null) {
+      if (fallback == null) return;
+    }
     await ref.read(prayerProvider.notifier).setManualLocation(
-          latitude: city.latitude,
-          longitude: city.longitude,
-          city: city.name,
-          country: city.country,
+          latitude: lat ?? fallback!.latitude,
+          longitude: lng ?? fallback!.longitude,
+          city: result['name'] ?? fallback?.name ?? '',
+          country: result['country'] ?? fallback?.country ?? '',
         );
   }
 
@@ -66,9 +73,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   Widget build(BuildContext context) {
     final prayer = ref.watch(prayerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBar = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    const gold = Color(0xFFB8922A);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final appBar = isDark ? AppColors.appBar : AppColors.primary;
+    final gold = AppColors.accent;
 
     return Scaffold(
       backgroundColor: bg,
@@ -84,8 +91,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         actions: [
           IconButton(
             tooltip: 'الأذان والتذكيرات',
-            icon: const Icon(Icons.notifications_active_rounded,
-                color: Color(0xFFD4AC4E)),
+            icon: Icon(Icons.notifications_active_rounded,
+                color: AppColors.accentLight),
             onPressed: () => context.push('/reminders'),
           ),
           IconButton(
@@ -94,7 +101,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               _is24HourFormat
                   ? Icons.access_time_filled_rounded
                   : Icons.access_time_rounded,
-              color: const Color(0xFFD4AC4E),
+              color: AppColors.accentLight,
             ),
             onPressed: _toggleTimeFormat,
           ),
@@ -113,7 +120,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         ],
       ),
       body: !prayer.initialized || (prayer.loading && prayer.times.isEmpty)
-          ? const Center(child: CircularProgressIndicator(color: gold))
+          ? Center(child: CircularProgressIndicator(color: gold))
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 680),
@@ -135,18 +142,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.info_outline_rounded,
+                          Icon(Icons.info_outline_rounded,
                               size: 15, color: gold),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               'طريقة الحساب: أم القرى · المواقيت مشتركة بين الرئيسية والقبلة',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 12,
                                 color: isDark
                                     ? Colors.white70
-                                    : const Color(0xFF555555),
+                                    : AppColors.muted,
                               ),
                             ),
                           ),
@@ -161,10 +168,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   }
 
   Widget _buildLocationCard(PrayerState prayer, bool isDark) {
-    const gold = Color(0xFFB8922A);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final gold = AppColors.accent;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     final hasCity = prayer.isManualLocation && prayer.city.isNotEmpty;
     final label = hasCity
         ? '${prayer.city}، ${prayer.country}'
@@ -202,7 +209,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: text,
@@ -214,13 +221,13 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       : 'يُستخدم نفس الموقع في الرئيسية والقبلة',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(fontSize: 12, color: muted),
+                  style: AppText.amiri(fontSize: 12, color: muted),
                 ),
               ],
             ),
           ),
           if (prayer.loading)
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2, color: gold),
@@ -246,9 +253,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 12.5,
-                color: isDark ? Colors.white70 : const Color(0xFF555555),
+                color: isDark ? Colors.white70 : AppColors.muted,
                 height: 1.5,
               ),
             ),
@@ -268,8 +275,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF1E3A5F), Color(0xFF0E2A3F)]
-              : const [Color(0xFF1565A8), Color(0xFF2B86D1)],
+              ? [AppColors.appBar, AppColors.primaryDark]
+              : [AppColors.primary, AppColors.primaryLight],
         ),
       ),
       child: Column(
@@ -279,12 +286,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           const SizedBox(height: 6),
           Text(
             'الصلاة التالية',
-            style: GoogleFonts.amiri(fontSize: 15, color: Colors.white70),
+            style: AppText.amiri(fontSize: 15, color: Colors.white70),
           ),
           const SizedBox(height: 4),
           Text(
             prayer.nextPrayerNameAr,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 34,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -300,7 +307,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             ),
             child: Text(
               _formatDuration(prayer.timeRemaining),
-              style: GoogleFonts.amiri(
+              style: AppText.amiri(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -312,10 +319,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             time != null
                 ? 'الساعة ${PrayerTimeService.formatTime(time, _is24HourFormat)}'
                 : '--:--',
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFFF1DBA8),
+              color: AppColors.accentSoft,
             ),
           ),
         ],
@@ -324,10 +331,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   }
 
   Widget _buildPrayerTimesList(PrayerState prayer, bool isDark) {
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
 
     final prayers = [
       {'name': 'الفجر', 'key': 'Fajr', 'icon': Icons.nightlight_round},
@@ -346,7 +353,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : const Color(0xFFE2E6ED),
+              : AppColors.border,
         ),
       ),
       child: Column(
@@ -359,16 +366,16 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: isNext
-                  ? const Color(0xFF1565A8)
+                  ? AppColors.primary
                       .withValues(alpha: isDark ? 0.35 : 0.12)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isNext
-                    ? const Color(0xFF1565A8)
+                    ? AppColors.primary
                     : (isDark
                         ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFFEDF0F5)),
+                        : AppColors.surfaceAlt),
                 width: isNext ? 1.5 : 1,
               ),
             ),
@@ -383,7 +390,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 Expanded(
                   child: Text(
                     p['name'] as String,
-                    style: GoogleFonts.amiri(
+                    style: AppText.amiri(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: text,
@@ -401,7 +408,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                     ),
                     child: Text(
                       'التالية',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -413,7 +420,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       ? PrayerTimeService.formatTime(time, _is24HourFormat)
                       : '--:--',
                   maxLines: 1,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
                     color: isNext ? gold : text,
@@ -428,16 +435,15 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   }
 }
 
-class CitySelectionDialog extends StatefulWidget {
+class CitySelectionDialog extends ConsumerStatefulWidget {
   const CitySelectionDialog({super.key});
 
   @override
-  State<CitySelectionDialog> createState() => _CitySelectionDialogState();
+  ConsumerState<CitySelectionDialog> createState() => _CitySelectionDialogState();
 }
 
-class _CitySelectionDialogState extends State<CitySelectionDialog> {
+class _CitySelectionDialogState extends ConsumerState<CitySelectionDialog> {
   final TextEditingController _searchController = TextEditingController();
-  List<CityData> _filteredCities = CitiesData.cities;
 
   @override
   void dispose() {
@@ -447,11 +453,17 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final content = ref.watch(contentProvider);
+    final allCities = content.loaded && content.cities.isNotEmpty
+        ? citiesFromMaps(content.cities)
+        : CitiesData.cities;
+    final filteredCities =
+        searchCityList(allCities, _searchController.text.trim());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
 
     return Dialog(
       backgroundColor: surface,
@@ -466,14 +478,14 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.location_city_rounded, color: gold),
+                  Icon(Icons.location_city_rounded, color: gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'اختر المدينة',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                         color: text,
@@ -489,61 +501,58 @@ class _CitySelectionDialogState extends State<CitySelectionDialog> {
               const SizedBox(height: 8),
               TextField(
                 controller: _searchController,
-                style: GoogleFonts.amiri(color: text),
+                style: AppText.amiri(color: text),
                 decoration: InputDecoration(
                   hintText: 'ابحث عن مدينة...',
-                  hintStyle: GoogleFonts.amiri(color: muted),
-                  prefixIcon: const Icon(Icons.search_rounded, color: gold),
+                  hintStyle: AppText.amiri(color: muted),
+                  prefixIcon: Icon(Icons.search_rounded, color: gold),
                   filled: true,
                   fillColor: isDark
                       ? Colors.white.withValues(alpha: 0.06)
-                      : const Color(0xFFF3F5F9),
+                      : AppColors.surfaceAlt,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                 ),
                 onChanged: (value) {
-                  setState(() {
-                    _filteredCities = value.trim().isEmpty
-                        ? CitiesData.cities
-                        : CitiesData.searchCities(value.trim());
-                  });
+                  setState(() {});
                 },
               ),
               const SizedBox(height: 10),
               Expanded(
-                child: _filteredCities.isEmpty
+                child: filteredCities.isEmpty
                     ? Center(
                         child: Text(
                           'لا توجد نتائج',
-                          style: GoogleFonts.amiri(color: muted),
+                          style: AppText.amiri(color: muted),
                         ),
                       )
                     : ListView.builder(
-                        itemCount: _filteredCities.length,
+                        itemCount: filteredCities.length,
                         itemBuilder: (context, index) {
-                          final city = _filteredCities[index];
+                          final city = filteredCities[index];
                           return ListTile(
-                            leading: const Icon(Icons.location_on_rounded,
-                                color: gold),
+                            leading: Icon(Icons.location_on_rounded, color: gold),
                             title: Text(
                               city.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style:
-                                  GoogleFonts.amiri(fontSize: 16, color: text),
+                                  AppText.amiri(fontSize: 16, color: text),
                             ),
                             subtitle: Text(
                               city.country,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontSize: 12.5, color: muted),
                             ),
                             onTap: () => Navigator.pop(context, {
                               'name': city.name,
                               'country': city.country,
+                              'latitude': '${city.latitude}',
+                              'longitude': '${city.longitude}',
                             }),
                           );
                         },

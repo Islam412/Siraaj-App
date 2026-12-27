@@ -52,3 +52,15 @@ class QiraatData {
     ),
   ];
 }
+
+/// Seeded defaults for the admin-editable `qiraat` collection.
+List<Map<String, String>> qiraatDefaultMaps() {
+  return QiraatData.qiraat.map((q) {
+    return <String, String>{
+      'id': q.id,
+      'name': q.name,
+      'description': q.description,
+      'reader': q.reader,
+    };
+  }).toList();
+}

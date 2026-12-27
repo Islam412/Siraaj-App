@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../../core/theme/app_text.dart';
 
 /// Shared responsive helpers used across every screen so the app works on
 /// narrow phones (320px+), tablets, landscape and wide web/desktop windows.
@@ -143,7 +143,7 @@ class ResponsiveAppBarTitle extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.amiri(
+            style: AppText.amiri(
               fontSize: fontSize,
               fontWeight: fontWeight,
               color: resolvedColor,

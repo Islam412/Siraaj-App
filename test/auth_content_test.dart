@@ -158,4 +158,150 @@ void main() {
     auth.dispose();
     content.dispose();
   });
+
+  test('all library collections are seeded and support add/edit/delete', () async {
+    final content = ContentNotifier();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(content.state.books, isNotEmpty);
+    expect(content.state.lectures, isNotEmpty);
+    expect(content.state.podcasts, isNotEmpty);
+    expect(content.state.radio, isNotEmpty);
+    expect(content.state.stories, isNotEmpty);
+    expect(content.state.contactLinks, isNotEmpty);
+    expect(content.state.videos, isEmpty);
+
+    // Add a video with an external link from the dashboard.
+    await content.saveItem('videos', {
+      'title': 'فيديو تجريبي',
+      'description': 'وصف',
+      'url': 'https://example.com/video',
+      'category': 'عام',
+      'thumbnailUrl': 'https://example.com/thumb.jpg',
+      'duration': '03:00',
+      'speaker': 'متحدث',
+    });
+    expect(content.state.videos.length, 1);
+    final videoId = content.state.videos.first['id']!;
+    expect(content.state.videos.first['url'], 'https://example.com/video');
+
+    // Edit the video link.
+    await content.saveItem('videos', {
+      ...content.state.videos.first,
+      'url': 'https://example.com/video2',
+    });
+    expect(content.state.videos.single['id'], videoId);
+    expect(content.state.videos.single['url'], 'https://example.com/video2');
+
+    // Delete one contact link and edit another.
+    final linkId = content.state.contactLinks.first['id']!;
+    await content.deleteItem('contactLinks', linkId);
+    expect(content.state.contactLinks.any((e) => e['id'] == linkId), isFalse);
+    final nextLink = content.state.contactLinks.first;
+    await content.saveItem('contactLinks', {
+      ...nextLink,
+      'url': 'https://example.com/new-link',
+    });
+    expect(
+      content.state.contactLinks
+          .firstWhere((e) => e['id'] == nextLink['id'])['url'],
+      'https://example.com/new-link',
+    );
+
+    // Add a lecture video.
+    await content.saveItem('lectures', {
+      'title': 'محاضرة مرئية',
+      'speaker': 'الشيخ',
+      'description': 'وصف',
+      'category': 'دروس',
+      'duration': '10:00',
+      'type': 'video',
+      'mediaUrl': 'https://example.com/lecture',
+      'imageUrl': '',
+    });
+    expect(content.state.lectures.last['type'], 'video');
+    expect(content.state.lectures.last['mediaUrl'], 'https://example.com/lecture');
+
+    await content.deleteItem('videos', videoId);
+    expect(content.state.videos, isEmpty);
+
+    // New library collections are seeded from the bundled data.
+    expect(content.state.hadithCategories, isNotEmpty);
+    expect(content.state.hadithLibrary, isNotEmpty);
+    expect(content.state.azkarCategories, isNotEmpty);
+    expect(content.state.azkarLibrary, isNotEmpty);
+    expect(content.state.duas, isNotEmpty);
+    expect(content.state.asmaAllah.length, 99);
+    expect(content.state.muhasaba, isNotEmpty);
+    expect(content.state.zakat, isNotEmpty);
+    expect(content.state.cities, isNotEmpty);
+    expect(content.state.reciters, isNotEmpty);
+    expect(content.state.qiraat, isNotEmpty);
+    expect(content.state.tafsirBooks, isNotEmpty);
+    expect(content.state.khatamPlans, isNotEmpty);
+
+    // Add, edit and delete a custom city.
+    await content.saveItem('cities', {
+      'name': 'مدينة تجريبية',
+      'country': 'دولة',
+      'latitude': '12.5',
+      'longitude': '34.5',
+    });
+    final cityId = content.state.cities.last['id']!;
+    await content.saveItem('cities', {
+      ...content.state.cities.last,
+      'name': 'مدينة معدلة',
+    });
+    expect(
+      content.state.cities.firstWhere((c) => c['id'] == cityId)['name'],
+      'مدينة معدلة',
+    );
+    await content.deleteItem('cities', cityId);
+    expect(content.state.cities.any((c) => c['id'] == cityId), isFalse);
+
+    // Add and remove a dua.
+    await content.saveItem('duas', {
+      'title': 'دعاء تجريبي',
+      'text': 'اللهم اغفر لنا',
+      'category': 'أدعية يومية',
+      'virtue': 'خير',
+      'icon': '🤲',
+    });
+    final duaId = content.state.duas.last['id']!;
+    await content.deleteItem('duas', duaId);
+    expect(content.state.duas.any((d) => d['id'] == duaId), isFalse);
+    content.dispose();
+  });
+
+  test('remote content keeps local library when server collections are absent',
+      () async {
+    final content = ContentNotifier();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final booksBefore = content.state.books.length;
+
+    await content.applyRemoteContent(
+      announcements: const [],
+      hadiths: const [],
+      azkar: const [],
+      books: null,
+      videos: [
+        {'id': 'v1', 'title': 'فيديو', 'url': 'https://example.com/v'}
+      ],
+    );
+    expect(content.state.books.length, booksBefore);
+    expect(content.state.videos.single['title'], 'فيديو');
+
+    final updatedBooks = [
+      {'id': 'b1', 'title': 'كتاب جديد', 'category': 'general', 'pages': '10'}
+    ];
+    await content.applyRemoteContent(
+      announcements: const [],
+      hadiths: const [],
+      azkar: const [],
+      books: updatedBooks,
+    );
+    expect(content.state.books.single['title'], 'كتاب جديد');
+    expect(content.state.videos.single['title'], 'فيديو');
+    content.dispose();
+  });
 }

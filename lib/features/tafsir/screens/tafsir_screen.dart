@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/offline/offline_quran_service.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../../core/content/content_providers.dart'
+    show contentProvider, ContentState;
 
-class TafsirScreen extends StatefulWidget {
+class TafsirScreen extends ConsumerStatefulWidget {
   const TafsirScreen({super.key});
 
   @override
-  State<TafsirScreen> createState() => _TafsirScreenState();
+  ConsumerState<TafsirScreen> createState() => _TafsirScreenState();
 }
 
-class _TafsirScreenState extends State<TafsirScreen> {
+class _TafsirScreenState extends ConsumerState<TafsirScreen> {
   int _selectedSurah = 1;
   int _selectedAyah = 1;
   String _selectedTafsir = 'ar.muyassar';
@@ -20,13 +24,28 @@ class _TafsirScreenState extends State<TafsirScreen> {
   String _tafsirText = '';
   bool _isLoading = false;
 
-  final List<Map<String, String>> _tafsirs = [
+  final List<Map<String, String>> _defaultTafsirs = [
     {
       'id': 'ar.muyassar',
       'name': 'التفسير الميسر (أوفلاين)',
       'author': 'مجمع الملك فهد'
     },
   ];
+
+  List<Map<String, String>> _tafsirsFrom(ContentState content) {
+    if (!content.loaded || content.tafsirBooks.isEmpty) return _defaultTafsirs;
+    final books = <Map<String, String>>[];
+    for (final b in content.tafsirBooks) {
+      final name = (b['name'] ?? '').trim();
+      if (name.isEmpty) continue;
+      books.add({
+        'id': (b['id'] ?? '').trim().isEmpty ? 'tafsir_${books.length}' : b['id']!,
+        'name': name,
+        'author': (b['author'] ?? '').trim(),
+      });
+    }
+    return books.isEmpty ? _defaultTafsirs : books;
+  }
 
   @override
   void initState() {
@@ -87,14 +106,14 @@ class _TafsirScreenState extends State<TafsirScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.menu_book,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'التفسير',
         ),
         centerTitle: true,
@@ -109,11 +128,15 @@ class _TafsirScreenState extends State<TafsirScreen> {
   }
 
   Widget _buildControls() {
+    final tafsirs = _tafsirsFrom(ref.watch(contentProvider));
+    if (!tafsirs.any((t) => t['id'] == _selectedTafsir)) {
+      _selectedTafsir = tafsirs.first['id']!;
+    }
     final compact = Responsive.isCompact(context);
     return Container(
       width: double.infinity,
       padding: Responsive.pageInsets(context, top: 12, bottom: 12),
-      color: const Color(0xFF132033),
+      color: AppColors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
@@ -125,10 +148,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
                     child: DropdownButton<int>(
                       value: _selectedSurah,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E3A5F),
-                      style: GoogleFonts.amiri(
+                      dropdownColor: AppColors.appBar,
+                      style: AppText.amiri(
                           fontSize: compact ? 14 : 16,
-                          color: const Color(0xFFB8922A)),
+                          color: AppColors.accent),
                       underline: const SizedBox(),
                       items: _surahs.map<DropdownMenuItem<int>>((s) {
                         return DropdownMenuItem<int>(
@@ -147,10 +170,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
                     child: DropdownButton<int>(
                       value: _selectedAyah,
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E3A5F),
-                      style: GoogleFonts.amiri(
+                      dropdownColor: AppColors.appBar,
+                      style: AppText.amiri(
                           fontSize: compact ? 14 : 16,
-                          color: const Color(0xFFB8922A)),
+                          color: AppColors.accent),
                       underline: const SizedBox(),
                       items: List.generate(_ayahs.length, (i) => i + 1)
                           .map<DropdownMenuItem<int>>((n) =>
@@ -173,10 +196,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
               DropdownButton<String>(
                 value: _selectedTafsir,
                 isExpanded: true,
-                dropdownColor: const Color(0xFF1E3A5F),
-                style: GoogleFonts.amiri(fontSize: 14, color: Colors.white),
+                dropdownColor: AppColors.appBar,
+                style: AppText.amiri(fontSize: 14, color: Colors.white),
                 underline: const SizedBox(),
-                items: _tafsirs.map<DropdownMenuItem<String>>((t) {
+                items: tafsirs.map<DropdownMenuItem<String>>((t) {
                   return DropdownMenuItem<String>(
                     value: t['id'],
                     child: Text(
@@ -202,8 +225,8 @@ class _TafsirScreenState extends State<TafsirScreen> {
 
   Widget _buildTafsirContent() {
     if (_isLoading) {
-      return const Center(
-          child: CircularProgressIndicator(color: Color(0xFFB8922A)));
+      return Center(
+          child: CircularProgressIndicator(color: AppColors.accent));
     }
     final compact = Responsive.isCompact(context);
     return SingleChildScrollView(
@@ -219,10 +242,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
                 width: double.infinity,
                 padding: EdgeInsets.all(compact ? 12 : 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB8922A).withOpacity(0.1),
+                  color: AppColors.accent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                      color: const Color(0xFFB8922A).withOpacity(0.3)),
+                      color: AppColors.accent.withOpacity(0.3)),
                 ),
                 child: Column(
                   children: [
@@ -241,13 +264,14 @@ class _TafsirScreenState extends State<TafsirScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                _tafsirs.firstWhere(
-                        (t) => t['id'] == _selectedTafsir)['name'] ??
+                _tafsirsFrom(ref.watch(contentProvider)).firstWhere(
+                        (t) => t['id'] == _selectedTafsir,
+                        orElse: () => _defaultTafsirs.first)['name'] ??
                     '',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFB8922A)),
+                    color: AppColors.accent),
               ),
               const SizedBox(height: 12),
               Container(
@@ -260,7 +284,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
                 ),
                 child: Text(
                   _tafsirText,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: compact ? 16 : 18,
                       height: 2.0,
                       color: Colors.white),

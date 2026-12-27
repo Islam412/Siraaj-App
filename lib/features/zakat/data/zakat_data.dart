@@ -334,3 +334,40 @@ class ZakatData {
     return sadaqahTypes.map((s) => s.subcategory!).toSet().toList();
   }
 }
+
+/// Seeded defaults for the admin-editable `zakat` collection.
+List<Map<String, String>> zakatDefaultMaps() {
+  final items = <Map<String, String>>[
+    <String, String>{
+      'id': 'zakat_difference',
+      'kind': 'difference',
+      'title': ZakatData.differenceTitle,
+      'content': ZakatData.differenceContent,
+      'icon': '⚖️',
+      'subcategory': '',
+    },
+  ];
+  for (var i = 0; i < ZakatData.zakatTypes.length; i++) {
+    final z = ZakatData.zakatTypes[i];
+    items.add({
+      'id': 'zakat_$i',
+      'kind': 'zakat',
+      'title': z.title,
+      'content': z.content,
+      'icon': z.icon,
+      'subcategory': z.subcategory ?? '',
+    });
+  }
+  for (var i = 0; i < ZakatData.sadaqahTypes.length; i++) {
+    final s = ZakatData.sadaqahTypes[i];
+    items.add({
+      'id': 'sadaqah_$i',
+      'kind': 'sadaqah',
+      'title': s.title,
+      'content': s.content,
+      'icon': s.icon,
+      'subcategory': s.subcategory ?? '',
+    });
+  }
+  return items;
+}

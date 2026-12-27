@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_models.dart';
 import '../../../core/auth/auth_providers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Login is only used to enter the admin dashboard.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  /// Called after a successful login that has dashboard permission.
+  final VoidCallback? onLoggedIn;
+
+  const LoginScreen({super.key, this.onLoggedIn});
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -38,11 +42,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authProvider.notifier).login(
-            _identifierController.text,
-            _passwordController.text,
-          );
-      // DashboardGate listens to authProvider and shows the dashboard.
+      final notifier = ref.read(authProvider.notifier);
+      await notifier.login(
+        _identifierController.text,
+        _passwordController.text,
+      );
+      final auth = ref.read(authProvider);
+      if (!auth.canAccessDashboard) {
+        await notifier.logout();
+        if (mounted) {
+          setState(() {
+            _error =
+                'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم. اطلب من المشرف العام منحه الصلاحية.';
+          });
+        }
+        return;
+      }
+      widget.onLoggedIn?.call();
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -55,12 +71,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
-    const gold = Color(0xFFB8922A);
-    const blue = Color(0xFF1565A8);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final textColor = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final gold = AppColors.accent;
+    final blue = AppColors.primary;
 
     return Scaffold(
       backgroundColor: bg,
@@ -73,8 +89,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: isDark
-                      ? const [Color(0xFF123A5A), Color(0xFF0B1623)]
-                      : const [Color(0xFFDCEBFA), Color(0xFFF5F6F8)],
+                      ? [AppColors.primaryDark, AppColors.background]
+                      : [AppColors.surfaceAlt, AppColors.background],
                 ),
               ),
             ),
@@ -96,7 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           label: Text(
                             'العودة للتطبيق',
                             style:
-                                GoogleFonts.amiri(fontWeight: FontWeight.bold),
+                                AppText.amiri(fontWeight: FontWeight.bold),
                           ),
                           style: TextButton.styleFrom(foregroundColor: blue),
                         ),
@@ -109,7 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
-                                : const Color(0xFFE3E6EC),
+                                : AppColors.border,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -132,13 +148,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: isDark
-                                      ? const [
-                                          Color(0xFF1E3A5F),
-                                          Color(0xFF0E2A3F)
+                                      ? [
+                                          AppColors.appBar,
+                                          AppColors.primaryDark
                                         ]
-                                      : const [
-                                          Color(0xFF1565A8),
-                                          Color(0xFF2B86D1)
+                                      : [
+                                          AppColors.primary,
+                                          AppColors.primaryLight
                                         ],
                                 ),
                               ),
@@ -152,21 +168,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       color:
                                           Colors.white.withValues(alpha: 0.14),
                                       border: Border.all(
-                                        color: const Color(0xFFD4AC4E)
+                                        color: AppColors.accentLight
                                             .withValues(alpha: 0.85),
                                         width: 2,
                                       ),
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.admin_panel_settings_rounded,
-                                      color: Color(0xFFF1DBA8),
+                                      color: AppColors.accentSoft,
                                       size: 36,
                                     ),
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
                                     'دخول لوحة التحكم',
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 26,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.white,
@@ -174,9 +190,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'هذه الشاشة للمشرف فقط — تطبيق سراج يعمل بدون تسجيل دخول.',
+                                    'للمشرف العام أو الحساب المصرح له حسب الدور والصلاحيات — تطبيق سراج يعمل بدون تسجيل دخول.',
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 13,
                                       color: Colors.white70,
                                       height: 1.5,
@@ -222,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             Expanded(
                                               child: Text(
                                                 _error!,
-                                                style: GoogleFonts.amiri(
+                                                style: AppText.amiri(
                                                   fontSize: 13.5,
                                                   color: isDark
                                                       ? Colors.red.shade100
@@ -240,7 +256,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       enabled: !_loading,
                                       textInputAction: TextInputAction.next,
                                       style:
-                                          GoogleFonts.amiri(color: textColor),
+                                          AppText.amiri(color: textColor),
                                       decoration: _inputDecoration(
                                         label: 'اسم المستخدم أو البريد',
                                         icon: Icons.person_outline_rounded,
@@ -259,7 +275,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       textInputAction: TextInputAction.done,
                                       onFieldSubmitted: (_) => _submit(),
                                       style:
-                                          GoogleFonts.amiri(color: textColor),
+                                          AppText.amiri(color: textColor),
                                       decoration: _inputDecoration(
                                         label: 'كلمة المرور',
                                         icon: Icons.lock_outline_rounded,
@@ -303,7 +319,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                               : 'دخول لوحة التحكم',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.amiri(
+                                          style: AppText.amiri(
                                             fontSize: 17,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -325,14 +341,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Icon(Icons.info_outline_rounded,
+                                        Icon(Icons.info_outline_rounded,
                                             size: 15, color: gold),
                                         const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
                                             'يمكن للمشرف إدارة المستخدمين والأدوار والمحتوى والإعدادات من لوحة التحكم.',
                                             textAlign: TextAlign.center,
-                                            style: GoogleFonts.amiri(
+                                            style: AppText.amiri(
                                               fontSize: 12,
                                               color: muted,
                                               height: 1.5,
@@ -367,20 +383,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }) {
     return InputDecoration(
       labelText: label,
-      labelStyle: GoogleFonts.amiri(fontSize: 14),
-      prefixIcon: Icon(icon, size: 20, color: const Color(0xFFB8922A)),
+      labelStyle: AppText.amiri(fontSize: 14),
+      prefixIcon: Icon(icon, size: 20, color: AppColors.accent),
       suffixIcon: suffix,
       filled: true,
       fillColor: isDark
           ? Colors.white.withValues(alpha: 0.05)
-          : const Color(0xFFF5F7FA),
+          : AppColors.surfaceAlt,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)
-              : const Color(0xFFDDE2EA),
+              : AppColors.border,
         ),
       ),
       enabledBorder: OutlineInputBorder(
@@ -388,12 +404,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         borderSide: BorderSide(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)
-              : const Color(0xFFDDE2EA),
+              : AppColors.border,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF1565A8), width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }

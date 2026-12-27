@@ -67,6 +67,16 @@ class AuthState {
     if (role.id == 'admin') return true;
     return role.permissions.contains(permission);
   }
+
+  /// Dashboard access is granted to admins, roles with `dashboard.view`, or
+  /// custom roles created by an admin that have any management permission.
+  bool get canAccessDashboard {
+    final user = currentUser;
+    if (user == null || !user.active) return false;
+    if (isAdmin) return true;
+    if (can(Permissions.dashboardView)) return true;
+    return Permissions.manageKeys.any(can);
+  }
 }
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService());
@@ -267,10 +277,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
             .toList();
       }
 
+      List<Map<String, String>>? optional(dynamic value) =>
+          value is List ? norm(value) : null;
       await _ref!.read(contentProvider.notifier).applyRemoteContent(
             announcements: norm(rawContent['announcements']),
             hadiths: norm(rawContent['hadiths']),
             azkar: norm(rawContent['azkar']),
+            books: optional(rawContent['books']),
+            lectures: optional(rawContent['lectures']),
+            podcasts: optional(rawContent['podcasts']),
+            radio: optional(rawContent['radio']),
+            stories: optional(rawContent['stories']),
+            videos: optional(rawContent['videos']),
+            contactLinks: optional(rawContent['contactLinks']),
           );
     }
     if (userOverride != null) {
@@ -296,15 +315,39 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> _tryServerLogin(String identifier, String password) async {
+  Future<void> _tryServerLogin(
+    String identifier,
+    String password, {
+    String? expectedUserId,
+  }) async {
     final client = _sync;
     if (client == null) return;
-    try {
-      final url = await client.syncUrl();
-      if (url.isEmpty) return;
-      await client.login(identifier: identifier, password: password);
-    } catch (_) {
-      // Offline/local login still works without a server token.
+    for (var attempt = 0; attempt < 4; attempt++) {
+      try {
+        final url = await client.syncUrl();
+        if (url.isEmpty) return;
+        if (expectedUserId != null &&
+            state.currentUser?.id != expectedUserId) {
+          return;
+        }
+        await client.login(identifier: identifier, password: password);
+        // The user may have logged out or switched account while the server
+        // request was in flight; never keep a token for the wrong session.
+        if (expectedUserId != null &&
+            state.currentUser?.id != expectedUserId) {
+          await client.clearToken();
+        }
+        return;
+      } on SyncException catch (e) {
+        final transient = e.network || e.statusCode == 409 || e.statusCode == 503;
+        if (!transient || attempt == 3) return;
+        // On a fresh sync server the bootstrap may not have finished yet
+        // (409). Retry in the background so dashboard edits still reach every
+        // device. Offline logins continue working locally meanwhile.
+        await Future<void>.delayed(Duration(seconds: attempt == 0 ? 2 : 3));
+      } catch (_) {
+        return;
+      }
     }
   }
 
@@ -329,7 +372,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(currentUser: found);
       // Fetch a sync token in the background so the local login is instant
       // even when the sync server is unreachable.
-      unawaited(_tryServerLogin(identifier, password));
+      unawaited(
+        _tryServerLogin(identifier, password, expectedUserId: found.id),
+      );
       return found;
     }
 

@@ -22,6 +22,30 @@ class Book {
     required this.category,
     required this.pages,
   });
+
+  Map<String, String> toMap() => {
+        'id': id,
+        'title': title,
+        'author': author,
+        'description': description,
+        'coverImageUrl': coverImageUrl,
+        'pdfUrl': pdfUrl,
+        'downloadUrl': downloadUrl,
+        'category': category.name,
+        'pages': '$pages',
+      };
+
+  factory Book.fromMap(Map<String, String> map) => Book(
+        id: map['id'] ?? '',
+        title: map['title'] ?? '',
+        author: map['author'] ?? '',
+        description: map['description'] ?? '',
+        coverImageUrl: map['coverImageUrl'] ?? '',
+        pdfUrl: map['pdfUrl'] ?? '',
+        downloadUrl: map['downloadUrl'] ?? '',
+        category: BookData.categoryFromString(map['category']),
+        pages: int.tryParse(map['pages'] ?? '') ?? 0,
+      );
 }
 
 class BookData {
@@ -249,6 +273,37 @@ class BookData {
       pages: 300,
     ),
   ];
+
+  static List<Map<String, String>> defaultMaps() =>
+      books.map((e) => e.toMap()).toList(growable: false);
+
+  static BookCategory categoryFromString(String? raw) {
+    final value = (raw ?? '').trim();
+    for (final category in BookCategory.values) {
+      if (category.name == value) return category;
+    }
+    switch (value) {
+      case 'التفسير':
+      case 'تفسير':
+        return BookCategory.tafsir;
+      case 'العقيدة':
+      case 'عقيدة':
+        return BookCategory.aqeedah;
+      case 'الإيمان':
+      case 'ايمان':
+        return BookCategory.faith;
+      case 'يوم القيامة':
+      case 'علامات الساعة':
+        return BookCategory.qiyamah;
+      case 'الأطفال':
+        return BookCategory.children;
+      case 'الحديث':
+      case 'حديث':
+        return BookCategory.hadith;
+      default:
+        return BookCategory.general;
+    }
+  }
 
   static List<String> getCategories() {
     return books.map((e) => e.category.name).toSet().toList();

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/auth_models.dart';
 import '../auth/auth_providers.dart';
 import '../content/content_providers.dart';
 import '../ui/appearance_models.dart';
@@ -137,6 +138,8 @@ class SyncController extends StateNotifier<SyncStatus> {
           'announcements': content.announcements,
           'hadiths': content.hadiths,
           'azkar': content.azkar,
+          for (final collection in ContentNotifier.libraryCollections)
+            collection: content.itemsFor(collection),
           'uiConfig': globalUi.toJson(),
         });
         initialized = true;
@@ -183,7 +186,8 @@ class SyncController extends StateNotifier<SyncStatus> {
       var revision = int.tryParse('${remote['revision'] ?? 0}') ?? 0;
       if (initialized && remote['initialized'] == true) {
         // Global UI config (icon overrides + global visibility) is shared by
-        // the admin dashboard and must reach every device promptly.
+        // the admin dashboard and must reach every device promptly, even on
+        // devices that never logged in.
         if (remote['uiConfig'] is Map) {
           await _ref.read(globalUiConfigProvider.notifier).applyRemote(
                 GlobalUiConfig.fromJson(
@@ -191,13 +195,72 @@ class SyncController extends StateNotifier<SyncStatus> {
                 ),
               );
         }
+        final missingLibrary = ContentNotifier.libraryCollections
+            .where((c) => remote[c] is! List)
+            .toList();
         if (pending.isEmpty) {
           final contentNotifier = _ref.read(contentProvider.notifier);
+          List<Map<String, String>>? optionalLibrary(String key) =>
+              remote[key] is List
+                  ? _normalizeContent(remote[key])
+                  : null;
           await contentNotifier.applyRemoteContent(
             announcements: _normalizeContent(remote['announcements']),
             hadiths: _normalizeContent(remote['hadiths']),
             azkar: _normalizeContent(remote['azkar']),
+            books: optionalLibrary('books'),
+            lectures: optionalLibrary('lectures'),
+            podcasts: optionalLibrary('podcasts'),
+            radio: optionalLibrary('radio'),
+            stories: optionalLibrary('stories'),
+            videos: optionalLibrary('videos'),
+            contactLinks: optionalLibrary('contactLinks'),
+            hadithCategories: optionalLibrary('hadithCategories'),
+            hadithLibrary: optionalLibrary('hadithLibrary'),
+            azkarCategories: optionalLibrary('azkarCategories'),
+            azkarLibrary: optionalLibrary('azkarLibrary'),
+            duas: optionalLibrary('duas'),
+            asmaAllah: optionalLibrary('asmaAllah'),
+            muhasaba: optionalLibrary('muhasaba'),
+            zakat: optionalLibrary('zakat'),
+            cities: optionalLibrary('cities'),
+            reciters: optionalLibrary('reciters'),
+            qiraat: optionalLibrary('qiraat'),
+            tafsirBooks: optionalLibrary('tafsirBooks'),
+            khatamPlans: optionalLibrary('khatamPlans'),
           );
+
+          // Older server state files may not contain the library collections
+          // yet. An authenticated content manager seeds them so that every
+          // device sees the same editable data (including deletions).
+          if (missingLibrary.isNotEmpty &&
+              _ref.read(authProvider).can(Permissions.manageContent)) {
+            final token = await client.token();
+            if (token != null && token.isNotEmpty) {
+              final local = _ref.read(contentProvider);
+              final seedOps = <SyncOp>[];
+              for (final collection in missingLibrary) {
+                final items = local.itemsFor(collection);
+                if (items.isNotEmpty) {
+                  seedOps.add(SyncOp(
+                    collection: collection,
+                    op: 'replace',
+                    id: collection,
+                    data: {'items': items},
+                  ));
+                }
+              }
+              if (seedOps.isNotEmpty) {
+                final seedResult = await client.pushOps(seedOps);
+                final nextRevision = int.tryParse(
+                    '${seedResult['revision'] ?? revision}');
+                if (nextRevision != null && nextRevision > revision) {
+                  revision = nextRevision;
+                }
+              }
+            }
+          }
+
           final users = remote['users'];
           final roles = remote['roles'];
           if (users is List && roles is List) {

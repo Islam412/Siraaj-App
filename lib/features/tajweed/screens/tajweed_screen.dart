@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 class TajweedScreen extends StatefulWidget {
   const TajweedScreen({super.key});
@@ -28,14 +29,14 @@ class _TajweedScreenState extends State<TajweedScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1623),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: AppColors.appBar,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.auto_stories,
-          iconColor: Color(0xFFB8922A),
+          iconColor: AppColors.accent,
           title: 'أحكام التجويد',
         ),
         centerTitle: true,
@@ -43,12 +44,12 @@ class _TajweedScreenState extends State<TajweedScreen>
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          indicatorColor: const Color(0xFFB8922A),
-          labelColor: const Color(0xFFB8922A),
+          indicatorColor: AppColors.accent,
+          labelColor: AppColors.accent,
           unselectedLabelColor: Colors.white54,
           labelPadding: const EdgeInsets.symmetric(horizontal: 12),
           labelStyle:
-              GoogleFonts.amiri(fontSize: 13.5, fontWeight: FontWeight.bold),
+              AppText.amiri(fontSize: 13.5, fontWeight: FontWeight.bold),
           tabs: const [
             Tab(text: 'النون الساكنة'),
             Tab(text: 'المدود'),
@@ -273,13 +274,13 @@ class _TajweedScreenState extends State<TajweedScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: [Color(0xFFB8922A), Color(0xFF8B6914)]),
+        gradient: LinearGradient(
+            colors: [AppColors.accent, AppColors.accentDark]),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         title,
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
             fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
         textAlign: TextAlign.center,
       ),
@@ -306,7 +307,7 @@ class _TajweedScreenState extends State<TajweedScreen>
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                       fontSize: 20, fontWeight: FontWeight.bold, color: color),
                 ),
               ),
@@ -327,12 +328,12 @@ class _TajweedScreenState extends State<TajweedScreen>
       child: RichText(
         text: TextSpan(
           text: '$label ',
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
               fontSize: 16, fontWeight: FontWeight.bold, color: color),
           children: [
             TextSpan(
               text: text,
-              style: GoogleFonts.amiri(fontSize: 16, color: Colors.white),
+              style: AppText.amiri(fontSize: 16, color: Colors.white),
             ),
           ],
         ),

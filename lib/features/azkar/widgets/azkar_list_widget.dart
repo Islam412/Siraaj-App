@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../reminders/models/reminder_models.dart';
+import '../../reminders/widgets/counter_sound_picker.dart';
 
 class AzkarListWidget extends StatefulWidget {
   final dynamic category;
@@ -19,6 +22,7 @@ class AzkarListWidget extends StatefulWidget {
 
 class _AzkarListWidgetState extends State<AzkarListWidget> {
   Map<int, int> _counts = {};
+  String _counterSoundId = 'tick_soft';
   bool _isLoading = true;
   bool _allCompleted = false;
 
@@ -32,6 +36,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
 
   Future<void> _loadCounts() async {
     final prefs = await SharedPreferences.getInstance();
+    final counterSound = await CounterSoundStore.load();
     final raw = prefs.getString(_storageKey);
     final loaded = <int, int>{};
     if (raw != null && raw.isNotEmpty) {
@@ -49,6 +54,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
     if (!mounted) return;
     setState(() {
       _counts = loaded;
+      _counterSoundId = counterSound.id;
       _allCompleted = _allDone(loaded);
       _isLoading = false;
     });
@@ -76,7 +82,22 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
       _counts[index] = (_counts[index] ?? 0) + 1;
     });
     _saveCounts();
+    CounterSoundStore.play(_counterSoundId);
     _checkAllCompleted();
+  }
+
+  Future<void> _pickCounterSound() async {
+    final picked = await showCounterSoundPicker(
+      context,
+      selectedId: _counterSoundId,
+    );
+    if (picked == null || !mounted) return;
+    await CounterSoundStore.save(picked);
+    if (!mounted) return;
+    setState(() => _counterSoundId = picked);
+    if (picked != 'none') {
+      await CounterSoundStore.play(picked);
+    }
   }
 
   void _resetCount(int index) {
@@ -97,7 +118,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
       SnackBar(
         content: Text(
           'تم إعادة تعيين جميع الأذكار',
-          style: GoogleFonts.amiri(fontSize: 16),
+          style: AppText.amiri(fontSize: 16),
         ),
         backgroundColor: Colors.green,
       ),
@@ -120,19 +141,19 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : Colors.white,
+        backgroundColor: isDark ? AppColors.appBar : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFFB8922A), size: 30),
+            Icon(Icons.check_circle, color: AppColors.accent, size: 30),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 'ما شاء الله!',
-                style: GoogleFonts.amiri(
+                style: AppText.amiri(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : const Color(0xFF1A1A1A),
+                  color: isDark ? Colors.white : AppColors.text,
                 ),
               ),
             ),
@@ -140,9 +161,9 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
         ),
         content: Text(
           'لقد أكملت ${widget.category.name}\nبارك الله فيك',
-          style: GoogleFonts.amiri(
+          style: AppText.amiri(
             fontSize: 16,
-            color: isDark ? Colors.white70 : const Color(0xFF555555),
+            color: isDark ? Colors.white70 : AppColors.muted,
           ),
           textAlign: TextAlign.center,
         ),
@@ -155,8 +176,8 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
             },
             child: Text(
               'إعادة تعيين والبدء من جديد',
-              style: GoogleFonts.amiri(
-                color: const Color(0xFFB8922A),
+              style: AppText.amiri(
+                color: AppColors.accent,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -169,9 +190,9 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF132033) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final cardColor = isDark ? AppColors.surface : Colors.white;
+    final textColor = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
 
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -186,6 +207,31 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
         final compact = constraints.maxWidth < 520;
         return Column(
           children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  compact ? 12 : 20, 8, compact ? 12 : 20, 0),
+              child: Row(
+                children: [
+                  Icon(Icons.graphic_eq_rounded,
+                      size: 18, color: AppColors.accent),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'صوت العدّ: ${CounterSound.byId(_counterSoundId).label}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.amiri(fontSize: 12.5, color: muted),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _pickCounterSound,
+                    icon: const Icon(Icons.music_note_rounded, size: 16),
+                    label: Text('تغيير الصوت',
+                        style: AppText.amiri(fontSize: 12.5)),
+                  ),
+                ],
+              ),
+            ),
             if (hasAnyCount)
               Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -199,10 +245,10 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                       'إعادة تعيين جميع الأذكار',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.amiri(fontSize: 15),
+                      style: AppText.amiri(fontSize: 15),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1565A8),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 10),
@@ -238,7 +284,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                       border: Border.all(
                         color: isCompleted
                             ? Colors.green
-                            : const Color(0xFFB8922A).withValues(alpha: 0.35),
+                            : AppColors.accent.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Column(
@@ -250,11 +296,11 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                             Expanded(
                               child: Text(
                                 zikr['text'] as String,
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: compact ? 17 : 20,
                                   fontWeight: FontWeight.bold,
                                   color: isCompleted
-                                      ? const Color(0xFF2E7D32)
+                                      ? AppColors.success
                                       : textColor,
                                 ),
                               ),
@@ -266,12 +312,12 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                               decoration: BoxDecoration(
                                 color: isCompleted
                                     ? Colors.green
-                                    : const Color(0xFFB8922A),
+                                    : AppColors.accent,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 '$currentCount / $targetCount',
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
@@ -283,7 +329,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                         const SizedBox(height: 10),
                         Text(
                           zikr['arabic'] as String,
-                          style: GoogleFonts.amiri(
+                          style: AppText.amiri(
                             fontSize: compact ? 21 : 24,
                             color: textColor,
                             height: 2.0,
@@ -295,23 +341,23 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFB8922A)
+                              color: AppColors.accent
                                   .withValues(alpha: isDark ? 0.16 : 0.10),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(top: 2),
                                   child: Icon(Icons.info_outline,
-                                      color: Color(0xFFB8922A), size: 18),
+                                      color: AppColors.accent, size: 18),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     zikr['virtue'] as String,
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                       fontSize: 13.5,
                                       color: muted,
                                       height: 1.6,
@@ -333,7 +379,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isCompleted
                                       ? Colors.green
-                                      : const Color(0xFF1565A8),
+                                      : AppColors.primary,
                                   disabledBackgroundColor: Colors.green,
                                   disabledForegroundColor: Colors.white,
                                   padding:
@@ -344,7 +390,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                                 ),
                                 child: Text(
                                   isCompleted ? '✓ تم الإكمال' : 'اضغط للذكر',
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                     fontSize: 16,
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -360,7 +406,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                                 child: ElevatedButton(
                                   onPressed: () => _resetCount(index),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFE38B00),
+                                    backgroundColor: AppColors.warning,
                                     foregroundColor: Colors.white,
                                     padding: EdgeInsets.zero,
                                     shape: RoundedRectangleBorder(

@@ -37,6 +37,59 @@ class Story {
     required this.tags,
     this.heroName,
   });
+
+  Map<String, String> toMap() => {
+        'id': id,
+        'title': title,
+        'description': description,
+        'thumbnailUrl': thumbnailUrl,
+        'textContent': textContent ?? '',
+        'videoUrl': videoUrl ?? '',
+        'category': category.name,
+        'type': type.name,
+        'duration': duration,
+        'tags': tags.join('، '),
+        'heroName': heroName ?? '',
+      };
+
+  factory Story.fromMap(Map<String, String> map) {
+    final text = (map['textContent'] ?? '').trim();
+    final video = (map['videoUrl'] ?? '').trim();
+    final rawTags = (map['tags'] ?? '').trim();
+    return Story(
+      id: map['id'] ?? '',
+      title: map['title'] ?? '',
+      description: map['description'] ?? '',
+      thumbnailUrl: map['thumbnailUrl'] ?? '',
+      textContent: text.isEmpty ? null : text,
+      videoUrl: video.isEmpty ? null : video,
+      category: StoriesData.categoryFromString(map['category']),
+      type: _storyTypeFromString(map['type']),
+      duration: map['duration'] ?? '',
+      tags: rawTags
+          .split(RegExp(r'[،,]'))
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList(),
+      heroName: (map['heroName'] ?? '').trim().isEmpty
+          ? null
+          : map['heroName']!.trim(),
+    );
+  }
+}
+
+StoryType _storyTypeFromString(String? raw) {
+  switch ((raw ?? '').trim().toLowerCase()) {
+    case 'video':
+    case 'فيديو':
+      return StoryType.video;
+    case 'both':
+    case 'فيديو + قراءة':
+    case 'كلاهما':
+      return StoryType.both;
+    default:
+      return StoryType.text;
+  }
 }
 
 class StoriesData {
@@ -575,6 +628,34 @@ class StoriesData {
       tags: ['رمضان', 'عبرة'],
     ),
   ];
+
+  static List<Map<String, String>> defaultMaps() =>
+      stories.map((e) => e.toMap()).toList(growable: false);
+
+  static StoryCategory categoryFromString(String? raw) {
+    final value = (raw ?? '').trim();
+    for (final category in StoryCategory.values) {
+      if (category.name == value) return category;
+    }
+    switch (value) {
+      case 'الأنبياء':
+        return StoryCategory.prophets;
+      case 'الصحابة':
+        return StoryCategory.companions;
+      case 'الأبطال':
+        return StoryCategory.heroes;
+      case 'الغزوات':
+        return StoryCategory.battles;
+      case 'الفتوحات':
+        return StoryCategory.conquests;
+      case 'الدول':
+        return StoryCategory.states;
+      case 'للأطفال':
+        return StoryCategory.children;
+      default:
+        return StoryCategory.general;
+    }
+  }
 
   static List<Story> getStoriesByCategory(StoryCategory category) {
     return stories.where((s) => s.category == category).toList();

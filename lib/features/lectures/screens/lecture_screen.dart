@@ -1,18 +1,22 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../core/utils/link_launcher.dart';
 import '../data/lecture_data.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
-class LectureScreen extends StatefulWidget {
+class LectureScreen extends ConsumerStatefulWidget {
   const LectureScreen({super.key});
 
   @override
-  State<LectureScreen> createState() => _LectureScreenState();
+  ConsumerState<LectureScreen> createState() => _LectureScreenState();
 }
 
-class _LectureScreenState extends State<LectureScreen> {
+class _LectureScreenState extends ConsumerState<LectureScreen> {
   final AudioPlayer _player = AudioPlayer();
   Lecture? _current;
   bool _isPlaying = false;
@@ -53,6 +57,22 @@ class _LectureScreenState extends State<LectureScreen> {
   }
 
   Future<void> _toggleLecture(Lecture lecture) async {
+    if (lecture.type == MediaType.video ||
+        lecture.type == MediaType.link ||
+        lecture.mediaUrl.startsWith('http://') ||
+        lecture.mediaUrl.startsWith('https://')) {
+      final opened = await openExternalLink(lecture.mediaUrl);
+      if (!mounted) return;
+      if (!opened) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تعذر فتح الرابط — قد يحتاج اتصالاً بالإنترنت'),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
+      return;
+    }
     try {
       if (_current?.id == lecture.id && _isPlaying) {
         await _player.pause();
@@ -69,7 +89,11 @@ class _LectureScreenState extends State<LectureScreen> {
         _duration = Duration.zero;
       });
       await _player.stop();
-      await _player.play(AssetSource(lecture.mediaUrl));
+      await _player.play(
+        lecture.mediaUrl.startsWith('http')
+            ? UrlSource(lecture.mediaUrl)
+            : AssetSource(lecture.mediaUrl),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -91,11 +115,18 @@ class _LectureScreenState extends State<LectureScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final appBar = isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8);
-    const gold = Color(0xFFB8922A);
-    final categories = ['الكل', ...LectureData.getCategories()];
-    final lectures = LectureData.getLecturesByCategory(_selectedCategory);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final appBar = isDark ? AppColors.appBar : AppColors.primary;
+    final gold = AppColors.accent;
+    final content = ref.watch(contentProvider);
+    final allLectures = content.lectures.map(Lecture.fromMap).toList();
+    final categories = [
+      'الكل',
+      ...allLectures.map((e) => e.category).toSet(),
+    ];
+    final lectures = _selectedCategory == 'الكل'
+        ? allLectures
+        : allLectures.where((e) => e.category == _selectedCategory).toList();
 
     return Scaffold(
       backgroundColor: bg,
@@ -104,9 +135,9 @@ class _LectureScreenState extends State<LectureScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.school_rounded,
-          iconColor: Color(0xFFD4AC4E),
+          iconColor: AppColors.accentLight,
           title: 'المحاضرات والدروس',
           fontSize: 21,
           iconSize: 23,
@@ -131,17 +162,16 @@ class _LectureScreenState extends State<LectureScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.offline_pin_rounded,
-                        color: gold, size: 19),
+                    Icon(Icons.offline_pin_rounded, color: gold, size: 19),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'دروس وتلاوات محفوظة داخل التطبيق — تعمل بالكامل بدون إنترنت',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 13,
                             color: isDark
                                 ? Colors.white
-                                : const Color(0xFF333333)),
+                                : AppColors.muted),
                       ),
                     ),
                   ],
@@ -168,10 +198,10 @@ class _LectureScreenState extends State<LectureScreen> {
                         label: Text(category,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.amiri(fontSize: 13)),
+                            style: AppText.amiri(fontSize: 13)),
                         selected: selected,
                         selectedColor: gold,
-                        labelStyle: GoogleFonts.amiri(
+                        labelStyle: AppText.amiri(
                           fontSize: 13,
                           color: selected
                               ? Colors.white
@@ -180,7 +210,7 @@ class _LectureScreenState extends State<LectureScreen> {
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? const Color(0xFF132033) : Colors.white,
+                            isDark ? AppColors.surface : Colors.white,
                         side: BorderSide(
                             color: selected
                                 ? gold
@@ -207,11 +237,11 @@ class _LectureScreenState extends State<LectureScreen> {
                     final isCurrent = _current?.id == lecture.id;
                     final playing = isCurrent && _isPlaying;
                     final surface =
-                        isDark ? const Color(0xFF132033) : Colors.white;
+                        isDark ? AppColors.surface : Colors.white;
                     final text =
-                        isDark ? Colors.white : const Color(0xFF1A1A1A);
+                        isDark ? Colors.white : AppColors.text;
                     final muted =
-                        isDark ? Colors.white70 : const Color(0xFF555555);
+                        isDark ? Colors.white70 : AppColors.muted;
                     final compact = Responsive.width(context) < 360;
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -224,7 +254,7 @@ class _LectureScreenState extends State<LectureScreen> {
                               ? gold
                               : (isDark
                                   ? Colors.white.withValues(alpha: 0.08)
-                                  : const Color(0xFFE1E7EF)),
+                                  : AppColors.border),
                           width: isCurrent ? 1.5 : 1,
                         ),
                       ),
@@ -239,13 +269,13 @@ class _LectureScreenState extends State<LectureScreen> {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: isDark
-                                    ? const [
-                                        Color(0xFF1B4B70),
-                                        Color(0xFF0E2A3F)
+                                    ? [
+                                        AppColors.primaryDark,
+                                        AppColors.primaryDark
                                       ]
-                                    : const [
-                                        Color(0xFFDFF0FE),
-                                        Color(0xFFF4F9FF)
+                                    : [
+                                        AppColors.surfaceAlt,
+                                        AppColors.surfaceAlt
                                       ],
                               ),
                             ),
@@ -269,7 +299,7 @@ class _LectureScreenState extends State<LectureScreen> {
                                   lecture.title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.bold,
                                       color: text),
@@ -279,15 +309,21 @@ class _LectureScreenState extends State<LectureScreen> {
                                   '${lecture.speaker} · ${lecture.duration}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontSize: 11.5, color: muted),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  'محفوظ أوفلاين',
+                                  lecture.type == MediaType.video
+                                      ? 'فيديو'
+                                      : lecture.type == MediaType.link
+                                          ? 'رابط خارجي'
+                                          : (lecture.mediaUrl.startsWith('http')
+                                              ? 'بث صوتي'
+                                              : 'محفوظ أوفلاين'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontSize: 10.5,
                                       color: gold,
                                       fontWeight: FontWeight.bold),
@@ -305,7 +341,7 @@ class _LectureScreenState extends State<LectureScreen> {
                               playing
                                   ? Icons.pause_circle_filled_rounded
                                   : Icons.play_circle_fill_rounded,
-                              color: const Color(0xFF1565A8),
+                              color: AppColors.primary,
                               size: compact ? 32 : 36,
                             ),
                           ),
@@ -324,7 +360,7 @@ class _LectureScreenState extends State<LectureScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF132033) : Colors.white,
+                  color: isDark ? AppColors.surface : Colors.white,
                   border: Border(
                       top: BorderSide(color: gold.withValues(alpha: 0.35))),
                 ),
@@ -336,31 +372,30 @@ class _LectureScreenState extends State<LectureScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.graphic_eq_rounded,
-                                color: gold, size: 20),
+                            Icon(Icons.graphic_eq_rounded, color: gold, size: 20),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _current!.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
                                   color: isDark
                                       ? Colors.white
-                                      : const Color(0xFF1A1A1A),
+                                      : AppColors.text,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               '${_fmt(_position)} / ${_duration.inMilliseconds > 0 ? _fmt(_duration) : _current!.duration}',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 11.5,
                                 color: isDark
                                     ? Colors.white70
-                                    : const Color(0xFF555555),
+                                    : AppColors.muted,
                               ),
                             ),
                           ],
@@ -377,7 +412,7 @@ class _LectureScreenState extends State<LectureScreen> {
                             minHeight: 4,
                             backgroundColor: gold.withValues(alpha: 0.15),
                             valueColor:
-                                const AlwaysStoppedAnimation<Color>(gold),
+                                AlwaysStoppedAnimation<Color>(gold),
                           ),
                         ),
                         if (_loading) const SizedBox(height: 4),

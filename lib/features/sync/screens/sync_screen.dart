@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/auth/auth_models.dart';
 import '../../../core/auth/auth_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/sync/sync_client_provider.dart';
 import '../../../core/sync/sync_providers.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Optional cross-device sync settings + account session.
 /// The app stays fully functional offline; sync only activates when a server
@@ -124,7 +125,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.amiri(fontSize: 14.5)),
+        content: Text(message, style: AppText.amiri(fontSize: 14.5)),
         backgroundColor: error ? Colors.red.shade700 : Colors.green.shade700,
       ),
     );
@@ -133,14 +134,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B1623) : const Color(0xFFF5F6F8);
-    final surface = isDark ? const Color(0xFF132033) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF1A1A1A);
-    final muted = isDark ? Colors.white70 : const Color(0xFF555555);
+    final bg = isDark ? AppColors.background : AppColors.background;
+    final surface = isDark ? AppColors.surface : Colors.white;
+    final text = isDark ? Colors.white : AppColors.text;
+    final muted = isDark ? Colors.white70 : AppColors.muted;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0xFFE1E6EE);
-    const gold = Color(0xFFB8922A);
+        : AppColors.border;
+    final gold = AppColors.accent;
     final status = ref.watch(syncProvider);
     final auth = ref.watch(authProvider);
     final user = auth.currentUser;
@@ -148,13 +149,13 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1E3A5F) : const Color(0xFF1565A8),
+        backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const ResponsiveAppBarTitle(
+        title: ResponsiveAppBarTitle(
           icon: Icons.sync_rounded,
-          iconColor: Color(0xFFF1DBA8),
+          iconColor: AppColors.accentSoft,
           title: 'المزامنة والحساب',
           fontSize: 20,
         ),
@@ -162,16 +163,16 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           IconButton(
             tooltip: 'مزامنة الآن',
             icon: status.syncing
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFFF1DBA8),
+                      color: AppColors.accentSoft,
                     ),
                   )
-                : const Icon(Icons.refresh_rounded,
-                    color: Color(0xFFF1DBA8)),
+                : Icon(Icons.refresh_rounded,
+                    color: AppColors.accentSoft),
             onPressed:
                 status.syncing ? null : () => ref.read(syncProvider.notifier).syncNow(),
           ),
@@ -226,13 +227,13 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                       status.lastSyncedAt == null
                           ? 'لم تتم مزامنة بعد. التطبيق يعمل بالكامل دون اتصال.'
                           : 'آخر مزامنة: ${_formatTime(status.lastSyncedAt!)}',
-                      style: GoogleFonts.amiri(fontSize: 13, color: muted),
+                      style: AppText.amiri(fontSize: 13, color: muted),
                     ),
                     if (status.error != null) ...[
                       const SizedBox(height: 6),
                       Text(
                         status.error!,
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                           fontSize: 13,
                           color: Colors.redAccent.shade700,
                         ),
@@ -241,7 +242,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                     const SizedBox(height: 12),
                     Text(
                       'عنوان خادم المزامنة',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 14.5,
                         fontWeight: FontWeight.bold,
                         color: text,
@@ -252,7 +253,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                       controller: _urlController,
                       enabled: !_urlSaving,
                       textDirection: TextDirection.ltr,
-                      style: GoogleFonts.amiri(fontSize: 14, color: text),
+                      style: AppText.amiri(fontSize: 14, color: text),
                       decoration: const InputDecoration(
                         hintText: 'http://192.168.1.20:8080',
                         prefixIcon: Icon(Icons.dns_rounded),
@@ -262,7 +263,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                     Text(
                       'اتركه فارغاً لتعطيل المزامنة. على الويب يُستخدم عنوان الصفحة الحالي تلقائياً. '
                       'على الهواتف استخدم عنوان جهاز الخادم على نفس الشبكة (مثال: http://192.168.1.20:8080).',
-                      style: GoogleFonts.amiri(
+                      style: AppText.amiri(
                         fontSize: 12,
                         color: muted,
                         height: 1.5,
@@ -277,7 +278,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                           onPressed: _urlSaving ? null : _saveUrl,
                           icon: const Icon(Icons.save_rounded, size: 18),
                           label: Text('حفظ العنوان',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontWeight: FontWeight.bold)),
                         ),
                         OutlinedButton.icon(
@@ -286,7 +287,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                               : () => ref.read(syncProvider.notifier).syncNow(),
                           icon: const Icon(Icons.sync_rounded, size: 18),
                           label: Text('مزامنة الآن',
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                   fontWeight: FontWeight.bold)),
                         ),
                       ],
@@ -311,8 +312,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                             children: [
                               CircleAvatar(
                                 backgroundColor: gold.withValues(alpha: 0.16),
-                                child: const Icon(Icons.person_rounded,
-                                    color: gold),
+                                child: Icon(Icons.person_rounded, color: gold),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -321,7 +321,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                                   children: [
                                     Text(
                                       user.displayName,
-                                      style: GoogleFonts.amiri(
+                                      style: AppText.amiri(
                                         fontSize: 17,
                                         fontWeight: FontWeight.bold,
                                         color: text,
@@ -330,7 +330,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                                     Text(
                                       '${user.username}'
                                       '${user.email.isNotEmpty ? ' · ${user.email}' : ''}',
-                                      style: GoogleFonts.amiri(
+                                      style: AppText.amiri(
                                           fontSize: 12.5, color: muted),
                                     ),
                                   ],
@@ -339,7 +339,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                               Chip(
                                 label: Text(
                                   auth.currentRoleName,
-                                  style: GoogleFonts.amiri(fontSize: 12),
+                                  style: AppText.amiri(fontSize: 12),
                                 ),
                               ),
                             ],
@@ -348,7 +348,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                           Text(
                             'المستخدم الحالي وُثّق محلياً؛ المزامنة تستخدم رمز جلسة آمن على الخادم. '
                             'لتغيير الحساب سجّل الخروج ثم ادخل بحساب آخر.',
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                                 fontSize: 12.5, color: muted, height: 1.5),
                           ),
                           const SizedBox(height: 10),
@@ -358,7 +358,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                               onPressed: _logout,
                               icon: const Icon(Icons.logout_rounded, size: 18),
                               label: Text('تسجيل الخروج',
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontWeight: FontWeight.bold)),
                             ),
                           ),
@@ -372,14 +372,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                                 ? 'أنشئ حساباً جديداً لمزامنة المحتوى والصلاحيات عبر أجهزتك.'
                                 : 'سجّل الدخول بحسابك لمزامنة المحتوى والتعديلات. '
                                     'التطبيق يعمل دون حساب أيضاً.',
-                            style: GoogleFonts.amiri(
+                            style: AppText.amiri(
                                 fontSize: 13, color: muted, height: 1.5),
                           ),
                           const SizedBox(height: 10),
                           TextField(
                             controller: _identifierController,
                             enabled: !_authBusy,
-                            style: GoogleFonts.amiri(color: text),
+                            style: AppText.amiri(color: text),
                             decoration: InputDecoration(
                               labelText: _signupMode
                                   ? 'اسم المستخدم'
@@ -393,7 +393,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                             TextField(
                               controller: _displayNameController,
                               enabled: !_authBusy,
-                              style: GoogleFonts.amiri(color: text),
+                              style: AppText.amiri(color: text),
                               decoration: const InputDecoration(
                                 labelText: 'الاسم المعروض',
                                 prefixIcon: Icon(Icons.badge_outlined),
@@ -404,7 +404,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                               controller: _emailController,
                               enabled: !_authBusy,
                               keyboardType: TextInputType.emailAddress,
-                              style: GoogleFonts.amiri(color: text),
+                              style: AppText.amiri(color: text),
                               decoration: const InputDecoration(
                                 labelText: 'البريد الإلكتروني',
                                 prefixIcon: Icon(Icons.email_outlined),
@@ -416,7 +416,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                             controller: _passwordController,
                             enabled: !_authBusy,
                             obscureText: _obscure,
-                            style: GoogleFonts.amiri(color: text),
+                            style: AppText.amiri(color: text),
                             onSubmitted: (_) => _submitAuth(),
                             decoration: InputDecoration(
                               labelText: 'كلمة المرور',
@@ -434,7 +434,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                             const SizedBox(height: 8),
                             Text(
                               _authError!,
-                              style: GoogleFonts.amiri(
+                              style: AppText.amiri(
                                 fontSize: 13,
                                 color: Colors.redAccent.shade700,
                               ),
@@ -461,7 +461,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                                     _signupMode
                                         ? 'إنشاء الحساب'
                                         : 'تسجيل الدخول',
-                                    style: GoogleFonts.amiri(
+                                    style: AppText.amiri(
                                         fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -476,7 +476,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                                         }),
                                 child: Text(
                                   _signupMode ? 'لديّ حساب' : 'حساب جديد',
-                                  style: GoogleFonts.amiri(
+                                  style: AppText.amiri(
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -487,7 +487,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
                                 'التسجيل الجديد متوقف حالياً من قِبل الإدارة.',
-                                style: GoogleFonts.amiri(
+                                style: AppText.amiri(
                                     fontSize: 12, color: muted),
                               ),
                             ),
@@ -505,15 +505,15 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline_rounded,
-                        color: Color(0xFFB8922A), size: 20),
+                    Icon(Icons.info_outline_rounded,
+                        color: AppColors.accent, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'المزامنة اختيارية بالكامل. كل الشاشات تعمل بدون إنترنت، '
                         'والتعديلات تُحفظ محلياً وتُرسل تلقائياً عند توفر الخادم. '
                         'الإدارة تتحكم في المحتوى والأيقونات والصلاحيات، وكل مستخدم يخصّص واجهته بشكل مستقل.',
-                        style: GoogleFonts.amiri(
+                        style: AppText.amiri(
                             fontSize: 12.5, color: muted, height: 1.55),
                       ),
                     ),
@@ -548,7 +548,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       ),
       child: Text(
         label,
-        style: GoogleFonts.amiri(
+        style: AppText.amiri(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: color,
@@ -591,7 +591,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.amiri(
+                  style: AppText.amiri(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: text,
