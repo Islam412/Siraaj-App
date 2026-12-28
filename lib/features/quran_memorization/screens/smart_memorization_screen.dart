@@ -315,8 +315,8 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
           DropdownButton<int>(
             value: _selectedSurah,
             isExpanded: true,
-            dropdownColor: AppColors.appBar,
-            style: AppText.amiri(fontSize: 16, color: Colors.white),
+            dropdownColor: AppColors.surface,
+            style: AppText.amiri(fontSize: 16, color: AppColors.text),
             underline: const SizedBox(),
             items: _surahs
                 .map<DropdownMenuItem<int>>((s) => DropdownMenuItem<int>(
@@ -372,12 +372,12 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.accent
-                        : AppColors.appBar,
+                        : AppColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                         color: isSelected
                             ? AppColors.accent
-                            : Colors.white.withOpacity(0.3)),
+                            : AppColors.border),
                   ),
                   child: Text(
                     'الحزب $hizbNum',
@@ -385,7 +385,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                       fontSize: 13,
                       fontWeight:
                           isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.white : Colors.white70,
+                      color: isSelected ? Colors.white : AppColors.text,
                     ),
                   ),
                 ),
@@ -441,14 +441,14 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                         ? AppColors.accent
                         : (isCompleted
                             ? Colors.green.withOpacity(0.3)
-                            : Colors.white.withOpacity(0.1)),
+                            : AppColors.surfaceAlt),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                         color: isCurrent
                             ? AppColors.accent
                             : (isCompleted
                                 ? Colors.green
-                                : Colors.white.withOpacity(0.2)),
+                                : AppColors.border),
                         width: 2),
                   ),
                   child: Center(
@@ -456,9 +456,9 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                           style: AppText.amiri(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: isCurrent || isCompleted
+                              color: isCurrent
                                   ? Colors.white
-                                  : Colors.white70))),
+                                  : AppColors.text))),
                 );
               },
             )
@@ -466,12 +466,12 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: AppColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(8)),
               child: Column(children: [
                 Text('عدد الآيات كبير',
-                    style:
-                        AppText.amiri(fontSize: 16, color: Colors.white70)),
+                    style: AppText.amiri(
+                        fontSize: 16, color: AppColors.text)),
                 const SizedBox(height: 8),
                 Text('الآيات من $_startAyah إلى $_endAyah',
                     style: AppText.amiri(
@@ -512,7 +512,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                   color: _isListening ? Colors.red : AppColors.accent)),
           const SizedBox(height: 8),
           Text('اضغط الميكروفون وابدأ القراءة',
-              style: AppText.amiri(fontSize: 14, color: Colors.white54)),
+              style: AppText.amiri(fontSize: 14, color: AppColors.muted)),
           const SizedBox(height: 20),
           GestureDetector(
             onTap: _isListening ? _stopListening : _startListening,
@@ -539,7 +539,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
             const CircularProgressIndicator(color: Colors.red),
             const SizedBox(height: 8),
             Text('جاري الاستماع...',
-                style: AppText.amiri(fontSize: 14, color: Colors.white70)),
+                style: AppText.amiri(fontSize: 14, color: AppColors.text)),
           ],
           if (_capturedText.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -556,7 +556,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                   const SizedBox(height: 8),
                   Text(_capturedText,
                       style:
-                          AppText.amiri(fontSize: 16, color: Colors.white),
+                          AppText.amiri(fontSize: 16, color: AppColors.text),
                       textAlign: TextAlign.center),
                 ],
               ),
@@ -654,7 +654,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                       style: AppText.amiri(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white)),
+                          color: AppColors.text)),
                   const SizedBox(height: 8),
                   Text('${_totalScore.toStringAsFixed(0)}%',
                       style: AppText.amiri(
@@ -746,8 +746,10 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
       const SizedBox(height: 4),
       Text(value,
           style: AppText.amiri(
-              fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-      Text(label, style: AppText.amiri(fontSize: 11, color: Colors.white54))
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.text)),
+      Text(label, style: AppText.amiri(fontSize: 11, color: AppColors.muted))
     ]);
   }
 
@@ -788,11 +790,11 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                   color: Colors.green)),
           const SizedBox(height: 4),
           Text(result['text'],
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: 'Amiri',
                   fontSize: 20,
                   height: 2.0,
-                  color: Colors.white),
+                  color: AppColors.text),
               textAlign: TextAlign.right),
           const SizedBox(height: 12),
           Text('تلاوتك:',
@@ -803,7 +805,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
           const SizedBox(height: 4),
           Text(result['spoken'],
               style: AppText.amiri(
-                  fontSize: 16, height: 1.8, color: Colors.white70),
+                  fontSize: 16, height: 1.8, color: AppColors.muted),
               textAlign: TextAlign.right),
           const SizedBox(height: 8),
           Text('نسبة التطابق: ${(similarity * 100).toStringAsFixed(0)}%',

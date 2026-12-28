@@ -66,12 +66,12 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? AppColors.accent
-                              : AppColors.appBar,
+                              : AppColors.surfaceAlt,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                             color: isSelected
                                 ? AppColors.accent
-                                : Colors.white.withOpacity(0.3),
+                                : AppColors.border,
                             width: 2,
                           ),
                         ),
@@ -84,7 +84,7 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : AppColors.text,
                           ),
                         ),
                       ),
@@ -272,7 +272,7 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
                         style: AppText.amiri(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.text,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -282,7 +282,7 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
                         story.description,
                         style: AppText.amiri(
                           fontSize: 12,
-                          color: Colors.white60,
+                          color: AppColors.muted,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

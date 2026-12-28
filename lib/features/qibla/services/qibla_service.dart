@@ -32,6 +32,35 @@ class QiblaService {
     return earthRadius * c;
   }
 
+  /// Normalizes any angle to the [0, 360) range.
+  static double normalizeDegrees(double angle) {
+    final value = angle % 360;
+    return value < 0 ? value + 360 : value;
+  }
+
+  /// Signed shortest difference from [bearing] to [heading] in (-180, 180].
+  static double angleDifference(double heading, double bearing) {
+    return ((heading - bearing + 540) % 360) - 180;
+  }
+
+  /// Angle of the Qibla marker clockwise from the top of the compass dial
+  /// given the device [heading] (0 = north) and Qibla [bearing].
+  static double relativeQiblaAngle({
+    required double heading,
+    required double bearing,
+  }) {
+    return normalizeDegrees(bearing - heading);
+  }
+
+  /// True when the device is pointing within [tolerance] degrees of the Qibla.
+  static bool isFacingQibla({
+    required double heading,
+    required double bearing,
+    double tolerance = 5.0,
+  }) {
+    return angleDifference(heading, bearing).abs() <= tolerance;
+  }
+
   static double _toRadians(double degrees) => degrees * pi / 180.0;
   static double _toDegrees(double radians) => radians * 180.0 / pi;
 }

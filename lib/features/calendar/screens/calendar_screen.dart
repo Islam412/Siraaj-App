@@ -156,8 +156,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           constraints:
                               const BoxConstraints(minWidth: 40, minHeight: 40),
                           padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.chevron_left,
-                              color: Colors.white),
+                          icon: Icon(Icons.chevron_left,
+                              color: AppColors.text),
                           onPressed: () {
                             setState(() {
                               _currentDate = DateTime(
@@ -177,7 +177,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: AppText.amiri(
                                     fontSize: narrow ? 17 : 20,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: AppColors.text,
                                   ),
                                 ),
                               ),
@@ -200,8 +200,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           constraints:
                               const BoxConstraints(minWidth: 40, minHeight: 40),
                           padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.chevron_right,
-                              color: Colors.white),
+                          icon: Icon(Icons.chevron_right,
+                              color: AppColors.text),
                           onPressed: () {
                             setState(() {
                               _currentDate = DateTime(
@@ -228,7 +228,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         day,
                                         style: AppText.amiri(
                                             fontSize: narrow ? 11 : 14,
-                                            color: Colors.white54,
+                                            color: AppColors.muted,
                                             fontWeight: FontWeight.bold),
                                       ),
                                     ),
@@ -367,8 +367,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         color: isToday ? AppColors.accent : AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color:
-              isToday ? AppColors.accent : Colors.white.withOpacity(0.1),
+          color: isToday ? AppColors.accent : AppColors.border,
           width: 1.5,
         ),
       ),
@@ -399,7 +398,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   style: AppText.amiri(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: isToday ? Colors.white : AppColors.text,
                   ),
                 ),
 
@@ -468,7 +467,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                      color: AppColors.text),
                 ),
               ),
             ],
@@ -477,7 +476,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (upcomingEvents.isEmpty)
             Text(
               'لا توجد مناسبات هذا الشهر',
-              style: AppText.amiri(fontSize: 14, color: Colors.white54),
+              style: AppText.amiri(fontSize: 14, color: AppColors.muted),
             )
           else
             ...upcomingEvents.map((event) =>
@@ -501,7 +500,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: AppText.amiri(fontSize: 15, color: Colors.white),
+                    style: AppText.amiri(fontSize: 15, color: AppColors.text),
                   ),
                 ),
               ],

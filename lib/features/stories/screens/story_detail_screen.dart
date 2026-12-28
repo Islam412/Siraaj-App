@@ -41,25 +41,25 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 });
               },
               itemBuilder: (context) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'video',
                   child: Row(
                     children: [
-                      Icon(Icons.play_circle, color: Colors.red),
-                      SizedBox(width: 8),
+                      const Icon(Icons.play_circle, color: Colors.red),
+                      const SizedBox(width: 8),
                       Text('مشاهدة الفيديو',
-                          style: TextStyle(color: Colors.white)),
+                          style: TextStyle(color: AppColors.text)),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'text',
                   child: Row(
                     children: [
-                      Icon(Icons.menu_book, color: Colors.green),
-                      SizedBox(width: 8),
+                      const Icon(Icons.menu_book, color: Colors.green),
+                      const SizedBox(width: 8),
                       Text('قراءة القصة',
-                          style: TextStyle(color: Colors.white)),
+                          style: TextStyle(color: AppColors.text)),
                     ],
                   ),
                 ),
@@ -193,7 +193,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 style: AppText.amiri(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.text,
                 ),
               ),
               const SizedBox(height: 12),
@@ -202,7 +202,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 widget.story.description,
                 style: AppText.amiri(
                   fontSize: 16,
-                  color: Colors.white70,
+                  color: AppColors.muted,
                   height: 1.8,
                 ),
               ),
@@ -279,10 +279,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     ? const EdgeInsets.all(14)
                     : const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                      color: AppColors.accent.withOpacity(0.3)),
+                      color: AppColors.accent.withOpacity(0.45)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +292,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       style: AppText.amiri(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.text,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -300,7 +300,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       _storyBody,
                       style: AppText.amiri(
                         fontSize: 16,
-                        color: Colors.white,
+                        color: AppColors.text,
                         height: 2,
                       ),
                     ),

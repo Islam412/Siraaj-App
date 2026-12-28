@@ -66,10 +66,10 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  style: AppText.amiri(color: Colors.white),
+                  style: AppText.amiri(color: AppColors.text),
                   decoration: InputDecoration(
                     hintText: 'ابحث عن اسم أو معنى...',
-                    hintStyle: AppText.amiri(color: Colors.white54),
+                    hintStyle: AppText.amiri(color: AppColors.muted),
                     prefixIcon:
                         Icon(Icons.search, color: AppColors.accent),
                     filled: true,
@@ -127,14 +127,14 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.surface, AppColors.appBar],
+            colors: [AppColors.surface, AppColors.surfaceAlt],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
               color: AppColors.accent.withOpacity(0.3), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withOpacity(AppColors.isDark ? 0.2 : 0.06),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -174,7 +174,7 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
                     style: AppText.amiri(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.text,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -204,7 +204,7 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
               width: 50,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -226,23 +226,23 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
               textAlign: TextAlign.center,
               style: AppText.amiri(
                 fontSize: 16,
-                color: Colors.white54,
+                color: AppColors.muted,
               ),
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(16),
                 border:
-                    Border.all(color: AppColors.accent.withOpacity(0.3)),
+                    Border.all(color: AppColors.accent.withOpacity(0.45)),
               ),
               child: Text(
                 asma.meaning,
                 style: AppText.amiri(
                   fontSize: 20,
-                  color: Colors.white,
+                  color: AppColors.text,
                   height: 1.8,
                 ),
                 textAlign: TextAlign.center,

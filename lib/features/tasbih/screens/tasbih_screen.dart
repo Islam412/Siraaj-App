@@ -606,12 +606,12 @@ class _TasbihScreenState extends State<TasbihScreen> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? AppColors.primary
-                                : Colors.white.withOpacity(0.1),
+                                : AppColors.surfaceAlt,
                             borderRadius: BorderRadius.circular(25),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.accent
-                                  : Colors.white.withOpacity(0.3),
+                                  : AppColors.border,
                               width: 2,
                             ),
                           ),
@@ -629,7 +629,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                     fontSize: 16,
                                     color: isSelected
                                         ? Colors.white
-                                        : Colors.white70,
+                                        : AppColors.text,
                                     fontWeight: isSelected
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -642,8 +642,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                   Icons.edit,
                                   size: 14,
                                   color: isSelected
-                                      ? Colors.white.withOpacity(0.7)
-                                      : Colors.white.withOpacity(0.4),
+                                      ? Colors.white70
+                                      : AppColors.muted,
                                 ),
                               ],
                             ],
@@ -688,7 +688,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                               child: CircularProgressIndicator(
                                 value: progress > 1 ? 1 : progress,
                                 strokeWidth: 8,
-                                backgroundColor: Colors.white.withOpacity(0.1),
+                                backgroundColor: AppColors.border,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                     AppColors.accent),
                               ),
@@ -747,10 +747,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.05),
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: AppColors.accent.withOpacity(0.3)),
+                              color: AppColors.accent.withOpacity(0.45)),
                         ),
                         child: Column(
                           children: [
@@ -759,7 +759,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                               style: AppText.amiri(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.text,
                                 height: 1.8,
                               ),
                               textAlign: TextAlign.center,
@@ -797,7 +797,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                                             currentZikr['virtue'] as String,
                                             style: AppText.amiri(
                                               fontSize: 14,
-                                              color: Colors.white,
+                                              color: AppColors.text,
                                             ),
                                           ),
                                         ],
@@ -831,8 +831,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         label: Text('إعادة',
                             style: AppText.amiri(fontSize: 16)),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white.withOpacity(0.1),
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.surfaceAlt,
+                          foregroundColor: AppColors.text,
+                          side: BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 30, vertical: 15),
                           shape: RoundedRectangleBorder(

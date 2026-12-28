@@ -104,7 +104,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
                                   fontWeight: FontWeight.bold,
                                   color: _selectedCategory == 0
                                       ? Colors.white
-                                      : Colors.white54,
+                                      : AppColors.muted,
                                 ),
                               ),
                             ),
@@ -134,7 +134,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
                                   fontWeight: FontWeight.bold,
                                   color: _selectedCategory == 1
                                       ? Colors.white
-                                      : Colors.white54,
+                                      : AppColors.muted,
                                 ),
                               ),
                             ),
@@ -261,7 +261,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
               style: AppText.amiri(
                 fontSize: 21,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppColors.text,
               ),
             ),
             const SizedBox(height: 16),
@@ -269,7 +269,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
               content,
               style: AppText.amiri(
                 fontSize: 15,
-                color: Colors.white,
+                color: AppColors.text,
                 height: 1.8,
               ),
             ),
@@ -292,7 +292,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(text,
-                style: AppText.amiri(fontSize: 13, color: Colors.white)),
+                style: AppText.amiri(fontSize: 13, color: AppColors.text)),
           ),
         ],
       ),
@@ -369,7 +369,9 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
           child: Text(
             title,
             style: AppText.amiri(
-                fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.text),
           ),
         ),
       ],
@@ -384,7 +386,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.surface, AppColors.appBar],
+            colors: [AppColors.surface, AppColors.surfaceAlt],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: accentColor.withOpacity(0.4), width: 1.5),
@@ -417,7 +419,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
                   style: AppText.amiri(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                      color: AppColors.text),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -497,7 +499,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
                 width: 50,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: AppColors.border,
                     borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 24),
             Container(
@@ -514,7 +516,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
               style: AppText.amiri(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                  color: AppColors.text),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -537,14 +539,14 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: accentColor.withOpacity(0.3)),
               ),
               child: Text(
                 info.content,
                 style: AppText.amiri(
-                    fontSize: 17, color: Colors.white, height: 1.9),
+                    fontSize: 17, color: AppColors.text, height: 1.9),
                 textAlign: TextAlign.center,
               ),
             ),

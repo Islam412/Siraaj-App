@@ -1,6 +1,6 @@
 # AGENTS — Siraaj App (اقرأ هذا الملف أولاً قبل أي شيء)
 
-> **آخر تحديث:** 2026-12-28 · **الإصدار الحالي:** `2.2.0+13` · **الفرع:** `main`
+> **آخر تحديث:** 2026-12-28 · **الإصدار الحالي:** `2.2.1+14` · **الفرع:** `main`
 > **المشروع النشط:** `/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App`
 > **تنبيه:** مجلد `../Siraaj-App-backup` نسخة أرشيفية قديمة (`1.2.0+3`) للمرجع فقط — لا تعمل فيه.
 
@@ -16,6 +16,8 @@
 - المنصات: Android / iOS / Linux / Windows / macOS / Web — الكود المشترك في `lib/` والأصول في `assets/`.
 - الهوية: `com.siraaj.app` واسم التطبيق `Siraaj`.
 - **أوفلاين كامل:** قرآن 114 سورة + تفسير + تلاوات محفوظة + 4 خطوط عربية مضمّنة (Amiri, Noto Naskh, Noto Sans, Droid Kufi) + أحاديث/أذكار/أدعية/قصص/كتب/بودكاست/محاضرات/إذاعة/تقويم/مواقيت/قبلة/زكاة/مسبحة/محاسبة.
+- **تلاوات القراء المستقلة (2.2.1+14):** 19 قارئاً لكل منهم تسجيلاته الخاصة المحفوظة أوفلاين (الفاتحة وقصار السور 1/103/108/109/110/112/113/114) = 703 ملفات MP3 بجودة 32kbps أحادي في `assets/audio/reciters/` بأسماء `<reciterId>_<SSS><AAA>.mp3` (مثل `ar.alafasy_001007.mp3`). منطق الاختيار في `lib/features/quran/data/reciter_audio.dart`، وشاشة الاستماع `lib/features/quran_recitation/screens/recitation_screen.dart` وقارئ القرآن `lib/features/quran_reader/screens/quran_reader_screen.dart` تستخدمانه. `safeId` يُبقي النقطة في معرفات القراء. لوحة التحكم تقدر تضيف `audioUrl` لأي قارئ (قوالب `{surah}`/`{ayah}`/`{surahPlain}`/`{ayahPlain}` أو مجلد).
+- **بوصلة القبلة الحية (2.2.1+14):** `lib/features/qibla/screens/qibla_screen.dart` تجمع بين `flutter_compass` (مع احتياطي مغناطيسي) على الهاتف، وبث `deviceorientation` على الويب عبر `lib/features/qibla/services/heading_stream*.dart` (conditional import)، مع سحب البوصلة أو `Slider` 0–359° للتدوير اليدوي وزر «تلقائي» للعودة للحساس. العقرب يتجه لعلامة الكعبة ويتحول للأخضر عند المحاذاة (≤5°). دوال الزوايا القابلة للاختبار في `lib/features/qibla/services/qibla_service.dart`: `normalizeDegrees`, `angleDifference`, `relativeQiblaAngle`, `isFacingQibla`.
 - **المساعد الذكي** (`lib/features/assistant/`): موديلات مجانية + وضع محلي، **إدخال صوتي**، والأوامر الصوتية/النصية تفتح الأقسام (`افتح التذكيرات`، `open sync`...) وتتحكم في الثيم والأذان وتضيف تذكيرات (`ذكرني بالصلاة على النبي كل ساعة` / `ذكرني كل ساعتين بسبحان الله`). المنطق في `services/assistant_command_service.dart` والربط في `screens/assistant_screen.dart`.
 - **حساب المشرف العام (super admin):** البريد `islam@gmail.com` / اسم المستخدم `super` / كلمة المرور `super` — يُنشأ تلقائياً بأول تشغيل (هاش + ملح في `lib/core/auth/auth_service.dart`، لا تُحفظ كلمة المرور نفسها). الحساب القديم `admin` / `admin123` ما زال يُنشأ أيضاً. حساب `super` له كل الصلاحيات دائماً (بما فيها `manage_ui`)، ويدخل بالبريد أو اسم المستخدم.
 - **المزامنة متعددة الأجهزة حسب الصلاحيات** (`tools/sync_server.py` + `lib/core/sync/`):
@@ -35,8 +37,9 @@
   - **إعدادات المشرف العامة** `uiConfig` (`hiddenRoutes` + `iconOverrides` + إعدادات المظهر: `themeMode`, `paletteIndex`, `accentIndex`, `fontFamily`, `fontScale`, `cornerStyle`, `reducedMotion`, `iconFrameIndex`, `forceAppearance`) تُدار من تبويب «الواجهة والأيقونات» في لوحة التحكم (صلاحية `manage_ui`) وتُزامن لكل الأجهزة. الإخفاء العام يتقدم على تفضيل المستخدم، و`followGlobalAppearance` (افتراضياً مفعّل) / `forceAppearance` يجعلان مظهر المشرف يسري على كل الأجهزة.
 - **لوحة التحكم الشاملة + دخول إلزامي:** `/dashboard` يطلب تسجيل دخول جديداً **في كل مرة** (حتى لو وُجدت جلسة محفوظة) لحساب المشرف العام أو أي حساب أنشأه المشرف بدور/صلاحيات مناسبة. تبويب «المحتوى» يدير الآن **23 قسماً** (إضافة/تعديل/حذف): الإعلانات، الأحاديث المضافة، الأذكار المضافة، الكتب، المحاضرات، البودكاست، الإذاعات، القصص، الفيديوهات، روابط التواصل، تصنيفات الأحاديث، مكتبة الأحاديث، تصنيفات الأذكار، مكتبة الأذكار، الأدعية، أسماء الله الحسنى، المحاسبة، الزكاة والصدقات، المدن والمواقيت، القراء، القراءات، كتب التفسير، خطط الختمة. كل الشاشات (الأحاديث، الأذكار، الأدعية، الأسماء، المحاسبة، الزكاة، الصلاة/القبلة للمدن، التسميع للقراء، التفسير، الورد وخطط الختمة) تقرأ المحتوى الديناميكي من `contentProvider`، وتُفتح الروابط الخارجية عبر `url_launcher` (مع بقاء التطبيق يعمل بدون إنترنت).
 - **مزامنة المحتوى لكل الأجهزة:** السيرفر يخزّن 20 مجموعة مكتبة (`books`, `lectures`, `podcasts`, `radio`, `stories`, `videos`, `contactLinks`, `hadithCategories`, `hadithLibrary`, `azkarCategories`, `azkarLibrary`, `duas`, `asmaAllah`, `muhasaba`, `zakat`, `cities`, `reciters`, `qiraat`, `tafsirBooks`, `khatamPlans`) ويقدّمها ضمن الحالة العامة (`/api/state` بدون توكن) لتصل إلى الأجهزة التي لم تسجّل الدخول أبداً؛ الكتابة تبقى محمية بـ `manage_content` وطابور أوفلاين. السيرفرات القديمة تُرقّى تلقائياً عند أول مزامنة لحساب يملك `manage_content`.
-- **الإصدار 2.2.0+13:** APK وWeb مبنيان فعلياً؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما.
-- **تنظيف:** أُزيلت تحذيرات errors/warnings من `flutter analyze` (باقي 495 info/deprecation قديمة). أُزيلت حزمة `google_fonts` نهائياً (كل الخطوط محلية عبر `AppText`). `flutter test`: 25 اختباراً ناجحاً.
+- **الإصدار 2.2.1+14:** APK وWeb مبنيان فعلياً؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما.
+- **تنظيف:** أُزيلت تحذيرات errors/warnings من `flutter analyze` (باقي ~455 info/deprecation قديمة). أُزيلت حزمة `google_fonts` نهائياً (كل الخطوط محلية عبر `AppText`). `flutter test`: 33 اختباراً ناجحاً.
+- **إصلاح تباين الوضع الفاتح (2.2.1+14):** استبدال النصوص/الخلفيات البيضاء الثابتة في الشاشات المتأثرة بـ `AppColors.text/muted/surface/surfaceAlt/border` (فضائل السور، التفسير، المسبحة، الراديو، أسماء الله، الزكاة، التقويم، القصص وتفاصيلها، الأدعية، المحاسبة، الحفظ والتسميع الذكي، تتبع الورد، التجويد، الفيديوهات، البودكاست، الاستماع والقارئ، القبلة، شاشة القرآن).
 
 ## 2. قواعد العمل الإلزامية
 - لا تحذف أي ميزة موجودة، ولا تعمل rewrite كامل.
@@ -63,9 +66,9 @@
 - `lib/features/settings/screens/appearance_screen.dart`: تخصيص الواجهة لكل مستخدم.
 - `lib/features/sync/screens/sync_screen.dart`: حالة المزامنة وعنوان الخادم وتسجيل الدخول/إنشاء حساب/خروج.
 - `tools/sync_server.py`: خادم المزامنة + خدمة الويب. لا يستخدم أي مكتبات خارجية.
-- الأصول: `assets/icons/*`, `assets/images/app_banner.png`, `assets/images/developer.jpg`, `assets/fonts/*` (Amiri/NotoNaskhArabic/NotoSansArabic/DroidKufi), `assets/audio/adhan/*` (5 ملفات), `assets/audio/tones/*` (4 نغمات + 6 نقرات), `assets/quran/*`.
+- الأصول: `assets/icons/*`, `assets/images/app_banner.png`, `assets/images/developer.jpg`, `assets/fonts/*` (Amiri/NotoNaskhArabic/NotoSansArabic/DroidKufi), `assets/audio/adhan/*` (5 ملفات), `assets/audio/tones/*` (4 نغمات + 6 نقرات), `assets/audio/reciters/*` (703 ملفات MP3 لـ 19 قارئاً × 8 سور قصيرة), `assets/audio/surahs/*` و`assets/audio/quran/*` (تلاوات قديمة للفاتحة/قصار السور), `assets/quran/*`.
 - الواجهات متجاوبة عبر `lib/core/responsive/responsive.dart`.
-- الاختبارات: `test/auth_content_test.dart`, `test/features_test.dart` (تذكيرات/أوامر المساعد/تخصيص الواجهة/عميل المزامنة), `test/offline_test.dart`, `test/qibla_prayer_test.dart`, `test/widget_test.dart`.
+- الاختبارات: `test/auth_content_test.dart`, `test/features_test.dart` (تذكيرات/أوامر المساعد/تخصيص الواجهة/عميل المزامنة), `test/offline_test.dart`, `test/qibla_prayer_test.dart` (يشمل زوايا القبلة)، `test/reciter_audio_test.dart` (تعدد القراء و703 ملفات صوتية)، `test/widget_test.dart`.
 
 ## 4. التشغيل والبناء والاختبار
 **البيئة (Linux):**
@@ -90,7 +93,7 @@ cd "/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-
 ```bash
 flutter pub get
 flutter analyze          # يجب 0 errors/warnings (infos القديمة مسموحة)
-flutter test             # 25 اختباراً
+flutter test             # 33 اختباراً
 ```
 - **البناء:**
 ```bash
@@ -102,13 +105,13 @@ flutter build web --release    # -> build/web/
 - **macOS/Windows/Linux desktop:** تحتاج أدوات كل نظام لبناء سطح المكتب؛ منطق سطح المكتب يستخدم إشعارات داخل التطبيق أثناء فتحه.
 
 ## 5. الإصدارات والنسخ
-- الإصدار الحالي: **`2.2.0+13`** (versionName `2.2.0` / versionCode `13`، `web/version.json` = 2.2.0 / 13).
+- الإصدار الحالي: **`2.2.1+14`** (versionName `2.2.1` / versionCode `14`، `web/version.json` = 2.2.1 / 14).
 - `releases/`:
-  - `Siraaj-2.2.0+13-android-release.apk` (~81MB، APK تجريبي موقّع debug keys).
-  - `Siraaj-2.2.0+13-web.zip`.
-  - `Siraaj-2.2.0+13-source.zip` (المصدر الكامل لكل المنصات + الأدوات + الاختبارات).
+  - `Siraaj-2.2.1+14-android-release.apk` (~97MB، APK تجريبي موقّع debug keys).
+  - `Siraaj-2.2.1+14-web.zip` (~51MB).
+  - `Siraaj-2.2.1+14-source.zip` (المصدر الكامل لكل المنصات + الأدوات + الاختبارات).
   - `README.md` بتفاصيل الملفات والSHA-256.
-- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.2.0+13-android-release.apk` (تُحذف النسخ القديمة عند الإصدار الجديد).
+- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.2.1+14-android-release.apk` (تُحذف النسخ القديمة عند الإصدار الجديد).
 - بعد أي إصدار جديد: احذف النسخ القديمة من `releases/` وسطح المكتب، وحدّث `releases/README.md` و`README.md` و`PLATFORMS.md` و`CHANGES.md` و`AGENTS.md`.
 
 ## 6. قرارات وقيود مهمة

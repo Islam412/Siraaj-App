@@ -137,7 +137,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
           child: DropdownButton<int>(
             value: _selectedSurah,
             isExpanded: true,
-            dropdownColor: AppColors.appBar,
+            dropdownColor: AppColors.surface,
             style: AppText.amiri(
                 fontSize: 18,
                 color: AppColors.accent,
@@ -147,7 +147,8 @@ class _FadaelScreenState extends State<FadaelScreen> {
               return DropdownMenuItem<int>(
                 value: s['number'] as int,
                 child: Text('سورة ${s['name']}',
-                    style: AppText.amiri(fontSize: 16),
+                    style: AppText.amiri(
+                        fontSize: 16, color: AppColors.text),
                     overflow: TextOverflow.ellipsis),
               );
             }).toList(),
@@ -232,9 +233,9 @@ class _FadaelScreenState extends State<FadaelScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.accent.withOpacity(0.3)),
+        border: Border.all(color: AppColors.accent.withOpacity(0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +268,7 @@ class _FadaelScreenState extends State<FadaelScreen> {
           Text(
             hadith,
             style: AppText.amiri(
-                fontSize: 18, height: 2.0, color: Colors.white),
+                fontSize: 18, height: 2.0, color: AppColors.text),
             textAlign: TextAlign.right,
           ),
         ],

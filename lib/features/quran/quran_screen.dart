@@ -29,7 +29,7 @@ class QuranScreen extends StatelessWidget {
                   gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [AppColors.appBar, AppColors.background]),
+                      colors: [AppColors.appBar, AppColors.primaryDark]),
                 ),
                 child: SafeArea(
                   bottom: false,

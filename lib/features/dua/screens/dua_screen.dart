@@ -105,10 +105,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  style: AppText.amiri(color: Colors.white),
+                  style: AppText.amiri(color: AppColors.text),
                   decoration: InputDecoration(
                     hintText: 'ابحث عن دعاء...',
-                    hintStyle: AppText.amiri(color: Colors.white54),
+                    hintStyle: AppText.amiri(color: AppColors.muted),
                     prefixIcon:
                         Icon(Icons.search, color: AppColors.accent),
                     filled: true,
@@ -154,12 +154,12 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.accent
-                                  : AppColors.appBar,
+                                  : AppColors.surfaceAlt,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : Colors.white.withOpacity(0.3),
+                                    : AppColors.border,
                               ),
                             ),
                             child: Row(
@@ -183,7 +183,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                                         : FontWeight.normal,
                                     color: isSelected
                                         ? Colors.white
-                                        : Colors.white70,
+                                        : AppColors.text,
                                   ),
                                 ),
                               ],
@@ -208,7 +208,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                         'لا توجد أدعية',
                         textAlign: TextAlign.center,
                         style: AppText.amiri(
-                            fontSize: 18, color: Colors.white54),
+                            fontSize: 18, color: AppColors.muted),
                       ),
                     ),
                   )
@@ -239,7 +239,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.surface, AppColors.appBar],
+          colors: [AppColors.surface, AppColors.surfaceAlt],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
@@ -297,15 +297,15 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(color: AppColors.border),
               ),
               child: Text(
                 dua.text,
                 style: AppText.amiri(
                   fontSize: 20,
-                  color: Colors.white,
+                  color: AppColors.text,
                   height: 2,
                 ),
                 textAlign: TextAlign.center,
@@ -324,7 +324,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     dua.virtue,
                     style: AppText.amiri(
                       fontSize: 13,
-                      color: Colors.white70,
+                      color: AppColors.muted,
                     ),
                   ),
                 ),
@@ -333,14 +333,14 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.book, color: Colors.white54, size: 14),
+                Icon(Icons.book, color: AppColors.muted, size: 14),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     dua.source,
                     style: AppText.amiri(
                       fontSize: 12,
-                      color: Colors.white54,
+                      color: AppColors.muted,
                     ),
                   ),
                 ),

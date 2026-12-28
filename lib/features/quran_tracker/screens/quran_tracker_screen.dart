@@ -92,16 +92,17 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.amiri(
-                        color: Colors.white, fontWeight: FontWeight.bold))),
+                        color: AppColors.text,
+                        fontWeight: FontWeight.bold))),
           ],
         ),
         content: Text('لقد أتممت ورد اليوم بنجاح! هل ترغب في تسجيل ختمة جديدة؟',
-            style: AppText.amiri(color: Colors.white70)),
+            style: AppText.amiri(color: AppColors.muted)),
         actions: [
           TextButton(
               onPressed: Navigator.of(context).pop,
               child: Text('لا، شكراً',
-                  style: AppText.amiri(color: Colors.white54))),
+                  style: AppText.amiri(color: AppColors.muted))),
           ElevatedButton(
             onPressed: () {
               setState(() {
@@ -200,16 +201,12 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                             Icons.emoji_events,
                             AppColors.accent)),
                     Container(
-                        width: 1,
-                        height: 44,
-                        color: Colors.white.withOpacity(0.2)),
+                        width: 1, height: 44, color: AppColors.border),
                     Expanded(
                         child: _buildStatCard('الهدف اليومي',
                             '$_dailyGoal صفحة', Icons.flag, Colors.green)),
                     Container(
-                        width: 1,
-                        height: 44,
-                        color: Colors.white.withOpacity(0.2)),
+                        width: 1, height: 44, color: AppColors.border),
                     Expanded(
                         child: _buildStatCard('تم اليوم', '$_dailyRead صفحة',
                             Icons.check_circle, Colors.blue)),
@@ -241,13 +238,13 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
             style: AppText.amiri(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: Colors.white)),
+                color: AppColors.text)),
       ),
       Text(label,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: AppText.amiri(fontSize: 12, color: Colors.white54)),
+          style: AppText.amiri(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 
@@ -344,7 +341,7 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                             'اضغط على (+) بعد الانتهاء من قراءة كل صفحة. عند الوصول للهدف، سيظهر لك خيار تسجيل ختمة جديدة.',
                             style: AppText.amiri(
                                 fontSize: 14,
-                                color: Colors.white70,
+                                color: AppColors.text,
                                 height: 1.6))),
                   ],
                 ),
@@ -382,7 +379,7 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                         ? Colors.green.withOpacity(0.5)
                         : (isMemorized
                             ? AppColors.accent.withOpacity(0.5)
-                            : Colors.white.withOpacity(0.1))),
+                            : AppColors.border)),
               ),
               child: Row(
                 children: [
@@ -410,12 +407,12 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                             style: AppText.amiri(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white)),
+                                color: AppColors.text)),
                         Text('${surah.ayahCount} آية',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.amiri(
-                                fontSize: 12, color: Colors.white54)),
+                                fontSize: 12, color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -515,16 +512,13 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                         end: Alignment.bottomRight,
                         colors: isSelected
                             ? [AppColors.accent, AppColors.accentDark]
-                            : [
-                                AppColors.surface,
-                                AppColors.appBar
-                              ],
+                            : [AppColors.surface, AppColors.surfaceAlt],
                       ),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                           color: isSelected
                               ? AppColors.accent
-                              : Colors.white.withOpacity(0.1),
+                              : AppColors.border,
                           width: 2),
                       boxShadow: isSelected
                           ? [
@@ -551,14 +545,18 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                             style: AppText.amiri(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.text),
                             textAlign: TextAlign.center),
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: isSelected
+                                  ? Colors.white.withOpacity(0.2)
+                                  : AppColors.surfaceAlt,
                               borderRadius: BorderRadius.circular(20)),
                           child: Text('${plan.pagesPerDay} صفحة / يوم',
                               maxLines: 1,
@@ -566,12 +564,17 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
                               style: AppText.amiri(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white)),
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.text)),
                         ),
                         const SizedBox(height: 8),
                         Text(plan.description,
                             style: AppText.amiri(
-                                fontSize: 12, color: Colors.white70),
+                                fontSize: 12,
+                                color: isSelected
+                                    ? Colors.white70
+                                    : AppColors.muted),
                             textAlign: TextAlign.center,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis),

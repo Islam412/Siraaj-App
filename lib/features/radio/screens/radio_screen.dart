@@ -220,6 +220,9 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.amiri(
                               fontSize: 14,
+                              color: isSelected
+                                  ? AppColors.accent
+                                  : AppColors.text,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
@@ -231,14 +234,15 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                               _selectedCountry = country;
                             });
                           },
-                          backgroundColor: AppColors.appBar,
+                          backgroundColor: AppColors.surfaceAlt,
                           selectedColor:
-                              AppColors.accent.withOpacity(0.3),
+                              AppColors.accent.withOpacity(0.22),
                           checkmarkColor: AppColors.accent,
+                          side: BorderSide(color: AppColors.border),
                           labelStyle: AppText.amiri(
                             color: isSelected
                                 ? AppColors.accent
-                                : Colors.white70,
+                                : AppColors.text,
                           ),
                         ),
                       );
@@ -323,7 +327,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
         ),
         const SizedBox(width: 5),
         Text(label,
-            style: AppText.amiri(fontSize: 12, color: Colors.white70)),
+            style: AppText.amiri(fontSize: 12, color: AppColors.muted)),
       ],
     );
   }
@@ -341,7 +345,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
         border: Border.all(
           color: isCurrentStation
               ? AppColors.accent
-              : Colors.white.withOpacity(0.1),
+              : AppColors.border,
           width: isCurrentStation ? 2 : 1,
         ),
         boxShadow: [
@@ -370,7 +374,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [AppColors.appBar, AppColors.background],
+                        colors: [AppColors.primary, AppColors.primaryDark],
                       ),
                     ),
                     child: Column(
@@ -381,7 +385,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                           size: 60,
                           color: isCurrentStation
                               ? AppColors.accent
-                              : Colors.white.withOpacity(0.5),
+                              : Colors.white70,
                         ),
                         const SizedBox(height: 10),
                         Text(
@@ -492,7 +496,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                     fontWeight: FontWeight.bold,
                     color: isCurrentStation
                         ? AppColors.accent
-                        : Colors.white,
+                        : AppColors.text,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 2,
@@ -503,7 +507,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                   station.mosque,
                   style: AppText.amiri(
                     fontSize: 11,
-                    color: Colors.white54,
+                    color: AppColors.muted,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,

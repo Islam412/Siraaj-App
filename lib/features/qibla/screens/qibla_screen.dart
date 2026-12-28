@@ -12,6 +12,8 @@ import '../../../core/providers/prayer_providers.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../prayer/data/cities_data.dart';
+import '../services/heading_stream.dart';
+import '../services/qibla_service.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_text.dart';
 
@@ -26,16 +28,24 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   double _heading = 0.0;
   bool _hasHeading = false;
   bool _wasAligned = false;
+  bool _manualMode = false;
+  bool _sensorAvailable = false;
   StreamSubscription<CompassEvent>? _compassSub;
   StreamSubscription<MagnetometerEvent>? _magSub;
+  StreamSubscription<double>? _webHeadingSub;
 
-  void _applyHeading(double heading, double? accuracy) {
+  void _applyHeading(double heading, double? accuracy,
+      {bool fromSensor = false}) {
     if (!mounted) return;
-    final normalized = ((heading % 360) + 360) % 360;
+    if (fromSensor && _manualMode) return;
+    if (fromSensor) _sensorAvailable = true;
+    final normalized = QiblaService.normalizeDegrees(heading);
     final bearing = ref.read(prayerProvider).qiblaDirection;
     if (bearing != null) {
-      final delta = ((normalized - bearing + 540) % 360) - 180;
-      final aligned = delta.abs() <= 5.0;
+      final aligned = QiblaService.isFacingQibla(
+        heading: normalized,
+        bearing: bearing,
+      );
       if (aligned && !_wasAligned) {
         HapticFeedback.mediumImpact();
       }
@@ -54,27 +64,42 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   }
 
   void _startCompass() {
-    if (!kIsWeb) {
-      try {
-        final stream = FlutterCompass.events;
-        if (stream != null) {
-          _compassSub = stream.listen(
-            (event) {
-              final heading = event.heading;
-              if (heading == null) return;
-              _applyHeading(heading, event.accuracy);
-            },
-            onError: (_) => _startMagnetometerFallback(),
-            cancelOnError: true,
-          );
-        } else {
-          _startMagnetometerFallback();
-        }
-      } catch (_) {
+    if (kIsWeb) {
+      _startWebCompass();
+      return;
+    }
+    try {
+      final stream = FlutterCompass.events;
+      if (stream != null) {
+        _compassSub = stream.listen(
+          (event) {
+            final heading = event.heading;
+            if (heading == null) return;
+            _applyHeading(heading, event.accuracy, fromSensor: true);
+          },
+          onError: (_) => _startMagnetometerFallback(),
+          cancelOnError: true,
+        );
+      } else {
         _startMagnetometerFallback();
       }
-    } else {
+    } catch (_) {
       _startMagnetometerFallback();
+    }
+  }
+
+  /// On the web we read `deviceorientation` (works on Android/Chrome mobile
+  /// browsers). Desktop browsers without a compass sensor simply never emit,
+  /// so the manual drag/slider below stays available for them.
+  void _startWebCompass() {
+    try {
+      _webHeadingSub = webDeviceHeadingStream().listen(
+        (heading) => _applyHeading(heading, null, fromSensor: true),
+        onError: (_) {},
+        cancelOnError: false,
+      );
+    } catch (_) {
+      // Manual rotation remains available.
     }
   }
 
@@ -85,7 +110,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         (event) {
           var heading = math.atan2(event.y, event.x) * 180 / math.pi;
           heading = (heading + 360) % 360;
-          _applyHeading(heading, null);
+          _applyHeading(heading, null, fromSensor: true);
         },
         onError: (_) {
           if (mounted) setState(() => _hasHeading = false);
@@ -97,10 +122,23 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     }
   }
 
+  void _setManualHeading(double value) {
+    _manualMode = true;
+    _applyHeading(value, null);
+  }
+
+  void _resetToSensor() {
+    setState(() {
+      _manualMode = false;
+      if (!_sensorAvailable) _hasHeading = false;
+    });
+  }
+
   @override
   void dispose() {
     _compassSub?.cancel();
     _magSub?.cancel();
+    _webHeadingSub?.cancel();
     super.dispose();
   }
 
@@ -349,10 +387,9 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   ) {
     final bearing = prayer.qiblaDirection ?? 0.0;
     final heading = _hasHeading ? _heading : 0.0;
-    final relative = (_hasHeading ? (bearing - heading) : bearing) % 360;
-    final normalizedRelative = (relative + 360) % 360;
-    final diff = math.min(normalizedRelative, 360 - normalizedRelative);
-    final aligned = _hasHeading && diff <= 5.0;
+    final aligned = _hasHeading &&
+        QiblaService.isFacingQibla(heading: heading, bearing: bearing);
+    final diff = QiblaService.angleDifference(heading, bearing).abs();
     final distance = prayer.distanceToKaaba ?? 0.0;
 
     return SingleChildScrollView(
@@ -465,32 +502,101 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   return SizedBox(
                     width: size,
                     height: size,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        _SmoothQiblaCompass(
-                          size: size,
-                          heading: heading,
-                          bearing: bearing,
-                          isDark: isDark,
-                          hasHeading: _hasHeading,
-                        ),
-                        Positioned(
-                          top: 0,
-                          child: Icon(
-                            Icons.arrow_drop_up_rounded,
-                            size: 38,
-                            color: aligned
-                                ? Colors.greenAccent
-                                : AppColors.accentLight,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onPanDown: (details) {
+                        final center = Offset(size / 2, size / 2);
+                        final delta = details.localPosition - center;
+                        final angle = (math.atan2(delta.dx, -delta.dy) *
+                                    180 /
+                                    math.pi +
+                                360) %
+                            360;
+                        _setManualHeading(angle);
+                      },
+                      onPanUpdate: (details) {
+                        final center = Offset(size / 2, size / 2);
+                        final delta = details.localPosition - center;
+                        final angle = (math.atan2(delta.dx, -delta.dy) *
+                                    180 /
+                                    math.pi +
+                                360) %
+                            360;
+                        _setManualHeading(angle);
+                      },
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          _SmoothQiblaCompass(
+                            size: size,
+                            heading: heading,
+                            bearing: bearing,
+                            isDark: isDark,
+                            hasHeading: _hasHeading,
                           ),
-                        ),
-                      ],
+                          Positioned(
+                            top: 0,
+                            child: Icon(
+                              Icons.arrow_drop_up_rounded,
+                              size: 38,
+                              color: aligned
+                                  ? Colors.greenAccent
+                                  : AppColors.accentLight,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(Icons.swipe_rounded, size: 18, color: muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _manualMode || !_hasHeading
+                          ? 'اسحب البوصلة أو استخدم الشريط لتدوير اتجاه الهاتف يدوياً'
+                          : 'اسحب البوصلة لتدوير اتجاه الهاتف يدوياً ومعايرة العقرب',
+                      style: AppText.amiri(fontSize: 12, color: muted),
+                    ),
+                  ),
+                  if (_manualMode && _sensorAvailable)
+                    TextButton(
+                      onPressed: _resetToSensor,
+                      style: TextButton.styleFrom(
+                        foregroundColor: gold,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 32),
+                      ),
+                      child: Text(
+                        'تلقائي',
+                        style: AppText.amiri(
+                            fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                ],
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  activeTrackColor: gold,
+                  inactiveTrackColor: gold.withValues(alpha: 0.25),
+                  thumbColor: gold,
+                  overlayColor: gold.withValues(alpha: 0.15),
+                  trackHeight: 4,
+                ),
+                child: Slider(
+                  value: ((_hasHeading ? _heading : 0) % 360),
+                  min: 0,
+                  max: 359,
+                  divisions: 359,
+                  label: '${(_hasHeading ? _heading : 0).round()}°',
+                  onChanged: _setManualHeading,
+                ),
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
@@ -540,8 +646,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   children: [
                     Text(
                       _hasHeading
-                          ? 'للحصول على أدق اتجاه: حرّك الهاتف على شكل رقم 8 مرة أو مرتين لمعايرة البوصلة، وابتعد عن المعادن والأجهزة المغناطيسية.'
-                          : 'على الأجهزة التي بها بوصلة (هاتف) سيظهر اتجاه القبلة مباشرة أثناء دوران الهاتف. يمكنك أيضاً تحديث الموقع أو اختيار مدينتك.',
+                          ? (_manualMode
+                              ? 'أنت في وضع التدوير اليدوي: وجّه أعلى البوصلة نحو الشمال (0°) ثم أدِر البوصلة حتى تنطبق علامة الكعبة الذهبية على السهم العلوي. على الهاتف يمكنك استخدام البوصلة الحقيقية.'
+                              : 'للحصول على أدق اتجاه: حرّك الهاتف على شكل رقم 8 مرة أو مرتين لمعايرة البوصلة، وابتعد عن المعادن والأجهزة المغناطيسية.')
+                          : 'على الأجهزة التي بها بوصلة (هاتف) سيظهر اتجاه القبلة مباشرة أثناء دوران الهاتف. على الكمبيوتر يمكنك سحب البوصلة أو استخدام الشريط أعلاه لتدويرها يدوياً نحو الشمال.',
                       style: AppText.amiri(
                           fontSize: 12.5, color: muted, height: 1.6),
                     ),
@@ -837,31 +945,38 @@ class _QiblaCompassPainter extends CustomPainter {
       tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
     }
 
-    // Qibla direction line + Kaaba marker.
+    // Qibla direction needle + Kaaba marker.
     final qiblaAngle = (bearing - heading) * math.pi / 180 - math.pi / 2;
-    final qiblaPoint = Offset(
-      center.dx + (radius - 54) * math.cos(qiblaAngle),
-      center.dy + (radius - 54) * math.sin(qiblaAngle),
-    );
-    final lineEnd = Offset(
-      center.dx + (radius - 74) * math.cos(qiblaAngle),
-      center.dy + (radius - 74) * math.sin(qiblaAngle),
-    );
+    final onTarget = hasHeading &&
+        QiblaService.isFacingQibla(heading: heading, bearing: bearing);
+    final needleColor = onTarget ? Colors.green : rimColor;
+    final dir = Offset(math.cos(qiblaAngle), math.sin(qiblaAngle));
+    final perp = Offset(-dir.dy, dir.dx);
+    final qiblaPoint = center + dir * (radius - 54);
+    final needleTip = center + dir * (radius - 96);
+    final needleBase = center + dir * (radius - 124);
+    final needleShaft = center + dir * (radius - 134);
     canvas.drawLine(
       center,
-      lineEnd,
+      needleShaft,
       Paint()
-        ..color = rimColor
-        ..strokeWidth = 3.5
+        ..color = needleColor
+        ..strokeWidth = 6
         ..strokeCap = StrokeCap.round,
     );
+    final needlePath = Path()
+      ..moveTo(needleTip.dx, needleTip.dy)
+      ..lineTo((needleBase + perp * 11).dx, (needleBase + perp * 11).dy)
+      ..lineTo((needleBase - perp * 11).dx, (needleBase - perp * 11).dy)
+      ..close();
+    canvas.drawPath(needlePath, Paint()..color = needleColor);
 
     // Glow around the Kaaba marker.
     canvas.drawCircle(
       qiblaPoint,
       25,
       Paint()
-        ..color = rimColor.withValues(alpha: 0.25)
+        ..color = needleColor.withValues(alpha: 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.drawCircle(qiblaPoint, 19, Paint()..color = AppColors.text);
@@ -869,7 +984,7 @@ class _QiblaCompassPainter extends CustomPainter {
       qiblaPoint,
       19,
       Paint()
-        ..color = rimColor
+        ..color = needleColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5,
     );

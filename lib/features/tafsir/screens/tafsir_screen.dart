@@ -148,10 +148,10 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
                     child: DropdownButton<int>(
                       value: _selectedSurah,
                       isExpanded: true,
-                      dropdownColor: AppColors.appBar,
+                      dropdownColor: AppColors.surface,
                       style: AppText.amiri(
                           fontSize: compact ? 14 : 16,
-                          color: AppColors.accent),
+                          color: AppColors.text),
                       underline: const SizedBox(),
                       items: _surahs.map<DropdownMenuItem<int>>((s) {
                         return DropdownMenuItem<int>(
@@ -170,10 +170,10 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
                     child: DropdownButton<int>(
                       value: _selectedAyah,
                       isExpanded: true,
-                      dropdownColor: AppColors.appBar,
+                      dropdownColor: AppColors.surface,
                       style: AppText.amiri(
                           fontSize: compact ? 14 : 16,
-                          color: AppColors.accent),
+                          color: AppColors.text),
                       underline: const SizedBox(),
                       items: List.generate(_ayahs.length, (i) => i + 1)
                           .map<DropdownMenuItem<int>>((n) =>
@@ -196,8 +196,8 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
               DropdownButton<String>(
                 value: _selectedTafsir,
                 isExpanded: true,
-                dropdownColor: AppColors.appBar,
-                style: AppText.amiri(fontSize: 14, color: Colors.white),
+                dropdownColor: AppColors.surface,
+                style: AppText.amiri(fontSize: 14, color: AppColors.text),
                 underline: const SizedBox(),
                 items: tafsirs.map<DropdownMenuItem<String>>((t) {
                   return DropdownMenuItem<String>(
@@ -255,7 +255,7 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
                         fontFamily: 'Amiri',
                         fontSize: compact ? 22 : 28,
                         height: compact ? 2.0 : 2.2,
-                        color: Colors.white,
+                        color: AppColors.text,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -278,16 +278,16 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
                 width: double.infinity,
                 padding: EdgeInsets.all(compact ? 14 : 20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
                   _tafsirText,
                   style: AppText.amiri(
                       fontSize: compact ? 16 : 18,
                       height: 2.0,
-                      color: Colors.white),
+                      color: AppColors.text),
                   textAlign: TextAlign.right,
                 ),
               ),

@@ -241,8 +241,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                       '$_currentAyah/${_ayahs.length}',
                       Icons.book,
                       AppColors.accent)),
-              Container(
-                  width: 1, height: 40, color: Colors.white.withOpacity(0.2)),
+              Container(width: 1, height: 40, color: AppColors.border),
               Expanded(
                   child: _buildStatItem(
                       'السورة',
@@ -271,12 +270,12 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
             style: AppText.amiri(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.white)),
+                color: AppColors.text)),
       ),
       Text(label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppText.amiri(fontSize: 11, color: Colors.white54)),
+          style: AppText.amiri(fontSize: 11, color: AppColors.muted)),
     ]);
   }
 
@@ -284,7 +283,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      color: AppColors.appBar,
+      color: AppColors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -315,14 +314,16 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                   value: _selectedReciter,
                   isExpanded: true,
                   dropdownColor: AppColors.surface,
-                  style: AppText.amiri(fontSize: 14, color: Colors.white),
+                  style: AppText.amiri(fontSize: 14, color: AppColors.text),
                   underline: const SizedBox(),
                   items: _reciters
                       .map<DropdownMenuItem<String>>((r) =>
                           DropdownMenuItem<String>(
                               value: r['name'],
                               child: Text(r['name']!,
-                                  style: const TextStyle(fontSize: 12))))
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.text))))
                       .toList(),
                   onChanged: (v) {
                     if (v != null) {
@@ -369,11 +370,11 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                     const SizedBox(height: 16),
                     Text(
                       _ayahs[_currentAyah - 1]['text'],
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 28,
                           height: 2.2,
-                          color: Colors.white),
+                          color: AppColors.text),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -523,7 +524,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         const SizedBox(height: 12),
         Text(
           _isRecording ? 'جاري التسجيل... اضغط للإيقاف' : 'اضغط للتسجيل',
-          style: AppText.amiri(fontSize: 14, color: Colors.white54),
+          style: AppText.amiri(fontSize: 14, color: AppColors.muted),
         ),
       ],
     );
@@ -569,7 +570,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         Text(
           'يمكنك الاستماع لتسجيلك أو حذفه وتسجيل مرة أخرى',
           textAlign: TextAlign.center,
-          style: AppText.amiri(fontSize: 13, color: Colors.white54),
+          style: AppText.amiri(fontSize: 13, color: AppColors.muted),
         ),
       ],
     );

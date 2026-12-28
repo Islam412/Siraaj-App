@@ -48,4 +48,36 @@ void main() {
     expect(state.hijriDateLabel, isNotEmpty);
     expect(state.hijriDateLabel, contains('هـ'));
   });
+
+  test('qibla relative angle wraps across north correctly', () {
+    expect(
+      QiblaService.relativeQiblaAngle(heading: 350, bearing: 10),
+      closeTo(20, 0.001),
+    );
+    expect(
+      QiblaService.relativeQiblaAngle(heading: 10, bearing: 350),
+      closeTo(340, 0.001),
+    );
+    expect(QiblaService.normalizeDegrees(-10), closeTo(350, 0.001));
+    expect(QiblaService.normalizeDegrees(720), closeTo(0, 0.001));
+  });
+
+  test('qibla alignment tolerance handles the 0/360 boundary', () {
+    expect(
+      QiblaService.isFacingQibla(heading: 358, bearing: 2),
+      isTrue,
+    );
+    expect(
+      QiblaService.isFacingQibla(heading: 350, bearing: 10),
+      isFalse,
+    );
+    expect(
+      QiblaService.angleDifference(5, 355),
+      closeTo(10, 0.001),
+    );
+    expect(
+      QiblaService.angleDifference(355, 5),
+      closeTo(-10, 0.001),
+    );
+  });
 }

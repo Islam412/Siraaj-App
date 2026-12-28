@@ -206,12 +206,12 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : AppColors.appBar,
+                                    : AppColors.surfaceAlt,
                                 borderRadius: BorderRadius.circular(25),
                                 border: Border.all(
                                   color: isSelected
                                       ? AppColors.accent
-                                      : Colors.white.withOpacity(0.3),
+                                      : AppColors.border,
                                   width: 2,
                                 ),
                               ),
@@ -226,7 +226,7 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
                                       : FontWeight.normal,
                                   color: isSelected
                                       ? Colors.white
-                                      : Colors.white70,
+                                      : AppColors.text,
                                 ),
                               ),
                             ),
@@ -400,7 +400,7 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
                       Text(
                         question.question,
                         style: AppText.amiri(
-                            fontSize: 16, color: Colors.white, height: 1.5),
+                            fontSize: 16, color: AppColors.text, height: 1.5),
                       ),
                     ],
                   ),
@@ -474,7 +474,7 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
                   style: AppText.amiri(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                      color: AppColors.text),
                 ),
               ),
             ],
@@ -523,15 +523,15 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
         TextField(
           controller: controller,
           maxLines: maxLines,
-          style: AppText.amiri(fontSize: 15, color: Colors.white),
+          style: AppText.amiri(fontSize: 15, color: AppColors.text),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppText.amiri(fontSize: 13, color: Colors.white38),
+            hintStyle: AppText.amiri(fontSize: 13, color: AppColors.muted),
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),

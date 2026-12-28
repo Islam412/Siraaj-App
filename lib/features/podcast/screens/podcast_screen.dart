@@ -342,7 +342,7 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
                                   : 'بث صوتي',
                       style: AppText.amiri(
                           fontSize: 10,
-                          color: Colors.white,
+                          color: AppColors.text,
                           fontWeight: FontWeight.bold),
                     ),
                   ),

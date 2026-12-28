@@ -1,4 +1,4 @@
-# منصات التشغيل وحالة النسخ — Siraaj 2.2.0+13
+# منصات التشغيل وحالة النسخ — Siraaj 2.2.1+14
 
 كل المنصات تستخدم نفس الكود المشترك في `lib/` ونفس الأصول في `assets/` ونفس الاختبارات في `test/`.
 
@@ -6,7 +6,7 @@
 
 | المنصة | مجلد المشروع (المصدر/الإعدادات) | ملفات التشغيل داخل المجلد | مكان النسخة الجاهزة بعد البناء | أمر البناء |
 |---|---|---|---|---|
-| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.2.0+13-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
+| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.2.1+14-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
 | **iOS** | `ios/` | `ios/Runner/Info.plist`، `ios/Runner.xcodeproj/project.pbxproj`، `ios/Runner/AppDelegate.swift` | `build/ios/iphoneos/Runner.app` أو `build/ios/ipa/*.ipa` | `flutter build ipa --release` (على macOS + Xcode) |
 | **Linux** | `linux/` | `linux/CMakeLists.txt`، `linux/runner/my_application.cc`، `linux/com.siraaj.app.desktop`، `linux/siraaj.png` | `build/linux/x64/release/bundle/` (الملف التنفيذي `siraaj`) | `flutter build linux --release` |
 | **Windows** | `windows/` | `windows/CMakeLists.txt`، `windows/runner/main.cpp`، `windows/runner/Runner.rc` | `build/windows/x64/runner/Release/siraaj.exe` | `flutter build windows --release` |
@@ -22,7 +22,7 @@
   - macOS: `PRODUCT_BUNDLE_IDENTIFIER` = `com.siraaj.app` واسم التطبيق `Siraaj.app`
   - Linux: `APPLICATION_ID` = `com.siraaj.app` و`BINARY_NAME` = `siraaj`
   - Windows: الملف التنفيذي `siraaj.exe` واسم المنتج `Siraaj`
-- الإصدار: **2.2.0+13** (versionName 2.2.0 / versionCode 13)
+- الإصدار: **2.2.1+14** (versionName 2.2.1 / versionCode 14)
 
 ## الأذونات والإعدادات المضافة لكل منصة
 
@@ -36,13 +36,13 @@
 ## حالة البناء الحالية
 
 - `flutter analyze`: 0 أخطاء compile و0 warnings (باقي infos قديمة).
-- `flutter test`: 25/25 ناجحة.
-- **Android APK**: آخر بناء بعد ميزات 2.2.0+13 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
-  `releases/Siraaj-2.2.0+13-android-release.apk` (حوالي 81MB، الحزمة `com.siraaj.app`، الإصدار `2.2.0`، versionCode 13، موقّعة بـ debug keys للتجربة).
+- `flutter test`: 33/33 ناجحة (منها اختبارات تلاوات القراء وزوايا القبلة).
+- **Android APK**: آخر بناء بعد إصلاحات 2.2.1+14 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
+  `releases/Siraaj-2.2.1+14-android-release.apk` (حوالي 97MB، الحزمة `com.siraaj.app`، الإصدار `2.2.1`، versionCode 14، موقّعة بـ debug keys للتجربة).
   كما توجد النسخة الأصلية في `build/app/outputs/flutter-apk/app-release.apk`.
   تم تحديث Android Gradle Plugin إلى `9.1.1` وGradle Wrapper إلى `9.5.0` ليتوافق مع Flutter 3.50.3.
-- **Web**: تم بناء `flutter build web --release` بنجاح والنسخة في `build/web/`، وتم تشغيلها محلياً على
-  `http://127.0.0.1:8080` عبر خادم HTTP بسيط.
+- **Web**: تم بناء `flutter build web --release` بنجاح والنسخة في `build/web/` (`version.json` = 2.2.1 / 14)، وتم تشغيلها محلياً على
+  `http://127.0.0.1:8080` عبر `run.sh` (خدمة الويب + خادم المزامنة).
 - بناء iOS / Linux / Windows / macOS يحتاج أدوات كل نظام:
   - iOS / macOS: جهاز macOS + Xcode.
   - Linux: `clang` + `cmake` + `ninja-build` + `pkg-config` + `libgtk-3-dev`.
@@ -102,7 +102,7 @@
 - **المساعد الذكي**: ربط بموديل مجاني بدون مفتاح (LLM7 · gpt-oss:20b) ثم Pollinations كبديل، مع مفاتيح Groq/Gemini/OpenRouter
   المجانية الاختيارية والوضع المحلي عند تعذر الاتصال.
 - **القبلة**: حركة انسيابية للبوصلة (TweenAnimationBuilder بأقصر مسار زاوي) مع اهتزاز عند الوصول للاتجاه الصحيح.
-- **النسخة الحالية**: 2.2.0+13 — APK في `releases/Siraaj-2.2.0+13-android-release.apk` وحجمه حوالي 81MB.
+- **النسخة الحالية**: 2.2.1+14 — APK في `releases/Siraaj-2.2.1+14-android-release.apk` وحجمه حوالي 97MB.
 
 
 ## وضع الأوفلاين الكامل والإصدارات المنشورة
@@ -111,6 +111,7 @@
   - `assets/quran/quran_uthmani.json`: القرآن كاملاً (114 سورة) مع بيانات السور والآيات.
   - `assets/quran/tafsir_muyassar.json`: التفسير الميسر كاملاً.
   - `assets/audio/quran/` (37 آية) و`assets/audio/surahs/` (8 سور كاملة): تلاوات محفوظة للفاتحة وقصار السور للمصحف/التسميع/البودكاست/المحاضرات/الإذاعة.
+  - `assets/audio/reciters/` (703 ملفات MP3، 19 قارئاً × 8 سور قصيرة): تلاوات مستقلة لكل قارئ أوفلاين (الفاتحة وقصار السور).
   - `assets/fonts/`: 4 خطوط عربية محلية (Amiri, Noto Naskh, Noto Sans, Droid Kufi) — أُزيلت حزمة `google_fonts` ولا يتم جلب أي خطوط من الإنترنت.
 - **شاشات تعمل أوفلاين بالكامل**:
   - القرآن (`quran_reader`)، التفسير (`tafsir`)، التسميع/الحفظ (`memorization` + `smart_memorization`)، الورد اليومي (`quran_tracker`).

@@ -85,14 +85,15 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                             selected: selected,
                             onSelected: (_) =>
                                 setState(() => _selectedCategory = category),
-                            backgroundColor: AppColors.appBar,
+                            backgroundColor: AppColors.surfaceAlt,
                             selectedColor:
-                                AppColors.accent.withValues(alpha: 0.3),
+                                AppColors.accent.withValues(alpha: 0.22),
                             checkmarkColor: AppColors.accent,
+                            side: BorderSide(color: AppColors.border),
                             labelStyle: AppText.amiri(
                               color: selected
                                   ? AppColors.accent
-                                  : Colors.white70,
+                                  : AppColors.text,
                             ),
                           ),
                         );
@@ -112,7 +113,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                         textAlign: TextAlign.center,
                         style: AppText.amiri(
                           fontSize: 16,
-                          color: Colors.white70,
+                          color: AppColors.muted,
                           height: 1.7,
                         ),
                       ),
@@ -239,7 +240,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                       style: AppText.amiri(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.text,
                       ),
                     ),
                     if (video.description.isNotEmpty) ...[
@@ -250,7 +251,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: AppText.amiri(
                           fontSize: 12,
-                          color: Colors.white60,
+                          color: AppColors.muted,
                           height: 1.4,
                         ),
                       ),

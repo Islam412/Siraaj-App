@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/offline/offline_quran_service.dart';
+import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../quran/data/reciter_audio.dart';
+import '../../quran/data/reciters_data.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_text.dart';
 
-class QuranReaderScreen extends StatefulWidget {
+class QuranReaderScreen extends ConsumerStatefulWidget {
   const QuranReaderScreen({super.key});
 
   @override
-  State<QuranReaderScreen> createState() => _QuranReaderScreenState();
+  ConsumerState<QuranReaderScreen> createState() => _QuranReaderScreenState();
 }
 
-class _QuranReaderScreenState extends State<QuranReaderScreen> {
+class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   int _currentSurah = 1;
   bool _isPlaying = false;
-  String _selectedReciter = 'مشاري راشد العفاسي';
+  String _selectedReciterId = 'ar.alafasy';
   List<dynamic> _surahs = [];
   List<dynamic> _ayahs = [];
   List<dynamic> _tafsirs = [];
@@ -26,19 +31,38 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   int _currentPlayingAyah = -1;
   double _fontSize = 36.0; // حجم الخط الافتراضي
 
-  final List<Map<String, String>> _reciters = [
-    {'name': 'مشاري راشد العفاسي', 'identifier': 'ar.alafasy'},
-    {'name': 'عبد الرحمن السديس', 'identifier': 'ar.sudais'},
-    {'name': 'سعود الشريم', 'identifier': 'ar.shuraim'},
-    {'name': 'ماهر المعيقلي', 'identifier': 'ar.muaiqly'},
-    {'name': 'محمود خليل الحصري', 'identifier': 'ar.husary'},
-    {'name': 'محمد صديق المنشاوي', 'identifier': 'ar.minshawi'},
-    {'name': 'عبد الباسط (مرتل)', 'identifier': 'ar.abdulbasitmurattal'},
-    {'name': 'أحمد بن علي العجمي', 'identifier': 'ar.ajamy'},
-    {'name': 'أبو بكر الشاطري', 'identifier': 'ar.shatri'},
-    {'name': 'ياسر الدوسري', 'identifier': 'ar.dosari'},
-    {'name': 'سعد الغامدي', 'identifier': 'ar.ghamadi'},
-  ];
+  List<Map<String, String>> _recitersFrom(ContentState content) {
+    final list = <Map<String, String>>[];
+    final seen = <String>{};
+    for (final r in content.reciters) {
+      final name = (r['name'] ?? '').trim();
+      final id = (r['id'] ?? '').trim();
+      if (name.isEmpty) continue;
+      final safeId = id.isEmpty ? 'reciter_${list.length}' : id;
+      if (!seen.add(safeId)) continue;
+      list.add({
+        'id': safeId,
+        'name': name,
+        'audioUrl': (r['audioUrl'] ?? '').trim(),
+      });
+    }
+    if (list.isNotEmpty) return list;
+    return RecitersData.reciters
+        .map((r) => {
+              'id': r.id,
+              'name': r.name,
+              'audioUrl': (r.audioUrl ?? '').trim(),
+            })
+        .toList();
+  }
+
+  Map<String, String> _selectedReciter(List<Map<String, String>> reciters) {
+    for (final r in reciters) {
+      if (r['id'] == _selectedReciterId) return r;
+    }
+    _selectedReciterId = reciters.first['id']!;
+    return reciters.first;
+  }
 
   final List<Map<String, String>> _availableTafsirs = [
     {'name': 'التفسير الميسر (أوفلاين)', 'id': 'ar.muyassar'},
@@ -47,6 +71,14 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   @override
   void initState() {
     super.initState();
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _isPlaying = false;
+          _currentPlayingAyah = -1;
+        });
+      }
+    });
     _loadSurahs();
   }
 
@@ -97,14 +129,25 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     try {
       final ayahNo =
           (_ayahs[ayahIndex]['numberInSurah'] as int?) ?? (ayahIndex + 1);
-      final assetPath =
-          OfflineQuranService.audioAssetFor(_currentSurah, ayahNo);
-      if (assetPath == null) {
+      final reciters = _recitersFrom(ref.read(contentProvider));
+      final reciter = _selectedReciter(reciters);
+      final rid = reciter['id']!;
+      final assetPath = ReciterAudio.assetPath(rid, _currentSurah, ayahNo);
+      final audioUrl = ReciterAudio.resolveAudioUrl(
+        reciter['audioUrl'],
+        surahNumber: _currentSurah,
+        ayahNumber: ayahNo,
+      );
+      final hasRemote = audioUrl != null &&
+          audioUrl.isNotEmpty &&
+          (ReciterAudio.isRemoteTemplate(reciter['audioUrl']) ||
+              audioUrl.startsWith('audio/'));
+      if (assetPath == null && !hasRemote) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'التلاوة الصوتية المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). النص والتفسير متاحان لكل القرآن بدون إنترنت.',
+                'تلاوة هذا القارئ المحفوظة أوفلاين متاحة لسور مختارة (الفاتحة وقصار السور). اختر سورة من هذه السور أو أضف رابط صوت للقارئ من لوحة التحكم.',
                 style: AppText.amiri(),
               ),
               backgroundColor: AppColors.accent,
@@ -119,26 +162,25 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         setState(() => _isPlaying = false);
       } else {
         await _audioPlayer.stop();
-        await _audioPlayer.play(AssetSource(assetPath));
+        if (assetPath != null) {
+          await _audioPlayer.play(AssetSource(assetPath));
+        } else if (audioUrl!.startsWith('http')) {
+          await _audioPlayer.play(UrlSource(audioUrl));
+        } else {
+          await _audioPlayer.play(
+            AssetSource(audioUrl.replaceFirst('assets/', '')),
+          );
+        }
         setState(() {
           _isPlaying = true;
           _currentPlayingAyah = ayahIndex;
-        });
-
-        _audioPlayer.onPlayerComplete.listen((_) {
-          if (mounted) {
-            setState(() {
-              _isPlaying = false;
-              _currentPlayingAyah = -1;
-            });
-          }
         });
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('تعذر تشغيل التلاوة المحفوظة',
+              content: Text('تعذر تشغيل التلاوة',
                   style: AppText.amiri()),
               backgroundColor: Colors.red),
         );
@@ -175,7 +217,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 width: 50,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: AppColors.border,
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
@@ -205,7 +247,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(12),
                 border:
                     Border.all(color: AppColors.accent.withOpacity(0.3)),
@@ -213,7 +255,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
               child: Text(
                 tafsir,
                 style: AppText.amiri(
-                    fontSize: 16, color: Colors.white, height: 2),
+                    fontSize: 16, color: AppColors.text, height: 2),
                 textAlign: TextAlign.right,
               ),
             ),
@@ -255,7 +297,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                     width: 50,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: AppColors.border,
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
@@ -305,7 +347,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.amiri(
                               fontSize: 18,
-                              color: Colors.white,
+                              color: AppColors.text,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal),
@@ -315,7 +357,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.amiri(
-                              fontSize: 12, color: Colors.white54),
+                              fontSize: 12, color: AppColors.muted),
                         ),
                         trailing: isSelected
                             ? Icon(Icons.check, color: AppColors.accent)
@@ -337,6 +379,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   }
 
   void _showReciterSelector() {
+    final reciters = _recitersFrom(ref.read(contentProvider));
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface,
@@ -359,7 +402,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                     width: 50,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: AppColors.border,
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
@@ -372,10 +415,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                 const SizedBox(height: 16),
                 Expanded(
                   child: ListView.builder(
-                    itemCount: _reciters.length,
+                    itemCount: reciters.length,
                     itemBuilder: (context, index) {
-                      final reciter = _reciters[index];
-                      final isSelected = reciter['name'] == _selectedReciter;
+                      final reciter = reciters[index];
+                      final isSelected = reciter['id'] == _selectedReciterId;
                       return ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isSelected
@@ -392,7 +435,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.amiri(
                               fontSize: 16,
-                              color: Colors.white,
+                              color: AppColors.text,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal),
@@ -402,11 +445,11 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                             : null,
                         onTap: () {
                           setState(() {
-                            _selectedReciter = reciter['name']!;
+                            _selectedReciterId = reciter['id']!;
                             _isPlaying = false;
                             _currentPlayingAyah = -1;
                           });
-                          _loadAyahsAndTafsir(_currentSurah);
+                          _audioPlayer.stop();
                           Navigator.pop(context);
                         },
                       );
@@ -472,7 +515,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                       Icon(Icons.check, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Text(tafsir['name']!,
-                        style: AppText.amiri(color: Colors.white)),
+                        style: AppText.amiri(color: AppColors.text)),
                   ],
                 ),
               );
@@ -608,7 +651,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
               color: isPlaying
@@ -659,11 +702,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             const SizedBox(height: 16),
             Text(
               ayahText,
-              style: TextStyle(
-                fontFamily: 'Amiri',
+              style: AppText.amiri(
                 fontSize: _fontSize,
                 height: 2.3,
-                color: AppColors.appBar,
+                color: AppColors.text,
               ),
               textAlign: TextAlign.right,
             ),
@@ -677,7 +719,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                   'اضغط لعرض التفسير',
                   style: AppText.amiri(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: AppColors.muted,
                       fontStyle: FontStyle.italic),
                 ),
               ],

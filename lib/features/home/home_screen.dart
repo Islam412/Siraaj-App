@@ -820,7 +820,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.2.0',
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.2.1',
                       style: AppText.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),

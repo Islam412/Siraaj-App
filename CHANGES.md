@@ -1,5 +1,35 @@
 # CHANGES — Siraaj App
 
+## 2026-12-28 — تحديث 2.2.1+14 (تلاوات مستقلة لكل قارئ + قبلة حية + إصلاح تباين الوضع الفاتح)
+
+### 1) تلاوات القرآن: كل قارئ له صوته الخاص (لا مزيد من الصوت الواحد للجميع)
+- إضافة `lib/features/quran/data/reciter_audio.dart`: تحديد 19 قارئاً، السور القصيرة المضمّنة (1، 103، 108، 109، 110، 112، 113، 114)، مسار كل آية `<reciterId>_<SSS><AAA>.mp3`، وقائمة مسارات الآيات للسورة، ودعم قوالب `audioUrl` من لوحة التحكم (`{surah}`, `{ayah}`, `{surahPlain}`, `{ayahPlain}` أو رابط مجلد).
+- تنزيل وضغط 703 ملفات MP3 (19 قارئاً × 37 آية، 32kbps أحادي 22050Hz) في `assets/audio/reciters/` (~15MB) من تسجيلات everyayah المختلفة لكل قارئ، وإضافتها إلى `pubspec.yaml` (ترقية `ar.minshawi` من مجلد `Minshawy_Murattal_128kbps` عند نقص بعض الآيات في المصدر القديم).
+- إعادة بناء `lib/features/quran_recitation/screens/recitation_screen.dart`: قائمة السور الـ114 كاملة من `OfflineQuranService.surahList()`، اختيار القارئ، تشغيل تسلسلي لآيات السورة من ملفات القارئ المختار فقط، إيقاف/متابعة، إعادة، تكرار السورة، الآية السابقة/التالية، وتشغيل صوتي لأي سورة عبر `audioUrl` من لوحة التحكم عند عدم توفر ملفات محلية.
+- تحديث `lib/features/quran_reader/screens/quran_reader_screen.dart`: تشغيل الآية من ملفات القارئ المختار (وليس العفاسي للجميع)، وقراءة قائمة القراء من `contentProvider` مع الاحتفاظ بقائمة `RecitersData` كاحتياط.
+- إصلاح `ReciterAudio.safeId` للحفاظ على النقطة في معرفات القراء (`ar.alafasy`) وإصلاح `ayahAssetPaths` عند `fromAyah > ayahCount`.
+- إضافة `test/reciter_audio_test.dart`: التحقق من 19 قارئاً × 8 سور، اختلاف محتوى الملفات بين القراء، صحة المسارات والقوالب، ووجود 703 ملفات على القرص فعلاً.
+
+### 2) القبلة: العقرب يتحرك مع اتجاه القبلة
+- `lib/features/qibla/screens/qibla_screen.dart`: ربط بوصلة الجهاز (`flutter_compass` + احتياطي مغناطيسي) وبث اتجاه الويب `deviceorientation` (conditional imports في `lib/features/qibla/services/heading_stream*.dart`)، مع **سحب البوصلة** أو **Slider 0–359°** لتدويرها يدوياً على الكمبيوتر/المتصفح وزر «تلقائي» للعودة للحساس.
+- رسم عقرب سهمي واضح من المركز إلى علامة الكعبة الذهبية، ويتحول للأخضر مع نص «أنت تواجه القبلة الآن» عند المحاذاة (فرق ≤ 5°)، مع تدوير انسيابي بأقصر مسار زاوي.
+- إضافة دوال زوايا قابلة للاختبار في `QiblaService`: `normalizeDegrees`, `angleDifference`, `relativeQiblaAngle`, `isFacingQibla` واستخدامها في الشاشة والرسام، مع اختبارات عبور 0/360 في `test/qibla_prayer_test.dart`.
+
+### 3) إصلاح النصوص غير المرئية في الوضع الفاتح (الافتراضي)
+- استبدال الألوان البيضاء الثابتة (`Colors.white`/`white70`/`white54`) التي كانت تظهر على خلفيات فاتحة بألوان متكيفة `AppColors.text/muted/surface/surfaceAlt/border` في: فضائل السور، التفسير، المسبحة، الراديو، أسماء الله الحسنى، الزكاة، التقويم، القصص وتفاصيل القصة، الأدعية، المحاسبة، الحفظ، التسميع الذكي، تتبع الورد (بما فيه تدرج البطاقات غير المحددة)، التجويد، الفيديوهات، البودكاست، الاستماع للقرآن، قارئ القرآن، القبلة، وشاشة القرآن.
+- الحفاظ على الأبيض فقط على الخلفيات الداكنة/الملونة (الـ AppBar، التدرجات، الشارات، الحوارات الداكنة).
+
+### الاختبارات والبناء
+- `flutter analyze`: 0 errors / 0 warnings (~455 info/deprecation قديمة).
+- `flutter test`: **33/33** اختباراً ناجحاً.
+- `flutter build web --release` (`version.json` = 2.2.1 / 14) و`flutter build apk --release` (حوالي 97MB).
+- المخرجات:
+  - `releases/Siraaj-2.2.1+14-android-release.apk` — SHA-256: `e03f24bdba76213e4644234449160bdf13af4fa35e4e740458d09c676e18bb07`.
+  - `releases/Siraaj-2.2.1+14-web.zip` — SHA-256: `e13316397f909f7b372c73f079edaeba11498d1ad9c9fd3481c572fa1ca77d87`.
+  - `releases/Siraaj-2.2.1+14-source.zip` — SHA-256 في `releases/README.md`.
+  - `/home/islam/Desktop/Siraaj-2.2.1+14-android-release.apk`.
+  - حُذفت نسخ `2.2.0+13` القديمة من `releases/` ومن سطح المكتب.
+
 ## 2026-12-28 — تحديث 2.2.0+13 (تخصيص واجهة كامل + كل المحتوى من لوحة التحكم + أصوات الأذان والعدّ)
 
 ### نظام مظهر ديناميكي كامل (ألوان/شكل/أسلوب/خطوط)

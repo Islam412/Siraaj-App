@@ -333,7 +333,7 @@ class _TajweedScreenState extends State<TajweedScreen>
           children: [
             TextSpan(
               text: text,
-              style: AppText.amiri(fontSize: 16, color: Colors.white),
+              style: AppText.amiri(fontSize: 16, color: AppColors.text),
             ),
           ],
         ),
