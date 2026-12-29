@@ -7,11 +7,11 @@
 كل ملفات الإصدار الثلاثة مرفوعة كمرفقات على GitHub Release:
 
 - **صفحة الإصدار:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.3.0%2B15>
-- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-android-release.apk>
-- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-web.zip>
-- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-source.zip>
+- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.3.0.15-android-release.apk>
+- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.3.0.15-web.zip>
+- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.3.0.15-source.zip>
 
-> الملفات الثنائية الكبيرة (APK/ZIP) تُستضاف في GitHub Releases وليست داخل شجرة git، لأن حد الملف الواحد في المستودع هو 100MB (وحجم APK حوالي 101MB). قيم SHA-256 في الجدول أدناه مطابقة تماماً لبصمات `digest` التي يعرضها GitHub للمرفقات المرفوعة.
+> الملفات الثنائية الكبيرة (APK/ZIP) تُستضاف في GitHub Releases وليست داخل شجرة git، لأن حد الملف الواحد في المستودع هو 100MB (وحجم APK حوالي 99MB). قيم SHA-256 في الجدول أدناه مطابقة تماماً لبصمات `digest` التي يعرضها GitHub للمرفقات المرفوعة.
 
 ## الملفات
 
