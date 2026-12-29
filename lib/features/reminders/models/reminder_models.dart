@@ -40,9 +40,33 @@ class ReminderSound {
     ),
     ReminderSound(
       id: 'salawat_voice',
-      label: 'صوت الصلاة على النبي ﷺ',
+      label: 'الصلاة على النبي ﷺ (الصوت الأصلي)',
       asset: 'assets/audio/adhan/salawat_muhammad.mp3',
       androidRaw: 'salawat_muhammad',
+    ),
+    ReminderSound(
+      id: 'salawat_soft',
+      label: 'الصلاة على النبي ﷺ (ناعم)',
+      asset: 'assets/audio/adhan/salawat_soft.mp3',
+      androidRaw: 'salawat_soft',
+    ),
+    ReminderSound(
+      id: 'salawat_warm',
+      label: 'الصلاة على النبي ﷺ (دافئ)',
+      asset: 'assets/audio/adhan/salawat_warm.mp3',
+      androidRaw: 'salawat_warm',
+    ),
+    ReminderSound(
+      id: 'salawat_echo',
+      label: 'الصلاة على النبي ﷺ (بصدى)',
+      asset: 'assets/audio/adhan/salawat_echo.mp3',
+      androidRaw: 'salawat_echo',
+    ),
+    ReminderSound(
+      id: 'salawat_slow',
+      label: 'الصلاة على النبي ﷺ (ترتيل هادئ)',
+      asset: 'assets/audio/adhan/salawat_slow.mp3',
+      androidRaw: 'salawat_slow',
     ),
     ReminderSound(
       id: 'adhan',
@@ -67,6 +91,30 @@ class ReminderSound {
       label: 'أذان واضح',
       asset: 'assets/audio/adhan/adhan_clear.mp3',
       androidRaw: 'adhan_clear',
+    ),
+    ReminderSound(
+      id: 'adhan_fajr',
+      label: 'أذان الفجر (بخشوع)',
+      asset: 'assets/audio/adhan/adhan_fajr.mp3',
+      androidRaw: 'adhan_fajr',
+    ),
+    ReminderSound(
+      id: 'adhan_warm',
+      label: 'أذان دافئ',
+      asset: 'assets/audio/adhan/adhan_warm.mp3',
+      androidRaw: 'adhan_warm',
+    ),
+    ReminderSound(
+      id: 'adhan_echo',
+      label: 'أذان بصدى المسجد',
+      asset: 'assets/audio/adhan/adhan_echo.mp3',
+      androidRaw: 'adhan_echo',
+    ),
+    ReminderSound(
+      id: 'adhan_soft',
+      label: 'أذان هادئ للنوم',
+      asset: 'assets/audio/adhan/adhan_soft.mp3',
+      androidRaw: 'adhan_soft',
     ),
     ReminderSound(
       id: 'tick_soft',
@@ -111,11 +159,31 @@ class ReminderSound {
     'adhan_short',
     'adhan_calm',
     'adhan_clear',
-    'salawat_voice',
+    'adhan_fajr',
+    'adhan_warm',
+    'adhan_echo',
+    'adhan_soft',
   ];
+
+  static const List<String> salawatIds = [
+    'salawat_voice',
+    'salawat_soft',
+    'salawat_warm',
+    'salawat_echo',
+    'salawat_slow',
+  ];
+
+  static const String salawatPresetId = 'preset_salawat';
+  static const String salawatPresetText =
+      'اللهم صل وسلم على نبينا محمد ﷺ';
 
   static List<ReminderSound> get adhanSounds =>
       all.where((s) => adhanIds.contains(s.id)).toList();
+
+  static List<ReminderSound> get salawatSounds =>
+      all.where((s) => salawatIds.contains(s.id)).toList();
+
+  static bool isSalawatSound(String? id) => salawatIds.contains(id);
 
   static ReminderSound byId(String? id) {
     for (final sound in all) {

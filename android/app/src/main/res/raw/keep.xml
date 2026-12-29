@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep all bundled notification sounds when release resource shrinking runs.
+     The app references these raw resources by name at runtime for
+     RawResourceAndroidNotificationSound, so static resource analysis would
+     otherwise strip them from the release APK. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/adhan, @raw/adhan_calm, @raw/adhan_clear, @raw/adhan_echo, @raw/adhan_fajr, @raw/adhan_short, @raw/adhan_soft, @raw/adhan_warm, @raw/chime_calm, @raw/chime_golden, @raw/chime_soft, @raw/chime_warm, @raw/salawat_echo, @raw/salawat_muhammad, @raw/salawat_slow, @raw/salawat_soft, @raw/salawat_warm, @raw/tick_bell, @raw/tick_click, @raw/tick_deep, @raw/tick_drop, @raw/tick_soft, @raw/tick_wood" />

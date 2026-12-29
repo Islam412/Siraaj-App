@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -214,6 +215,33 @@ class NotificationService {
     );
   }
 
+  final AudioPlayer _inAppPlayer = AudioPlayer();
+  bool _inAppPlayerConfigured = false;
+
+  /// Plays a bundled reminder sound in-app (web/desktop engine and fallback).
+  Future<void> playInAppSound(String soundId) async {
+    final sound = ReminderSound.byId(soundId);
+    if (sound.asset.isEmpty) return;
+    try {
+      if (!_inAppPlayerConfigured) {
+        _inAppPlayerConfigured = true;
+        await _inAppPlayer.setReleaseMode(ReleaseMode.stop);
+      }
+      await _inAppPlayer.stop();
+      await _inAppPlayer.play(
+        AssetSource(sound.asset.replaceFirst('assets/', '')),
+      );
+    } catch (e) {
+      debugPrint('playInAppSound failed: $e');
+    }
+  }
+
+  bool _isSalawatReminder(CustomReminder reminder) {
+    if (ReminderSound.isSalawatSound(reminder.soundId)) return true;
+    if (reminder.id == ReminderSound.salawatPresetId) return true;
+    return reminder.text.contains('صل') || reminder.text.contains('صلى');
+  }
+
   /// Cancels previously scheduled reminder notifications and schedules the
   /// current Adhan + custom reminder configuration.
   Future<void> reschedule({
@@ -233,6 +261,8 @@ class NotificationService {
         await _plugin.cancelAll();
       }
 
+      final now = DateTime.now();
+      final pending = <_PendingReminder>[];
       final usedSounds = <String>{};
 
       if (settings.adhanEnabled &&
@@ -240,9 +270,6 @@ class NotificationService {
           settings.enabledPrayers.isNotEmpty) {
         final adhanSound = ReminderSound.byId(settings.adhanSoundId);
         usedSounds.add(adhanSound.id);
-        await _ensureAndroidChannel(adhanSound);
-        final details = _detailsFor(adhanSound);
-        final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
         const prayerKeys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
@@ -267,51 +294,86 @@ class NotificationService {
             if (!settings.enabledPrayers.contains(key)) continue;
             final time = times[key];
             if (time == null || !time.isAfter(now)) continue;
-            final tzTime = tz.TZDateTime(
-              tz.local,
-              time.year,
-              time.month,
-              time.day,
-              time.hour,
-              time.minute,
-              0,
-            );
-            if (!tzTime.isAfter(tz.TZDateTime.now(tz.local))) continue;
             final nameAr = kPrayerArabicNames[key] ?? key;
-            await _plugin.zonedSchedule(
-              id: 1000 + dayOffset * 10 + i,
-              title: 'حان وقت صلاة $nameAr',
-              body: 'حيّ على الصلاة، حيّ على الفلاح — تقبّل الله منك.',
-              scheduledDate: tzTime,
-              notificationDetails: details,
-              androidScheduleMode: _scheduleMode,
-              payload: 'adhan:$key',
+            pending.add(
+              _PendingReminder(
+                id: 1000 + dayOffset * 10 + i,
+                when: time,
+                title: 'حان وقت صلاة $nameAr',
+                body: 'حيّ على الصلاة، حيّ على الفلاح — تقبّل الله منك.',
+                sound: adhanSound,
+                payload: 'adhan:$key',
+              ),
             );
           }
         }
       }
 
-      for (final reminder in settings.customReminders) {
+      // Schedule upcoming repetitions of each custom reminder (including the
+      // Salawat reminder) explicitly so each fires with its selected sound.
+      final horizon = now.add(const Duration(days: 7));
+      for (var idx = 0; idx < settings.customReminders.length; idx++) {
+        final reminder = settings.customReminders[idx];
         if (!reminder.enabled || reminder.text.trim().isEmpty) continue;
         final sound = ReminderSound.byId(reminder.soundId);
         usedSounds.add(sound.id);
-        await _ensureAndroidChannel(sound);
         final minutes = reminder.intervalMinutes.clamp(1, 1440);
-        await _plugin.periodicallyShowWithDuration(
-          id: customNotificationId(reminder.id),
-          title: reminder.text.contains('صل') ||
-                  reminder.text.contains('صلى')
-              ? 'تذكير بالصلاة على النبي ﷺ'
-              : 'تذكير بذكر',
-          body: reminder.text,
-          repeatDurationInterval: Duration(minutes: minutes),
-          notificationDetails: _detailsFor(sound),
+        final salawat = _isSalawatReminder(reminder);
+        final baseId = 20000 + idx * 300;
+        var when = now.add(Duration(minutes: minutes));
+        var count = 0;
+        while (when.isBefore(horizon) && count < 300) {
+          pending.add(
+            _PendingReminder(
+              id: baseId + count,
+              when: when,
+              title: salawat ? 'الصلاة على النبي ﷺ' : 'تذكير بذكر',
+              body: reminder.text,
+              sound: sound,
+              payload: 'custom:${reminder.id}',
+            ),
+          );
+          when = when.add(Duration(minutes: minutes));
+          count++;
+        }
+      }
+
+      pending.sort((a, b) => a.when.compareTo(b.when));
+      final isApple = defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS;
+      // iOS/macOS keep at most 64 pending notifications; Android allows more.
+      final limit = isApple ? 60 : 400;
+      final toSchedule =
+          pending.length > limit ? pending.sublist(0, limit) : pending;
+
+      for (final soundId in usedSounds) {
+        await _ensureAndroidChannel(ReminderSound.byId(soundId));
+      }
+
+      for (final item in toSchedule) {
+        final tzTime = tz.TZDateTime(
+          tz.local,
+          item.when.year,
+          item.when.month,
+          item.when.day,
+          item.when.hour,
+          item.when.minute,
+          0,
+        );
+        if (!tzTime.isAfter(tz.TZDateTime.now(tz.local))) continue;
+        await _plugin.zonedSchedule(
+          id: item.id,
+          title: item.title,
+          body: item.body,
+          scheduledDate: tzTime,
+          notificationDetails: _detailsFor(item.sound),
           androidScheduleMode: _scheduleMode,
-          payload: 'custom:${reminder.id}',
+          payload: item.payload,
         );
       }
 
-      debugPrint('Reminders scheduled (${usedSounds.length} sounds).');
+      debugPrint('Reminders scheduled: ${toSchedule.length} notifications '
+          '(${usedSounds.length} sounds).');
     } catch (e) {
       _lastError = '$e';
       debugPrint('reschedule reminders failed: $e');
@@ -383,4 +445,22 @@ class NotificationService {
     }
     return 2000 + (hash % 8000);
   }
+}
+
+class _PendingReminder {
+  final int id;
+  final DateTime when;
+  final String title;
+  final String body;
+  final ReminderSound sound;
+  final String payload;
+
+  const _PendingReminder({
+    required this.id,
+    required this.when,
+    required this.title,
+    required this.body,
+    required this.sound,
+    required this.payload,
+  });
 }

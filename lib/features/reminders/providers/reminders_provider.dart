@@ -21,6 +21,7 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
       'siraaj_reminders_enabled_prayers_v1';
   static const String _customKey = 'siraaj_reminders_custom_v1';
   static const String _seededKey = 'siraaj_reminders_seeded_v1';
+  static const String _servicesV2Key = 'siraaj_reminders_services_v2';
 
   Timer? _rescheduleDebounce;
   Timer? _inAppTimer;
@@ -33,7 +34,9 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final adhanEnabled = prefs.getBool(_adhanEnabledKey) ?? false;
+    // Adhan service is enabled by default on first install so prayer times
+    // at the selected location call automatically once permission is granted.
+    var adhanEnabled = prefs.getBool(_adhanEnabledKey) ?? true;
     final adhanSound = prefs.getString(_adhanSoundKey) ?? 'adhan';
     final rawPrayers = prefs.getStringList(_enabledPrayersKey);
     final enabledPrayers = (rawPrayers == null || rawPrayers.isEmpty)
@@ -42,23 +45,39 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
     var custom = decodeCustomReminders(prefs.getString(_customKey));
     final seeded = prefs.getBool(_seededKey) ?? false;
 
-    if (!seeded) {
-      // Friendly default: Salawat reminder ready to toggle on (disabled by
-      // default so the app never starts notifying unexpectedly).
-      if (!custom.any((r) => r.id == 'preset_salawat')) {
+    if (!seeded ||
+        !custom.any((r) => r.id == ReminderSound.salawatPresetId)) {
+      if (!custom.any((r) => r.id == ReminderSound.salawatPresetId)) {
         custom = [
           CustomReminder(
-            id: 'preset_salawat',
-            text: 'اللهم صل وسلم على نبينا محمد ﷺ',
+            id: ReminderSound.salawatPresetId,
+            text: ReminderSound.salawatPresetText,
             intervalMinutes: 60,
             soundId: 'salawat_voice',
-            enabled: false,
+            enabled: true,
             createdAt: DateTime.now().toIso8601String(),
           ),
           ...custom,
         ];
       }
       await prefs.setBool(_seededKey, true);
+    }
+
+    // 2.4.0+16: turn on the Adhan (Muezzin) and Salawat reminder services once
+    // after upgrading, so both services are active out of the box.
+    if (!(prefs.getBool(_servicesV2Key) ?? false)) {
+      adhanEnabled = true;
+      custom = custom
+          .map(
+            (r) => r.id == ReminderSound.salawatPresetId
+                ? r.copyWith(
+                    text: ReminderSound.salawatPresetText,
+                    enabled: true,
+                  )
+                : r,
+          )
+          .toList();
+      await prefs.setBool(_servicesV2Key, true);
     }
 
     if (_disposed) return;
@@ -70,6 +89,11 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
       customReminders: custom,
     );
     await _persist();
+    if (adhanEnabled || custom.any((r) => r.enabled)) {
+      unawaited(
+        NotificationService.instance.requestPermissions(exactAlarms: true),
+      );
+    }
     await _rescheduleNative();
     _configureInAppEngine();
   }
@@ -148,6 +172,74 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
   Future<void> setAdhanSound(String soundId) async {
     state = state.copyWith(adhanSoundId: soundId);
     await _saveAndApply();
+  }
+
+  CustomReminder? get _salawatReminder {
+    for (final r in state.customReminders) {
+      if (r.id == ReminderSound.salawatPresetId) return r;
+    }
+    return null;
+  }
+
+  Future<CustomReminder> _saveSalawatPreset({
+    bool? enabled,
+    int? intervalMinutes,
+    String? soundId,
+  }) async {
+    final current = _salawatReminder;
+    final next = current?.copyWith(
+          text: ReminderSound.salawatPresetText,
+          intervalMinutes: intervalMinutes?.clamp(1, 1440),
+          soundId: soundId == null
+              ? null
+              : (ReminderSound.isSalawatSound(soundId)
+                  ? soundId
+                  : ReminderSound.salawatIds.first),
+          enabled: enabled,
+        ) ??
+        CustomReminder(
+          id: ReminderSound.salawatPresetId,
+          text: ReminderSound.salawatPresetText,
+          intervalMinutes: intervalMinutes?.clamp(1, 1440) ?? 60,
+          soundId: soundId != null && ReminderSound.isSalawatSound(soundId)
+              ? soundId
+              : 'salawat_voice',
+          enabled: enabled ?? true,
+          createdAt: DateTime.now().toIso8601String(),
+        );
+    if (_disposed) return next;
+    final exists = state.customReminders.any(
+      (r) => r.id == ReminderSound.salawatPresetId,
+    );
+    final list = exists
+        ? state.customReminders
+            .map((r) => r.id == ReminderSound.salawatPresetId ? next : r)
+            .toList()
+        : [next, ...state.customReminders];
+    state = state.copyWith(customReminders: list);
+    _nextCustomDue[next.id] = DateTime.now()
+        .add(Duration(minutes: next.intervalMinutes));
+    await _saveAndApply();
+    return next;
+  }
+
+  Future<bool> setSalawatEnabled(bool enabled) async {
+    var granted = true;
+    if (enabled) {
+      granted = await NotificationService.instance
+          .requestPermissions(exactAlarms: true);
+    }
+    if (_disposed) return false;
+    await _saveSalawatPreset(enabled: enabled);
+    return granted;
+  }
+
+  Future<void> setSalawatInterval(int minutes) async {
+    await _saveSalawatPreset(intervalMinutes: minutes);
+  }
+
+  Future<void> setSalawatSound(String soundId) async {
+    await _saveSalawatPreset(soundId: soundId);
   }
 
   Future<void> togglePrayer(String prayerKey) async {
@@ -289,10 +381,15 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
       final due = _nextCustomDue[reminder.id] ??
           now.add(Duration(minutes: reminder.intervalMinutes));
       if (!now.isBefore(due)) {
+        final isSalawat = ReminderSound.isSalawatSound(reminder.soundId) ||
+            reminder.id == ReminderSound.salawatPresetId ||
+            reminder.text.contains('صل') ||
+            reminder.text.contains('صلى');
+        unawaited(
+          NotificationService.instance.playInAppSound(reminder.soundId),
+        );
         NotificationService.instance.showInApp(
-          title: reminder.text.contains('صل') || reminder.text.contains('صلى')
-              ? 'تذكير بالصلاة على النبي ﷺ'
-              : 'تذكير بذكر',
+          title: isSalawat ? 'الصلاة على النبي ﷺ' : 'تذكير بذكر',
           body: reminder.text,
         );
         _nextCustomDue[reminder.id] =
@@ -317,6 +414,9 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
           continue;
         }
         _lastAdhanShown[key] = time;
+        unawaited(
+          NotificationService.instance.playInAppSound(state.adhanSoundId),
+        );
         NotificationService.instance.showInApp(
           title: 'حان وقت صلاة ${kPrayerArabicNames[key] ?? key}',
           body: 'حيّ على الصلاة، حيّ على الفلاح — تقبّل الله منك.',

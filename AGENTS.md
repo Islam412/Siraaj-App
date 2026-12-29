@@ -1,6 +1,6 @@
 # AGENTS — Siraaj App (اقرأ هذا الملف أولاً قبل أي شيء)
 
-> **آخر تحديث:** 2026-12-29 · **الإصدار الحالي:** `2.3.0+15` · **الفرع:** `main`
+> **آخر تحديث:** 2026-12-29 · **الإصدار الحالي:** `2.4.0+16` · **الفرع:** `main`
 > **المشروع النشط:** `/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App`
 > **تنبيه:** مجلد `../Siraaj-App-backup` نسخة أرشيفية قديمة (`1.2.0+3`) للمرجع فقط — لا تعمل فيه.
 
@@ -26,11 +26,15 @@
   - Web يستخدم تلقائياً `origin` الحالي كعنوان مزامنة؛ Android/سطح المكتب يضبط العنوان من شاشة `/sync` (أو `--dart-define=SYNC_URL=...`).
   - `GET /api/health`، `GET /api/state` (يتطلب توكن؛ يخفي هاش/ملح المستخدمين الآخرين إلا لمن لديه `manage_users`)، `POST /api/bootstrap` (تهيئة أولى فقط)، `/api/login`، `/api/signup`، `/api/ops` (يتحقق من الصلاحيات: `manage_content`, `manage_users`, `manage_roles`, `manage_settings`, `manage_ui`).
   - التعديلات المحلية تُحفظ في طابور (`siraaj_sync_outbox_v1`) وتُرسل عند توفر الاتصال؛ يعمل التطبيق كاملاً لو الخادم غير مضبوط أو غير متاح.
-- **التذكيرات والأصوات** (`lib/features/reminders/` + `lib/core/notifications/notification_service.dart`):
-  - أذان الصلوات الخمس + الصلاة على النبي ﷺ + أذكار مخصصة بفترات متكررة.
-  - أصوات مضمّنة: `assets/audio/adhan/adhan_aaqib.mp3` (كامل) + 3 نسخ مشتقة `adhan_short` (مختصر) و`adhan_calm` (هادئ) و`adhan_clear` (واضح) + `salawat_muhammad.mp3`، و4 نغمات `chime_*` + 6 نقرات عدّ `tick_*` في `assets/audio/tones/`، ومنسوخة في `android/app/src/main/res/raw/` و`ios/Runner/` (مع `project.pbxproj`).
-  - يُختار صوت الأذان/التذكير من قائمة أصوات الأذان في شاشة التذكيرات، ويُختار صوت التكرار/العدّ ويُحفظ (`siraaj_counter_sound_v1`) في شاشتي المسبحة والأذكار.
-  - Android/iOS/macOS: جدولة إشعارات أصلية (`flutter_local_notifications 23.2.0` + `timezone` + `flutter_timezone`). Web/سطح المكتب: محرك مؤقت داخل التطبيق أثناء فتحه فقط.
+- **خدمة المؤذن (الأذان) وخدمة الصلاة على النبي ﷺ** (`lib/features/reminders/` + `lib/core/notifications/notification_service.dart`):
+  - **مفعّلتان افتراضياً** (مع مهاجرة `siraaj_reminders_services_v2` لتشغيلهما بعد التحديث)، والأذان يُحسب حسب موقع المستخدم/المدينة المختارة في `prayerProvider` (مع عرض الموقع في شاشة التذكيرات)، وتُعاد الجدولة تلقائياً عند تغيير الموقع/المواقيت أو عند العودة للتطبيق.
+  - **8 أصوات أذان** مضمّنة: `adhan` (الكامل عقيق)، `adhan_short` (مختصر)، `adhan_calm` (هادئ)، `adhan_clear` (واضح)، `adhan_fajr` (الفجر بخشوع)، `adhan_warm` (دافئ)، `adhan_echo` (بصدى المسجد)، `adhan_soft` (هادئ للنوم).
+  - **5 أصوات للصلاة على النبي ﷺ**: `salawat_voice` (الأصلي `salawat_muhammad.mp3`)، `salawat_soft` (ناعم)، `salawat_warm` (دافئ)، `salawat_echo` (بصدى)، `salawat_slow` (ترتيل هادئ). كلها في `assets/audio/adhan/` (~3.5MB إضافية) ومنسوخة في `android/app/src/main/res/raw/` و`ios/Runner/` مع `project.pbxproj`.
+  - بطاقة مستقلة «خدمة الصلاة على النبي ﷺ» في شاشة التذكيرات: تشغيل/إيقاف، التكرار (1 دقيقة–12 ساعة)، اختيار الصوت مع معاينة وتجربة التنبيه. وبطاقة «خدمة المؤذن (الأذان)»: اختيار الصلوات والصوت ومعاينة الموقع.
+  - 4 نغمات `chime_*` + 6 نقرات عدّ `tick_*` في `assets/audio/tones/`، ويُختار صوت التكرار/العدّ ويُحفظ (`siraaj_counter_sound_v1`).
+  - **حماية أصوات Android من تقليص الموارد:** `android/app/src/main/res/raw/keep.xml` يحتوي `tools:keep` لكل الأصوات الـ23، لأن `RawResourceAndroidNotificationSound` يشير إليها بالاسم وقت التشغيل؛ بدونه تُحذف من APK الإصدار ولا يعمل صوت الإشعار. اختبار `test/features_test.dart` يتحقق من التغطية.
+  - Android/iOS/macOS: جدولة إشعارات أصلية لكل موعد (`flutter_local_notifications 23.2.0` + `timezone` + `flutter_timezone`) بالصوت المختار (مع حد 60 إشعاراً قادماً على iOS/macOS و400 على Android). Web/سطح المكتب: محرك مؤقت داخل التطبيق أثناء فتحه **ويشغّل صوت الأذان/الذكر المختار محلياً** (`audioplayers`) مع تنبيه داخل التطبيق.
+  - كل الصور والأصوات المضمّنة محلية (لا `Image.network` ولا خطوط/أصوات من الإنترنت)، والمزامنة/المساعد البعيد اختياريان.
   - أذونات Android: `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `VIBRATE` + `ScheduledNotificationReceiver`/`ScheduledNotificationBootReceiver`، وأيقونة `ic_stat_siraaj`.
 - **تخصيص الواجهة لكل مستخدم بشكل مستقل + معاينة حية (2.3.0+15)** (`lib/core/ui/appearance_models.dart` + `appearance_providers.dart` + `lib/features/settings/screens/appearance_screen.dart` + `lib/features/settings/widgets/appearance_widgets.dart`):
   - لكل مستخدم تفضيلات منفصلة في SharedPreferences بمفتاح `siraaj_ui_prefs_v1_<userId>`: نمط الثيم (فاتح/داكن/النظام)، لوحة ألوان كاملة (10 لوحات)، لون التمييز (12 لوناً)، الخط (4 خطوط مضمّنة)، حجم الخط (0.8–1.5)، شكل الحواف (4 أنماط: rounded/soft/sharp/pill)، إطار الأيقونة، تقليل الحركة، ترتيب الأقسام، إخفاء أقسام معينة، **ألوان مخصصة كاملة** (`primaryColor`, `accentColor`, `backgroundColor`, `surfaceColor`, `fieldColor`, `textColor`)، **خط العناوين**، **أسلوب الحقول** (`filled/outlined/underline`)، و**نمط الخلفية** (`solid/gradient`).
@@ -40,7 +44,7 @@
   - **إعدادات المشرف العامة** `uiConfig` (`hiddenRoutes` + `iconOverrides` + إعدادات المظهر: `themeMode`, `paletteIndex`, `accentIndex`, `fontFamily`, `fontScale`, `cornerStyle`, `reducedMotion`, `iconFrameIndex`, `forceAppearance`, `primaryColor`, `accentColor`, `backgroundColor`, `surfaceColor`, `fieldColor`, `textColor`, `headingFontFamily`, `inputStyle`, `backgroundStyle`) تُدار من تبويب «الواجهة والأيقونات» في لوحة التحكم (صلاحية `manage_ui`) وتُزامن لكل الأجهزة. الإخفاء العام يتقدم على تفضيل المستخدم، و`followGlobalAppearance` (افتراضياً مفعّل) / `forceAppearance` يجعلان مظهر المشرف يسري على كل الأجهزة.
 - **لوحة التحكم الشاملة + دخول إلزامي:** `/dashboard` يطلب تسجيل دخول جديداً **في كل مرة** (حتى لو وُجدت جلسة محفوظة) لحساب المشرف العام أو أي حساب أنشأه المشرف بدور/صلاحيات مناسبة. تبويب «المحتوى» يدير الآن **23 قسماً** (إضافة/تعديل/حذف): الإعلانات، الأحاديث المضافة، الأذكار المضافة، الكتب، المحاضرات، البودكاست، الإذاعات، القصص، الفيديوهات، روابط التواصل، تصنيفات الأحاديث، مكتبة الأحاديث، تصنيفات الأذكار، مكتبة الأذكار، الأدعية، أسماء الله الحسنى، المحاسبة، الزكاة والصدقات، المدن والمواقيت، القراء، القراءات، كتب التفسير، خطط الختمة. كل الشاشات (الأحاديث، الأذكار، الأدعية، الأسماء، المحاسبة، الزكاة، الصلاة/القبلة للمدن، التسميع للقراء، التفسير، الورد وخطط الختمة) تقرأ المحتوى الديناميكي من `contentProvider`، وتُفتح الروابط الخارجية عبر `url_launcher` (مع بقاء التطبيق يعمل بدون إنترنت).
 - **مزامنة المحتوى لكل الأجهزة:** السيرفر يخزّن 20 مجموعة مكتبة (`books`, `lectures`, `podcasts`, `radio`, `stories`, `videos`, `contactLinks`, `hadithCategories`, `hadithLibrary`, `azkarCategories`, `azkarLibrary`, `duas`, `asmaAllah`, `muhasaba`, `zakat`, `cities`, `reciters`, `qiraat`, `tafsirBooks`, `khatamPlans`) ويقدّمها ضمن الحالة العامة (`/api/state` بدون توكن) لتصل إلى الأجهزة التي لم تسجّل الدخول أبداً؛ الكتابة تبقى محمية بـ `manage_content` وطابور أوفلاين. السيرفرات القديمة تُرقّى تلقائياً عند أول مزامنة لحساب يملك `manage_content`.
-- **الإصدار 2.3.0+15:** APK وWeb مبنيان فعلياً (Web مبني بـ `--no-web-resources-cdn` بدون أي CDN)؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما.
+- **الإصدار 2.4.0+16:** APK وWeb مبنيان فعلياً (Web مبني بـ `--no-web-resources-cdn` بدون أي CDN)؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما. إعدادات الإصدار محدثة لكل المنصات (Android/iOS/macOS/Windows/Linux/Web).
 - **تنظيف:** أُزيلت تحذيرات errors/warnings من `flutter analyze` (باقي ~455 info/deprecation قديمة). أُزيلت حزمة `google_fonts` نهائياً (كل الخطوط محلية عبر `AppText`). `flutter test`: 36 اختباراً ناجحاً.
 - **إصلاح تباين الوضع الفاتح (2.2.1+14):** استبدال النصوص/الخلفيات البيضاء الثابتة في الشاشات المتأثرة بـ `AppColors.text/muted/surface/surfaceAlt/border` (فضائل السور، التفسير، المسبحة، الراديو، أسماء الله، الزكاة، التقويم، القصص وتفاصيلها، الأدعية، المحاسبة، الحفظ والتسميع الذكي، تتبع الورد، التجويد، الفيديوهات، البودكاست، الاستماع والقارئ، القبلة، شاشة القرآن).
 
@@ -69,7 +73,7 @@
 - `lib/features/settings/screens/appearance_screen.dart`: تخصيص الواجهة لكل مستخدم.
 - `lib/features/sync/screens/sync_screen.dart`: حالة المزامنة وعنوان الخادم وتسجيل الدخول/إنشاء حساب/خروج.
 - `tools/sync_server.py`: خادم المزامنة + خدمة الويب. لا يستخدم أي مكتبات خارجية.
-- الأصول: `assets/icons/*`, `assets/images/app_banner.png`, `assets/images/developer.jpg`, `assets/fonts/*` (Amiri/NotoNaskhArabic/NotoSansArabic/DroidKufi), `assets/audio/adhan/*` (5 ملفات), `assets/audio/tones/*` (4 نغمات + 6 نقرات), `assets/audio/reciters/*` (703 ملفات MP3 لـ 19 قارئاً × 8 سور قصيرة), `assets/audio/surahs/*` و`assets/audio/quran/*` (تلاوات قديمة للفاتحة/قصار السور), `assets/quran/*`.
+- الأصول: `assets/icons/*`, `assets/images/app_banner.png`, `assets/images/developer.jpg`, `assets/fonts/*` (Amiri/NotoNaskhArabic/NotoSansArabic/DroidKufi), `assets/audio/adhan/*` (13 ملفاً: 8 أصوات أذان + 5 أصوات للصلاة على النبي ﷺ), `assets/audio/tones/*` (4 نغمات + 6 نقرات), `assets/audio/reciters/*` (703 ملفات MP3 لـ 19 قارئاً × 8 سور قصيرة), `assets/audio/surahs/*` و`assets/audio/quran/*` (تلاوات قديمة للفاتحة/قصار السور), `assets/quran/*`.
 - الواجهات متجاوبة عبر `lib/core/responsive/responsive.dart`.
 - الاختبارات: `test/auth_content_test.dart`, `test/features_test.dart` (تذكيرات/أوامر المساعد/تخصيص الواجهة/عميل المزامنة), `test/offline_test.dart`, `test/qibla_prayer_test.dart` (يشمل زوايا القبلة)، `test/reciter_audio_test.dart` (تعدد القراء و703 ملفات صوتية)، `test/widget_test.dart`.
 
@@ -108,9 +112,9 @@ flutter build web --release --no-web-resources-cdn   # -> build/web/ (كل ال�
 - **macOS/Windows/Linux desktop:** تحتاج أدوات كل نظام لبناء سطح المكتب؛ منطق سطح المكتب يستخدم إشعارات داخل التطبيق أثناء فتحه.
 
 ## 5. الإصدارات والنسخ
-- الإصدار الحالي: **`2.3.0+15`** (versionName `2.3.0` / versionCode `15`، `web/version.json` = 2.3.0 / 15).
-- `releases/` (التفاصيل والبصمات في `releases/README.md`): APK + Web ZIP + Source ZIP للإصدار `2.3.0+15`، مع حذف نسخ `2.2.1+14` القديمة.
-- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.3.0+15-android-release.apk`.
+- الإصدار الحالي: **`2.4.0+16`** (versionName `2.4.0` / versionCode `16`، `web/version.json` = 2.4.0 / 16).
+- `releases/` (التفاصيل والبصمات في `releases/README.md`): APK + Web ZIP + Source ZIP للإصدار `2.4.0+16`، مع حذف نسخ `2.3.0+15` القديمة.
+- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.4.0+16-android-release.apk`.
 - بعد أي إصدار جديد: احذف النسخ القديمة من `releases/` وسطح المكتب، وحدّث `releases/README.md` و`README.md` و`PLATFORMS.md` و`CHANGES.md` و`AGENTS.md`.
 
 ## 6. قرارات وقيود مهمة

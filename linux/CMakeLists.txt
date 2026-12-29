@@ -8,6 +8,7 @@ set(BINARY_NAME "siraaj")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 set(APPLICATION_ID "com.siraaj.app")
+set(APPLICATION_VERSION "2.4.0")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

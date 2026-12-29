@@ -1,5 +1,42 @@
 # CHANGES — Siraaj App
 
+## 2026-12-29 — تحديث 2.4.0+16 (خدمة المؤذن والأذان حسب الموقع + خدمة الصلاة على النبي ﷺ بأصوات متعددة + تشغيل الصوت فعلياً على كل المنصات)
+
+### 1) خدمة المؤذن (الأذان) تعمل فعلياً حسب موقع المستخدم
+- **تفعيل افتراضي مع مهاجرة:** `lib/features/reminders/providers/reminders_provider.dart`: خدمة الأذان مفعّلة افتراضياً، ومهاجرة `siraaj_reminders_services_v2` تُفعّل خدمتي الأذان والصلاة على النبي مرة واحدة بعد التحديث، مع طلب أذونات الإشعارات والمنبهات الدقيقة عند الحاجة.
+- **جدولة حسب الموقع/المدينة المختارة:** `lib/core/notifications/notification_service.dart`: يُعاد بناء جدول الأذان لأيام قادمة من `PrayerTimeService` حسب خط العرض/الطول والطريقة المختارة في `prayerProvider`، لكل صلاة مفعّلة (الفجر/الظهر/العصر/المغرب/العشاء)، مع إعادة الجدولة تلقائياً عند تغيير الموقع أو المواقيت أو عند العودة للتطبيق.
+- **عرض الموقع في الواجهة:** بطاقة «خدمة المؤذن (الأذان)» في `lib/features/reminders/screens/reminders_screen.dart` تعرض موقع الأذان الحالي (المدينة/الدولة أو GPS) وتوضح أن الاختيار يعتمد على مواقيت موقعك.
+
+### 2) خدمة الصلاة على النبي ﷺ بتذكير واضح وصوت مستقل
+- **بطاقة مستقلة:** تشغيل/إيقاف، التكرار (حتى 12 ساعة)، اختيار الصوت، معاينة، وتجربة التنبيه. النص: «اللهم صل وسلم على نبينا محمد ﷺ» وعنوان التنبيه «الصلاة على النبي ﷺ».
+- **تذكير متكرر حقيقي:** جدولة إشعارات أصلية لكل تكرار (حتى 60 إشعاراً قادماً على iOS/macOS و400 على Android) بصوت الصلاة على النبي المختار، ومحرك المؤقت داخل التطبيق على Web/سطح المكتب.
+- **أصوات متعددة للاثنين (كلها أوفلاين):**
+  - **8 أصوات أذان:** `adhan` (الكامل عقيق)، `adhan_short` (مختصر)، `adhan_calm` (هادئ)، `adhan_clear` (واضح)، `adhan_fajr` (الفجر بخشوع)، `adhan_warm` (دافئ)، `adhan_echo` (بصدى المسجد)، `adhan_soft` (هادئ للنوم).
+  - **5 أصوات للصلاة على النبي ﷺ:** `salawat_voice` (الأصلي)، `salawat_soft` (ناعم)، `salawat_warm` (دافئ)، `salawat_echo` (بصدى)، `salawat_slow` (ترتيل هادئ).
+  - المشتقات الجديدة مولّدة محلياً من الأصول المضمّنة CC0 بـ `ffmpeg`، وموجودة في `assets/audio/adhan/` و`android/app/src/main/res/raw/` و`ios/Runner/` مع تسجيلها في `ios/Runner.xcodeproj/project.pbxproj`.
+- **فصل قوائم الأصوات:** `ReminderSound.adhanSounds` (8) و`ReminderSound.salawatSounds` (5) منفصلتان تماماً في `lib/features/reminders/models/reminder_models.dart`.
+- **إصلاح جذري لاختفاء أصوات الإشعارات من APK الإصدار:** تقليص موارد Android (resource shrinking) كان يحذف ملفات `res/raw/*.mp3|wav` لأن التطبيق يشير إليها بالاسم وقت التشغيل، فلا يجدها `RawResourceAndroidNotificationSound`. أُضيف `android/app/src/main/res/raw/keep.xml` لحماية كل الأصوات الـ23 (8 أذان + 5 صلاة على النبي + 4 نغمات + 6 نقرات)، واختبار `test/features_test.dart` يتحقق من وجود الحماية لكل صوت. (تم التحقق من وجود الملفات داخل APK النهائي.)
+
+### 3) تشغيل الصوت فعلياً على كل المنصات
+- `NotificationService.playInAppSound`: تشغيل الصوت المختار محلياً عبر `audioplayers` على Web/سطح المكتب عند حلول وقت الأذان أو التذكير، مع تنبيه داخل التطبيق.
+- Android/iOS/macOS: قنوات إشعارات منفصلة لكل صوت (`RawResourceAndroidNotificationSound` على Android واسم الملف الصوتي على iOS/macOS) لضمان خروج الصوت المختار وليس نغمة النظام.
+- تدقيق الأوفلاين: كل الصور والأصوات والخطوط محلية (لا `Image.network` ولا مصادر من الإنترنت)، والراديو يفتح على قسم «أوفلاين» افتراضياً، وتتم إضافة الأصول الصوتية الجديدة تلقائياً لنسخة الويب المحلية.
+
+### 4) تحديث الإصدار لكل المنصات
+- Android `versionName 2.4.0 / versionCode 16`، iOS `MARKETING_VERSION 2.4.0 / build 16`، macOS `2.4.0 / 16`، Windows `2.4.0`، Linux `APPLICATION_VERSION 2.4.0`، Web `2.4.0 / 16`، و`web/version.json` محدث.
+
+### الاختبارات
+- تحديث `test/features_test.dart`: التحقق من 8 أصوات أذان و5 أصوات صلاة على النبي وفصلهما، ومن وجود كل ملفات الأصوات المضمّنة في `assets/` و`android/app/src/main/res/raw/` و`ios/Runner/`.
+- `flutter analyze`: 0 errors / 0 warnings؛ `flutter test`: **36/36** ناجحة.
+- `flutter build web --release --no-web-resources-cdn` (`version.json` = 2.4.0 / 16) و`flutter build apk --release`.
+- المخرجات:
+  - `releases/Siraaj-2.4.0+16-android-release.apk` — SHA-256: `46d50297f806b3a5a1086f6a7c744621ff424f7c0591a200fd8e3f9b6e001c8b` (الحجم: 114,387,638 بايت).
+  - `releases/Siraaj-2.4.0+16-web.zip` — SHA-256: `f8b2eb6fcb1fcfecf949c5f90c87b4720bc2ab55e589eec5252ea8820067765f`.
+  - `releases/Siraaj-2.4.0+16-source.zip` — SHA-256: `f98ebae1dd8805d1a5dd5e76d285dafd1dda6b77313035a7c7cde660b61cc468`.
+  - `/home/islam/Desktop/Siraaj-2.4.0+16-android-release.apk`.
+  - حُذفت نسخ `2.3.0+15` القديمة من `releases/` ومن سطح المكتب.
+  - **GitHub Release:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.4.0%2B16> — تُرفع المرفقات الثلاثة تباعاً مع التحقق من تطابق الأحجام وبصمات SHA-256.
+
 ## 2026-12-29 — تحديث 2.3.0+15 (تحكم كامل بالمظهر مع معاينة حية + تحرير المحتوى بالصلاحيات + مزامنة تفضيلات الحساب + إصلاح توقف التلاوة + أوفلاين كامل)
 
 ### 1) تخصيص المظهر الكامل مع معاينة حية (مستخدم + مشرف)

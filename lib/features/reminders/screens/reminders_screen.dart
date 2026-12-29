@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/notifications/notification_service.dart';
+import '../../../core/providers/prayer_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../models/reminder_models.dart';
 import '../providers/reminders_provider.dart';
@@ -170,6 +171,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   @override
   Widget build(BuildContext context) {
     final reminders = ref.watch(remindersProvider);
+    final prayer = ref.watch(prayerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
@@ -209,7 +211,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   children: [
                     _buildIntro(isDark),
                     const SizedBox(height: 14),
-                    _buildAdhanCard(reminders, isDark),
+                    _buildAdhanCard(reminders, isDark, prayer),
+                    const SizedBox(height: 14),
+                    _buildSalawatCard(reminders, isDark),
                     const SizedBox(height: 14),
                     _buildPresetsCard(reminders, isDark),
                     const SizedBox(height: 14),
@@ -347,10 +351,23 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     );
   }
 
-  Widget _buildAdhanCard(RemindersState reminders, bool isDark) {
+  Widget _buildAdhanCard(
+    RemindersState reminders,
+    bool isDark,
+    PrayerState prayer,
+  ) {
     final text = AppColors.text;
     final muted = AppColors.muted;
     final adhanSound = ReminderSound.byId(reminders.adhanSoundId);
+    final adhanSounds = List<ReminderSound>.from(ReminderSound.adhanSounds);
+    if (!adhanSounds.any((s) => s.id == adhanSound.id)) {
+      adhanSounds.insert(0, adhanSound);
+    }
+    final locationLabel = prayer.hasLocation
+        ? (prayer.city.trim().isNotEmpty
+            ? '${prayer.city}${prayer.country.trim().isEmpty ? '' : '، ${prayer.country}'}'
+            : 'موقعك الحالي (GPS)')
+        : 'لم يُحدد الموقع بعد — اختر مدينتك من شاشة الصلاة';
     return _card(
       isDark,
       child: Column(
@@ -359,10 +376,35 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           _sectionTitle(
             isDark,
             Icons.mosque_rounded,
-            'تنبيه الأذان',
-            subtitle: 'تنبيه عند دخول وقت الصلوات المختارة (بناءً على مواقيت موقعك).',
+            'خدمة المؤذن (الأذان)',
+            subtitle: 'يؤذّن تلقائياً عند دخول وقت الصلوات المختارة حسب موقعك المحدد.',
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.location_on_rounded,
+                    size: 18, color: AppColors.accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'موقع الأذان: $locationLabel',
+                    style: AppText.amiri(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeColor: AppColors.accent,
@@ -456,7 +498,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     style: AppText.amiri(fontSize: 15, color: text),
                     dropdownColor:
                         AppColors.surface,
-                    items: ReminderSound.adhanSounds
+                    items: adhanSounds
                         .map(
                           (sound) => DropdownMenuItem(
                             value: sound.id,
@@ -477,7 +519,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                       await ref
                           .read(remindersProvider.notifier)
                           .setAdhanSound(value);
-                      if (value != 'adhan' && value != 'salawat_voice' && mounted) {
+                      if (mounted) {
                         await _previewSound(value);
                       }
                     },
@@ -499,6 +541,186 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 color: muted,
                 height: 1.5,
               ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSalawatCard(RemindersState reminders, bool isDark) {
+    final text = AppColors.text;
+    final muted = AppColors.muted;
+    CustomReminder? preset;
+    for (final r in reminders.customReminders) {
+      if (r.id == ReminderSound.salawatPresetId) {
+        preset = r;
+        break;
+      }
+    }
+    final enabled = preset?.enabled ?? false;
+    final interval = preset?.intervalMinutes ?? 60;
+    final sound = ReminderSound.byId(preset?.soundId ?? 'salawat_voice');
+    final sounds = List<ReminderSound>.from(ReminderSound.salawatSounds);
+    if (!sounds.any((s) => s.id == sound.id)) {
+      sounds.insert(0, sound);
+    }
+    final displayInterval =
+        kIntervalOptions.contains(interval) ? interval : 60;
+    return _card(
+      isDark,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _sectionTitle(
+            isDark,
+            Icons.favorite_rounded,
+            'خدمة الصلاة على النبي ﷺ',
+            subtitle: 'تذكير متكرر بالصلاة على النبي محمد ﷺ: «صلّ على النبي محمد ﷺ».',
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeColor: AppColors.accent,
+            title: Text(
+              enabled
+                  ? 'الصلاة على النبي مفعّلة'
+                  : 'الصلاة على النبي متوقفة',
+              style: AppText.amiri(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: text,
+              ),
+            ),
+            subtitle: Text(
+              ReminderSound.salawatPresetText,
+              style: AppText.amiri(fontSize: 12.5, color: muted),
+            ),
+            value: enabled,
+            onChanged: (value) async {
+              final granted = await ref
+                  .read(remindersProvider.notifier)
+                  .setSalawatEnabled(value);
+              if (!value || granted || !mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'يرجى السماح بالإشعارات من إعدادات الجهاز ليصل تذكير الصلاة على النبي.',
+                    style: AppText.amiri(),
+                  ),
+                ),
+              );
+            },
+          ),
+          if (enabled) ...[
+            const Divider(),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    value: displayInterval,
+                    isExpanded: true,
+                    dropdownColor: AppColors.surface,
+                    style: AppText.amiri(fontSize: 14.5, color: text),
+                    decoration: InputDecoration(
+                      labelText: 'التكرار',
+                      labelStyle: AppText.amiri(fontSize: 13, color: muted),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    items: kIntervalOptions
+                        .map(
+                          (minutes) => DropdownMenuItem(
+                            value: minutes,
+                            child: Text(
+                              formatIntervalArabic(minutes),
+                              style: AppText.amiri(
+                                  fontSize: 14.5, color: text),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) async {
+                      if (value == null) return;
+                      await ref
+                          .read(remindersProvider.notifier)
+                          .setSalawatInterval(value);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'صوت التذكير',
+              style: AppText.amiri(
+                fontSize: 14.5,
+                fontWeight: FontWeight.bold,
+                color: text,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    value: sound.id,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    style: AppText.amiri(fontSize: 15, color: text),
+                    dropdownColor: AppColors.surface,
+                    items: sounds
+                        .map(
+                          (item) => DropdownMenuItem(
+                            value: item.id,
+                            child: Text(
+                              item.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.amiri(
+                                fontSize: 15,
+                                color: text,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) async {
+                      if (value == null) return;
+                      await ref
+                          .read(remindersProvider.notifier)
+                          .setSalawatSound(value);
+                      if (mounted) await _previewSound(value);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  tooltip: 'معاينة الصوت',
+                  onPressed: () => _previewSound(sound.id),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                ),
+                const SizedBox(width: 4),
+                IconButton.filledTonal(
+                  tooltip: 'تجربة التنبيه',
+                  onPressed: () => _testNotification(sound.id),
+                  icon: const Icon(Icons.notifications_active_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'كل أصوات الأذان والصلاة على النبي محفوظة داخل التطبيق وتعمل بدون إنترنت.',
+              style: AppText.amiri(fontSize: 12, color: muted, height: 1.5),
             ),
           ],
         ],

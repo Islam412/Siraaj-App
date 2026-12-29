@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart' show Color, ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
@@ -62,13 +63,69 @@ void main() {
 
       // Selectable adhan variants and counter/repetition sounds.
       final adhanIds = ReminderSound.adhanSounds.map((s) => s.id).toList();
-      expect(adhanIds, containsAll(['adhan', 'adhan_short', 'adhan_calm', 'adhan_clear']));
+      expect(
+        adhanIds,
+        containsAll([
+          'adhan',
+          'adhan_short',
+          'adhan_calm',
+          'adhan_clear',
+          'adhan_fajr',
+          'adhan_warm',
+          'adhan_echo',
+          'adhan_soft',
+        ]),
+      );
+      expect(adhanIds.length, 8);
+      final salawatIds = ReminderSound.salawatSounds.map((s) => s.id).toList();
+      expect(
+        salawatIds,
+        containsAll([
+          'salawat_voice',
+          'salawat_soft',
+          'salawat_warm',
+          'salawat_echo',
+          'salawat_slow',
+        ]),
+      );
+      expect(salawatIds.length, 5);
+      expect(ReminderSound.adhanIds.toSet().intersection(salawatIds.toSet()),
+          isEmpty);
       expect(ReminderSound.byId('adhan_short').androidRaw, 'adhan_short');
       expect(CounterSound.all.map((s) => s.id), contains('tick_wood'));
       expect(CounterSound.byId('tick_bell').asset,
           'assets/audio/tones/tick_bell.wav');
       expect(CounterSound.byId('unknown').id, CounterSound.all.first.id);
       expect(CounterSound.byId('none').asset, isEmpty);
+
+      // Every reminder sound (including all adhan & salawat variants) is
+      // bundled offline for Flutter assets, Android raw resources and iOS.
+      // The Android keep.xml must protect all raw sounds from release
+      // resource shrinking (they are referenced by name at runtime).
+      final keepXml = File('android/app/src/main/res/raw/keep.xml');
+      expect(keepXml.existsSync(), isTrue);
+      final keepContent = keepXml.readAsStringSync();
+      final bundled = ReminderSound.all.where((s) => s.asset.isNotEmpty);
+      for (final sound in bundled) {
+        expect(File(sound.asset).existsSync(), isTrue,
+            reason: 'Missing asset ${sound.asset}');
+        final raw = sound.androidRaw;
+        if (raw != null && raw.isNotEmpty) {
+          final ext = sound.asset.split('.').last;
+          expect(
+            File('android/app/src/main/res/raw/$raw.$ext').existsSync(),
+            isTrue,
+            reason: 'Missing Android raw $raw.$ext',
+          );
+          expect(keepContent, contains('@raw/$raw'));
+          final iosName = sound.asset.split('/').last;
+          expect(
+            File('ios/Runner/$iosName').existsSync(),
+            isTrue,
+            reason: 'Missing iOS bundle sound $iosName',
+          );
+        }
+      }
     });
   });
 

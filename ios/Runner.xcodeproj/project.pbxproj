@@ -31,6 +31,14 @@
 		A51AB0000000000000000013 /* tick_bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000013 /* tick_bell.wav */; };
 		A51AB0000000000000000014 /* tick_drop.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000014 /* tick_drop.wav */; };
 		A51AB0000000000000000015 /* tick_deep.wav in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000015 /* tick_deep.wav */; };
+		A51AB0000000000000000016 /* adhan_fajr.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000016 /* adhan_fajr.mp3 */; };
+		A51AB0000000000000000017 /* adhan_warm.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000017 /* adhan_warm.mp3 */; };
+		A51AB0000000000000000018 /* adhan_echo.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000018 /* adhan_echo.mp3 */; };
+		A51AB0000000000000000019 /* adhan_soft.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000019 /* adhan_soft.mp3 */; };
+		A51AB0000000000000000020 /* salawat_soft.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000020 /* salawat_soft.mp3 */; };
+		A51AB0000000000000000021 /* salawat_warm.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000021 /* salawat_warm.mp3 */; };
+		A51AB0000000000000000022 /* salawat_echo.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000022 /* salawat_echo.mp3 */; };
+		A51AB0000000000000000023 /* salawat_slow.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A51AA0000000000000000023 /* salawat_slow.mp3 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +97,14 @@
 		A51AA0000000000000000013 /* tick_bell.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_bell.wav"; sourceTree = "<group>"; };
 		A51AA0000000000000000014 /* tick_drop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_drop.wav"; sourceTree = "<group>"; };
 		A51AA0000000000000000015 /* tick_deep.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "tick_deep.wav"; sourceTree = "<group>"; };
+		A51AA0000000000000000016 /* adhan_fajr.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_fajr.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000017 /* adhan_warm.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_warm.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000018 /* adhan_echo.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_echo.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000019 /* adhan_soft.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "adhan_soft.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000020 /* salawat_soft.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "salawat_soft.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000021 /* salawat_warm.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "salawat_warm.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000022 /* salawat_echo.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "salawat_echo.mp3"; sourceTree = "<group>"; };
+		A51AA0000000000000000023 /* salawat_slow.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "salawat_slow.mp3"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -169,6 +185,14 @@
 				A51AA0000000000000000013 /* tick_bell.wav */,
 				A51AA0000000000000000014 /* tick_drop.wav */,
 				A51AA0000000000000000015 /* tick_deep.wav */,
+				A51AA0000000000000000016 /* adhan_fajr.mp3 */,
+				A51AA0000000000000000017 /* adhan_warm.mp3 */,
+				A51AA0000000000000000018 /* adhan_echo.mp3 */,
+				A51AA0000000000000000019 /* adhan_soft.mp3 */,
+				A51AA0000000000000000020 /* salawat_soft.mp3 */,
+				A51AA0000000000000000021 /* salawat_warm.mp3 */,
+				A51AA0000000000000000022 /* salawat_echo.mp3 */,
+				A51AA0000000000000000023 /* salawat_slow.mp3 */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -289,6 +313,14 @@
 				A51AB0000000000000000013 /* tick_bell.wav in Resources */,
 				A51AB0000000000000000014 /* tick_drop.wav in Resources */,
 				A51AB0000000000000000015 /* tick_deep.wav in Resources */,
+				A51AB0000000000000000016 /* adhan_fajr.mp3 in Resources */,
+				A51AB0000000000000000017 /* adhan_warm.mp3 in Resources */,
+				A51AB0000000000000000018 /* adhan_echo.mp3 in Resources */,
+				A51AB0000000000000000019 /* adhan_soft.mp3 in Resources */,
+				A51AB0000000000000000020 /* salawat_soft.mp3 in Resources */,
+				A51AB0000000000000000021 /* salawat_warm.mp3 in Resources */,
+				A51AB0000000000000000022 /* salawat_echo.mp3 in Resources */,
+				A51AB0000000000000000023 /* salawat_slow.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,6 +469,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				MARKETING_VERSION = 2.4.0;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -456,9 +489,9 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.siraaj.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -473,9 +506,9 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.siraaj.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -488,9 +521,9 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.siraaj.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -618,6 +651,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				MARKETING_VERSION = 2.4.0;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -640,6 +674,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				MARKETING_VERSION = 2.4.0;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
