@@ -28,6 +28,7 @@ migrate_working_dir/
 /build/
 coverage/
 releases/*.apk
+releases/*.zip
 *.apk
 
 # Symbolication related

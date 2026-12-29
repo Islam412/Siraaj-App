@@ -37,6 +37,8 @@
 ## المنصات
 الإصدار الحالي: **2.2.1+14** — كل المنصات تستخدم نفس الكود المشترك في `lib/`:
 
+**تحميل ملفات الإصدار من GitHub:** [GitHub Release v2.2.1+14](https://github.com/Islam412/Siraaj-App/releases/tag/v2.2.1%2B14) (APK + Web ZIP + Source ZIP)، وتفاصيل البصمات في [`releases/README.md`](releases/README.md).
+
 | المنصة | مجلد المصدر | مكان النسخة الجاهزة بعد البناء |
 |---|---|---|
 | Android | `android/` | `releases/Siraaj-2.2.1+14-android-release.apk` و`build/app/outputs/flutter-apk/app-release.apk` |

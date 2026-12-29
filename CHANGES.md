@@ -26,9 +26,10 @@
 - المخرجات:
   - `releases/Siraaj-2.2.1+14-android-release.apk` — SHA-256: `e03f24bdba76213e4644234449160bdf13af4fa35e4e740458d09c676e18bb07`.
   - `releases/Siraaj-2.2.1+14-web.zip` — SHA-256: `e13316397f909f7b372c73f079edaeba11498d1ad9c9fd3481c572fa1ca77d87`.
-  - `releases/Siraaj-2.2.1+14-source.zip` — SHA-256 في `releases/README.md`.
+  - `releases/Siraaj-2.2.1+14-source.zip` — SHA-256: `510f3007622c365b54ef3991da8fcda9f5f04b379328571d9bb77a4c853b1260`.
   - `/home/islam/Desktop/Siraaj-2.2.1+14-android-release.apk`.
   - حُذفت نسخ `2.2.0+13` القديمة من `releases/` ومن سطح المكتب.
+  - **GitHub Release:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.2.1%2B14> — تم رفع الملفات الثلاثة كمرفقات والتأكد من تطابق أحجامها وبصمات SHA-256 مع الملفات المحلية.
 
 ## 2026-12-28 — تحديث 2.2.0+13 (تخصيص واجهة كامل + كل المحتوى من لوحة التحكم + أصوات الأذان والعدّ)
 
