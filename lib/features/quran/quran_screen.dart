@@ -9,14 +9,13 @@ class QuranScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final width = Responsive.width(context);
     final compact = width < 600;
     final tileExtent = width < 380 ? 224.0 : (width < 600 ? 212.0 : 206.0);
     final spacing = width < 360 ? 10.0 : (compact ? 14.0 : 16.0);
     return Scaffold(
       backgroundColor:
-          isDark ? AppColors.background : AppColors.background,
+          AppColors.scaffoldColor,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(

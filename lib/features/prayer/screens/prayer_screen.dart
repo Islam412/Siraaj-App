@@ -73,7 +73,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   Widget build(BuildContext context) {
     final prayer = ref.watch(prayerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
+    final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
     final gold = AppColors.accent;
 
@@ -81,7 +81,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: const ResponsiveAppBarTitle(
@@ -169,9 +169,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
 
   Widget _buildLocationCard(PrayerState prayer, bool isDark) {
     final gold = AppColors.accent;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final hasCity = prayer.isManualLocation && prayer.city.isNotEmpty;
     final label = hasCity
         ? '${prayer.city}، ${prayer.country}'
@@ -255,7 +255,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               message,
               style: AppText.amiri(
                 fontSize: 12.5,
-                color: isDark ? Colors.white70 : AppColors.muted,
+                color: AppColors.muted,
                 height: 1.5,
               ),
             ),
@@ -331,9 +331,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   }
 
   Widget _buildPrayerTimesList(PrayerState prayer, bool isDark) {
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
 
     final prayers = [
@@ -460,9 +460,9 @@ class _CitySelectionDialogState extends ConsumerState<CitySelectionDialog> {
     final filteredCities =
         searchCityList(allCities, _searchController.text.trim());
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
 
     return Dialog(

@@ -97,8 +97,8 @@ class ContactScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final contactLinks = ref.watch(contentProvider).contactLinks;
     final items = contactLinks.map(_fromMap).toList();
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final card = isDark ? AppColors.surface : Colors.white;
+    final bg = AppColors.scaffoldColor;
+    final card = AppColors.surface;
     final textColor =
         isDark ? AppColors.text : AppColors.text;
     final muted = isDark ? AppColors.muted : AppColors.muted;
@@ -108,7 +108,7 @@ class ContactScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor:
             isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: const Text(

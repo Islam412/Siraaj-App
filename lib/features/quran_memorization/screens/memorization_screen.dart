@@ -200,10 +200,10 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         title: ResponsiveAppBarTitle(
           icon: Icons.mic,
           iconColor: AppColors.accent,
@@ -417,7 +417,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                           fontSize: 18, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),

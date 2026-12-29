@@ -24,15 +24,15 @@ class PermissionGate extends ConsumerWidget {
     if (allow?.call(auth) ?? auth.can(permission)) return child;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final bg = AppColors.scaffoldColor;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         title: Text(
           'غير مصرح',
           style: AppText.amiri(fontWeight: FontWeight.bold),
@@ -83,7 +83,7 @@ class PermissionGate extends ConsumerWidget {
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),

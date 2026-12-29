@@ -70,7 +70,9 @@ class AppText {
   }
 
   static TextTheme theme(TextTheme base) {
-    TextStyle? f(TextStyle? style) => style?.copyWith(fontFamily: fontFamily);
+    TextStyle? f(TextStyle? style) => style == null || style.fontFamily != null
+        ? style
+        : style.copyWith(fontFamily: fontFamily);
     return base.copyWith(
       displayLarge: f(base.displayLarge),
       displayMedium: f(base.displayMedium),

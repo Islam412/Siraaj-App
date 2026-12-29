@@ -43,9 +43,9 @@ Future<String?> showCounterSoundPicker(
   bool allowNone = true,
 }) async {
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  final surface = isDark ? AppColors.surface : Colors.white;
-  final text = isDark ? Colors.white : AppColors.text;
-  final muted = isDark ? Colors.white70 : AppColors.muted;
+  final surface = AppColors.surface;
+  final text = AppColors.text;
+  final muted = AppColors.muted;
   final options = CounterSound.all
       .where((s) => allowNone || s.id != 'none')
       .toList();

@@ -44,10 +44,10 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
     final diffContent = diff.isNotEmpty ? (diff.first['content'] ?? '') : '';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.volunteer_activism,

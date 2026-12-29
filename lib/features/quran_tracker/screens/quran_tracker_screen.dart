@@ -154,10 +154,10 @@ class _QuranTrackerScreenState extends ConsumerState<QuranTrackerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.menu_book,

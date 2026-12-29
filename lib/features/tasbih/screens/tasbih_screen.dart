@@ -552,10 +552,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final progress = _count / target;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         title: ResponsiveAppBarTitle(
           icon: Icons.touch_app_rounded,
           iconColor: AppColors.accent,

@@ -1,4 +1,4 @@
-# Siraaj — Releases (الإصدار 2.2.1+14)
+# Siraaj — Releases (الإصدار 2.3.0+15)
 
 هذا المجلد يحتوي كل ملفات الإصدار الجاهزة للتوزيع/التجربة.
 
@@ -6,10 +6,10 @@
 
 كل ملفات الإصدار الثلاثة مرفوعة كمرفقات على GitHub Release:
 
-- **صفحة الإصدار:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.2.1%2B14>
-- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.2.1%2B14/Siraaj-2.2.1%2B14-android-release.apk>
-- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.2.1%2B14/Siraaj-2.2.1%2B14-web.zip>
-- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.2.1%2B14/Siraaj-2.2.1%2B14-source.zip>
+- **صفحة الإصدار:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.3.0%2B15>
+- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-android-release.apk>
+- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-web.zip>
+- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.3.0%2B15/Siraaj-2.2.1%2B14-source.zip>
 
 > الملفات الثنائية الكبيرة (APK/ZIP) تُستضاف في GitHub Releases وليست داخل شجرة git، لأن حد الملف الواحد في المستودع هو 100MB (وحجم APK حوالي 101MB). قيم SHA-256 في الجدول أدناه مطابقة تماماً لبصمات `digest` التي يعرضها GitHub للمرفقات المرفوعة.
 
@@ -17,11 +17,11 @@
 
 | الملف | المنصة | الحجم | ملاحظات |
 |---|---|---|---|
-| `Siraaj-2.2.1+14-android-release.apk` | Android (APK) | ~97MB | جاهز للتثبيت والتجربة (موقّع بـ debug keys). الحزمة `com.siraaj.app`، versionName `2.2.1`، versionCode `14`. يتضمن تلاوات 19 قارئاً أوفلاين (703 ملفات). SHA-256: `e03f24bdba76213e4644234449160bdf13af4fa35e4e740458d09c676e18bb07` |
-| `Siraaj-2.2.1+14-web.zip` | Web | ~51MB | نسخة الويب المبنية بالكامل (`flutter build web --release`). فك الضغط وقدمها عبر أي خادم ملفات ثابت، أو شغّل `./run.sh` من جذر المشروع مباشرة (يخدم الويب + خادم المزامنة). SHA-256: `e13316397f909f7b372c73f079edaeba11498d1ad9c9fd3481c572fa1ca77d87` |
-| `Siraaj-2.2.1+14-source.zip` | كل المنصات | ~71MB | حزمة المصدر الكاملة (lib + assets + android/ios/linux/macos/web/windows + tools + test + pubspec + run.sh + docs) لبناء أي منصة على جهازها المناسب. SHA-256: 510f3007622c365b54ef3991da8fcda9f5f04b379328571d9bb77a4c853b1260 |
+| `Siraaj-2.3.0+15-android-release.apk` | Android (APK) | ~99MB | جاهز للتثبيت والتجربة (موقّع بـ debug keys). الحزمة `com.siraaj.app`، versionName `2.3.0`، versionCode `15`. يتضمن تلاوات 19 قارئاً أوفلاين (703 ملفات). SHA-256: `c8bfe582536dc9025ac9f7b2a63369cb173d168f54055236444b57199424f9ef` |
+| `Siraaj-2.3.0+15-web.zip` | Web | ~53MB | نسخة الويب المبنية بالكامل (`flutter build web --release --no-web-resources-cdn` مع CanvasKit محلي بدون CDN). فك الضغط وقدمها عبر أي خادم ملفات ثابت، أو شغّل `./run.sh` من جذر المشروع مباشرة (يخدم الويب + خادم المزامنة). SHA-256: `4aa0463ec21cda9429c387dd853d3eb847882ebed8fc2c2514043fcf5a029d0a` |
+| `Siraaj-2.3.0+15-source.zip` | كل المنصات | ~69MB | حزمة المصدر الكاملة (lib + assets + android/ios/linux/macos/web/windows + tools + test + pubspec + run.sh + docs) لبناء أي منصة على جهازها المناسب. SHA-256: `16bb96a73311fb5c30f56446a0f8f4dac4f1006bf5434949c36f3459afe3ae74` |
 
-> نسخة سطح المكتب أيضاً على: `/home/islam/Desktop/Siraaj-2.2.1+14-android-release.apk`
+> نسخة سطح المكتب أيضاً على: `/home/islam/Desktop/Siraaj-2.3.0+15-android-release.apk`
 >
 > تمت إزالة كل النسخ القديمة (`2.2.0+13` وما قبلها) من هذا المجلد ومن سطح المكتب.
 
@@ -67,8 +67,20 @@ cd "/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-
 - الخطوط (Amiri + Noto Naskh + Noto Sans + Droid Kufi) مضمّنة محلياً بدون أي جلب من الإنترنت (أُزيلت حزمة `google_fonts`)، والأصوات (4 نسخ أذان + الصلاة على النبي + 4 نغمات + 6 نقرات عدّ) مضمّنة داخل التطبيق.
 - المزامنة اختيارية بالكامل: إذا لم يُضبط الخادم أو كان غير متاح يعمل التطبيق محلياً وتُحفظ التعديلات في طابور للرفع لاحقاً.
 - التذكيرات: إشعارات نظام أصلية على Android/iOS/macOS؛ على Web/سطح المكتب يعمل تنبيه داخل التطبيق أثناء فتحه فقط.
-- المساعد الذكي (إنترنت مسموح): موديلات مجانية قوية — بمفتاح مجاني اختياري: Gemini / Groq / OpenRouter، وبدون أي مفتاح: LLM7 ثم Pollinations، مع وضع محلي احتياطي بدون إنترنت.
+- المساعد الذكي: يعمل بموديلات مجانية (اختيارية عبر الإنترنت) مع **وضع محلي فوري بدون إنترنت** (خيار «وضع العمل دون إنترنت» في إعدادات المساعد + تراجع تلقائي سريع عند فشل الشبكة).
 - صفحة «تواصل مع المطور» تعرض صورة المطور `assets/images/developer.jpg`.
+
+## تحديث 2.3.0+15 (2026-12-29)
+- **تحكم كامل بالمظهر مع معاينة حية:** ألوان مخصصة كاملة (أساسي/تمييز/خلفية/بطاقات/حقول/نص)، خط العناوين، أسلوب الحقول (filled/outlined/underline)، خلفية ثابتة أو متدرجة — لكل مستخدم بشكل مستقل، مع منتقي ألوان ومعاينة فورية (`LiveAppearancePreview`) في `/appearance` وفي لوحة المشرف (`manage_ui`)، مع إصلاح تباين الوضع الفاتح في 37 ملف واجهة.
+- **مزامنة تفضيلات الحساب (`userPrefs`):** كل حساب يرفع تفضيلات مظهره ويستقبلها عبر خادم المزامنة (لا يمكنه تعديل تفضيلات حساب آخر)، فتتزامن بين الأجهزة والحسابات.
+- **تحرير المحتوى بالصلاحيات:** لا يمكن لأي حساب إضافة/تعديل/حذف المحتوى أو الصور إلا بصلاحية `manage_content` (أو مشرف عام)، مع بقاء المزامنة الواردة مستثناة من الفحص.
+- **إصلاح توقف التلاوة مبكراً:** أُعيد تنزيل وترميز 703 ملفات تلاوات (19 قارئاً × 8 سور) كاملةً في `assets/audio/reciters/` (~17.6MB) لتصحيح ملفات كانت مبتورة/صامتة، مع ضبط `ReleaseMode.stop` وإيقاف المشغّل عند تغيير السورة.
+- **أوفلاين كامل:** خيار وضع المساعد دون إنترنت، وبناء نسخة الويب بـ `--no-web-resources-cdn` لتضمين CanvasKit وكل الموارد محلياً.
+- `flutter analyze`: 0 errors/warnings؛ `flutter test`: 36/36؛ `flutter build apk --release` (103,451,398 بايت) و`flutter build web --release --no-web-resources-cdn` (2.3.0 / 15).
+- SHA-256:
+  - APK: `c8bfe582536dc9025ac9f7b2a63369cb173d168f54055236444b57199424f9ef`
+  - Web: `4aa0463ec21cda9429c387dd853d3eb847882ebed8fc2c2514043fcf5a029d0a`
+  - Source: `16bb96a73311fb5c30f56446a0f8f4dac4f1006bf5434949c36f3459afe3ae74`
 
 ## تحديث 2.2.1+14 (2026-12-28)
 - **تلاوات مستقلة لكل قارئ:** 19 قارئاً × 8 سور قصيرة (703 آية MP3) في `assets/audio/reciters/`؛ شاشة الاستماع وقارئ القرآن يعزفان صوت القارئ المختار فعلياً (مع دعم `audioUrl` من لوحة التحكم)، ولا يعود الجميع يستمعون لتلاوة واحدة.

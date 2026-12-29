@@ -29,10 +29,9 @@ class _DashboardGateState extends ConsumerState<DashboardGate> {
     final auth = ref.watch(authProvider);
 
     if (!auth.initialized) {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
       return Scaffold(
         backgroundColor:
-            isDark ? AppColors.background : AppColors.background,
+            AppColors.scaffoldColor,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accent),
         ),

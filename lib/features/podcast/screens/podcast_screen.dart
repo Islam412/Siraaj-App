@@ -115,7 +115,7 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
+    final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
     final gold = AppColors.accent;
     final content = ref.watch(contentProvider);
@@ -133,7 +133,7 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -206,12 +206,12 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
                           fontSize: 13,
                           color: selected
                               ? Colors.white
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              : (AppColors.muted),
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? AppColors.surface : Colors.white,
+                            AppColors.surface,
                         side: BorderSide(
                             color: selected
                                 ? gold
@@ -276,9 +276,9 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
     bool isDark,
     Color gold,
   ) {
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     return Container(
       decoration: BoxDecoration(
         color: surface,
@@ -395,7 +395,7 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           isCurrent ? gold : AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 9),
                       shape: RoundedRectangleBorder(
@@ -413,9 +413,9 @@ class _PodcastScreenState extends ConsumerState<PodcastScreen> {
 
   Widget _buildPlayerBar(BuildContext context, bool isDark, Color gold) {
     final ep = _current!;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final progress = _duration.inMilliseconds > 0
         ? (_position.inMilliseconds / _duration.inMilliseconds).clamp(0.0, 1.0)
         : 0.0;

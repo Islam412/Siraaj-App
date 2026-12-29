@@ -122,10 +122,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
         DateFormat('MMMM yyyy', 'ar').format(_currentDate);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.calendar_today,

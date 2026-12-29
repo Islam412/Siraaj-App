@@ -7,6 +7,7 @@ import '../../../core/auth/auth_providers.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/ui/appearance_models.dart';
+import '../../settings/widgets/appearance_widgets.dart';
 import '../../../core/ui/appearance_providers.dart';
 import '../../azkar/data/azkar_data.dart';
 import '../../hadith/data/hadith_data.dart';
@@ -38,10 +39,10 @@ class _AdminPalette {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _AdminPalette(
       isDark: isDark,
-      bg: isDark ? AppColors.background : AppColors.background,
-      surface: isDark ? AppColors.surface : Colors.white,
-      text: isDark ? Colors.white : AppColors.text,
-      muted: isDark ? Colors.white70 : AppColors.muted,
+      bg: AppColors.scaffoldColor,
+      surface: AppColors.surface,
+      text: AppColors.text,
+      muted: AppColors.muted,
       appBar: isDark ? AppColors.appBar : AppColors.primary,
       gold: AppColors.accent,
       blue: AppColors.primary,
@@ -110,7 +111,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         backgroundColor: p.bg,
         appBar: AppBar(
           backgroundColor: p.appBar,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           centerTitle: true,
           title: const ResponsiveAppBarTitle(
@@ -630,7 +631,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 style: AppText.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22)),
@@ -855,7 +856,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 style: AppText.amiri(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22)),
@@ -1188,7 +1189,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: p.blue,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                 shape: RoundedRectangleBorder(
@@ -2362,6 +2363,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     Object? reducedMotion = _adminUnset,
     Object? iconFrameIndex = _adminUnset,
     bool? forceAppearance,
+    Object? primaryColor = _adminUnset,
+    Object? accentColor = _adminUnset,
+    Object? backgroundColor = _adminUnset,
+    Object? surfaceColor = _adminUnset,
+    Object? fieldColor = _adminUnset,
+    Object? textColor = _adminUnset,
+    Object? headingFontFamily = _adminUnset,
+    Object? inputStyle = _adminUnset,
+    Object? backgroundStyle = _adminUnset,
     BuildContext? context,
   }) async {
     try {
@@ -2375,6 +2385,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             reducedMotion: reducedMotion,
             iconFrameIndex: iconFrameIndex,
             forceAppearance: forceAppearance,
+            primaryColor: primaryColor,
+            accentColor: accentColor,
+            backgroundColor: backgroundColor,
+            surfaceColor: surfaceColor,
+            fieldColor: fieldColor,
+            textColor: textColor,
+            headingFontFamily: headingFontFamily,
+            inputStyle: inputStyle,
+            backgroundStyle: backgroundStyle,
           );
       if (context != null && context.mounted) {
         _toast(context, 'تم حفظ المظهر العام وسيُزامن لكل الأجهزة المتصلة');
@@ -2451,7 +2470,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               'اختر الألوان والخط والحجم وشكل الحواف لتطبيقها على كل الأجهزة المتصلة (فون/كمبيوتر/ويب). أي خيار "افتراضي" يترك حرية التخصيص للمستخدم.',
               style: AppText.amiri(fontSize: 12, color: p.muted, height: 1.5),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+            LiveAppearancePreview(
+              effective: EffectiveAppearance.resolve(
+                const UserUiPrefs(),
+                ui,
+              ),
+            ),
+            const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
@@ -2649,6 +2675,58 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ),
               ),
             ]),
+            const SizedBox(height: 16),
+            Builder(builder: (context) {
+              final base = SiraajPalette.resolve(
+                isDark: (ui.themeMode == 'dark') ||
+                    (ui.themeMode == 'system' &&
+                        Theme.of(context).brightness == Brightness.dark),
+                primarySeed: kColorPaletteOptions[ui.paletteIndex ?? 0].primary,
+                accentSeed: kAccentOptions[ui.accentIndex ?? 0].color,
+              );
+              return AppearanceExtraControls(
+                primaryColor: ui.primaryColor,
+                accentColor: ui.accentColor,
+                backgroundColor: ui.backgroundColor,
+                surfaceColor: ui.surfaceColor,
+                fieldColor: ui.fieldColor,
+                textColor: ui.textColor,
+                headingFontFamily: ui.headingFontFamily,
+                inputStyle: ui.inputStyle ?? 'filled',
+                backgroundStyle: ui.backgroundStyle ?? 'solid',
+                fallbackPrimary:
+                    kColorPaletteOptions[ui.paletteIndex ?? 0].primary,
+                fallbackAccent: kAccentOptions[ui.accentIndex ?? 0].color,
+                fallbackBackground: base.background,
+                fallbackSurface: base.surface,
+                fallbackField: base.surfaceAlt,
+                fallbackText: base.text,
+                text: p.text,
+                muted: p.muted,
+                border: p.isDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : AppColors.border,
+                accent: p.gold,
+                onPrimaryColorChanged: (v) =>
+                    _updateGlobalAppearance(primaryColor: v, context: context),
+                onAccentColorChanged: (v) =>
+                    _updateGlobalAppearance(accentColor: v, context: context),
+                onBackgroundColorChanged: (v) => _updateGlobalAppearance(
+                    backgroundColor: v, context: context),
+                onSurfaceColorChanged: (v) =>
+                    _updateGlobalAppearance(surfaceColor: v, context: context),
+                onFieldColorChanged: (v) =>
+                    _updateGlobalAppearance(fieldColor: v, context: context),
+                onTextColorChanged: (v) =>
+                    _updateGlobalAppearance(textColor: v, context: context),
+                onHeadingFontChanged: (v) => _updateGlobalAppearance(
+                    headingFontFamily: v, context: context),
+                onInputStyleChanged: (v) =>
+                    _updateGlobalAppearance(inputStyle: v, context: context),
+                onBackgroundStyleChanged: (v) => _updateGlobalAppearance(
+                    backgroundStyle: v, context: context),
+              );
+            }),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -3103,7 +3181,7 @@ class _FieldsFormDialogState extends State<_FieldsFormDialog> {
           onPressed: _saving ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: p.blue,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.onPrimary,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           ),
@@ -3347,7 +3425,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
           onPressed: _saving ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: p.blue,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.onPrimary,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           ),
@@ -3594,7 +3672,7 @@ class _RoleFormDialogState extends State<_RoleFormDialog> {
             onPressed: _saving ? null : _submit,
             style: ElevatedButton.styleFrom(
               backgroundColor: p.blue,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onPrimary,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22)),
             ),

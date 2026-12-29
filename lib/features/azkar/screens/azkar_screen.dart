@@ -36,16 +36,16 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     final content = ref.watch(contentProvider);
     final categories = _allCategories(content);
     final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
-    final bgColor = isDark ? AppColors.background : AppColors.background;
+    final bgColor = AppColors.scaffoldColor;
     final appBarColor =
         isDark ? AppColors.appBar : AppColors.primary;
-    final sidebarColor = isDark ? AppColors.surface : Colors.white;
+    final sidebarColor = AppColors.surface;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: appBarColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: Text(
@@ -255,7 +255,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     List<AzkarCategory> categories,
     int selectedIndex,
   ) {
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final muted = AppColors.muted;
     return Container(
       color: sidebarColor,
       child: ListView.builder(

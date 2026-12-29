@@ -44,10 +44,10 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
             .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.star,

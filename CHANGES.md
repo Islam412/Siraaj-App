@@ -1,5 +1,44 @@
 # CHANGES — Siraaj App
 
+## 2026-12-29 — تحديث 2.3.0+15 (تحكم كامل بالمظهر مع معاينة حية + تحرير المحتوى بالصلاحيات + مزامنة تفضيلات الحساب + إصلاح توقف التلاوة + أوفلاين كامل)
+
+### 1) تخصيص المظهر الكامل مع معاينة حية (مستخدم + مشرف)
+- `lib/core/ui/appearance_models.dart`: إضافة ألوان مخصصة كاملة (`primaryColor`, `accentColor`, `backgroundColor`, `surfaceColor`, `fieldColor`, `textColor`)، خط العناوين (`headingFontFamily`)، أسلوب الحقول (`inputStyle`: filled/outlined/underline)، ونمط الخلفية (`backgroundStyle`: solid/gradient) إلى `GlobalUiConfig` و`UserUiPrefs` و`EffectiveAppearance`، مع قراءة/كتابة آمنة للألوان (hex أو int) وتجاهل القيم غير الصالحة.
+- `lib/features/settings/widgets/appearance_widgets.dart`: جديد — منتقي ألوان كامل (`SiraajColorPickerDialog` لون مخصص/لوحة جاهزة)، بطاقات تحكم الألوان والخطوط والحقول والخلفية (`AppearanceExtraControls`)، ومعاينة حية فورية (`LiveAppearancePreview`) تُظهر الثيم والألوان والخطوط والحقول قبل الحفظ.
+- `lib/features/settings/screens/appearance_screen.dart` و`lib/features/admin/screens/admin_dashboard_screen.dart`: ربط المعاينة الحية وكل عناصر التحكم لكل مستخدم وفي تبويب «الواجهة والأيقونات» للمشرف (صلاحية `manage_ui`)، مع بقاء تخصيص كل حساب مستقلاً عن الآخرين.
+- `lib/core/theme/app_palette.dart` + `app_theme.dart` + `app_text.dart` + `lib/main.dart`: تطبيق الألوان المخصصة على اللوحة، خلفية متدرجة على مستوى التطبيق (`backgroundStyle: gradient`)، أسلوب الحقول الثلاثة، خط العناوين، وتتبّع لون النص المناسب لألوان التمييز الفاتحة (`AppColors.onPrimary`).
+- تحسين تباين الوضع الفاتح في 37 ملف واجهة (استبدال ثوابت `Colors.white` النصية/الخلفية بألوان `AppColors` الديناميكية) وضبط `foregroundColor` للأشرطة إلى `AppColors.onPrimary`.
+
+### 2) تحرير المحتوى والصورة بالصلاحيات
+- `lib/core/content/content_providers.dart`: فرض صلاحية `manage_content` على كل إضافة/تعديل/حذف/استبدال للمحتوى عبر `ContentNotifier(canManage: ...)` وربطه بمزوّد الصلاحيات للجلسة الحالية، مع استثناء تحديثات المزامنة الواردة من الخادم (`applyRemoteContent`) حتى لا تُرفض بيانات الخادم.
+
+### 3) مزامنة تفضيلات المظهر لكل حساب وجهاز
+- `tools/sync_server.py`: إضافة مجموعة `userPrefs` مع تطهير الحقول والألوان، السماح لكل حساب بتعديل تفضيلاته فقط (`forbidden: cannot modify another account's prefs`)، وإرجاع تفضيلات الحساب الحالي فقط في `/api/state`، وحفظها ضمن نسخة bootstrap.
+- `lib/core/sync/sync_providers.dart` + `lib/core/ui/appearance_providers.dart`: `UserUiNotifier` يرسل تفضيلات الحساب إلى طابور المزامنة عند كل تغيير، ويطبّق تفضيلات الخادم عند السحب (`applyRemote`)، مع دعم المزامنة بين الحسابات على نفس الجهاز (مفتاح منفصل لكل `userId`).
+
+### 4) إصلاح توقف تلاوة الآيات قبل انتهائها
+- إعادة تنزيل وتشفير جميع ملفات `assets/audio/reciters/*.mp3` الـ703 من مصادر everyayah لكل قارئ (كانت نسخ كثيرة مبتورة/صامتة في الإصدار السابق)، والتحقق من سلامة المدد (إجمالي ~17.6MB، 32kbps أحادي 22050Hz).
+- `lib/features/quran_reader/screens/quran_reader_screen.dart`: ضبط `ReleaseMode.stop` وإيقاف المشغّل قبل تحميل سورة جديدة لمنع تداخل التشغيل/التوقف المبكر.
+
+### 5) أوفلاين كامل للمساعد والويب
+- `lib/features/assistant/services/islamic_ai_service.dart`: إضافة خيار «وضع العمل دون إنترنت» محفوظ محلياً (`assistant_offline_only`) للإجابة الفورية من المعرفة المحلية، وتراجع تلقائي سريع إلى المساعدة المحلية عند أي خطأ شبكة مع تهدئة مؤقتة للمزوّدات البعيدة وتقصير المهل الزمنية.
+- `lib/features/assistant/screens/assistant_screen.dart`: مفتاح تشغيل الوضع المحلي في إعدادات المساعد.
+- `run.sh`: بناء الويب بـ `--no-web-resources-cdn` لتضمين CanvasKit وكل موارد الويب محلياً دون CDN.
+- تدقيق موارد الشبكة: كل المحتوى الأساسي (القرآن، التفسير، الخطوط، الأيقونات، الأصوات، التلاوات) محلي، والمزامنة والمساعد البعيد اختياريان ويعملان بأمان عند غياب الإنترنت.
+
+### الاختبارات
+- اختبارات جديدة: تسلسل ألوان/خطوط/حقول/خلفية المظهر ودمجها مع مظهر المشرف، مزامنة تفضيلات الحساب عبر طابور المزامنة وتطبيقها من الخادم دون إعادة إرسال، رفض تحرير المحتوى بدون `manage_content` وقبوله بالصلاحية.
+- اختبار تكامل خادم المزامنة: sanitize لـ `uiConfig`/`userPrefs`، منع تعديل تفضيلات حساب آخر، منع `uiConfig` بدون `manage_ui`، وعدم إرجاع `userPrefs` للزوار.
+- `flutter analyze`: 0 errors / 0 warnings؛ `flutter test`: **36/36** ناجحة.
+- `flutter build web --release --no-web-resources-cdn` (`version.json` = 2.3.0 / 15) و`flutter build apk --release` (103,451,398 بايت).
+- المخرجات:
+  - `releases/Siraaj-2.3.0+15-android-release.apk` — SHA-256: `c8bfe582536dc9025ac9f7b2a63369cb173d168f54055236444b57199424f9ef`.
+  - `releases/Siraaj-2.3.0+15-web.zip` — SHA-256: `4aa0463ec21cda9429c387dd853d3eb847882ebed8fc2c2514043fcf5a029d0a`.
+  - `releases/Siraaj-2.3.0+15-source.zip` — SHA-256: `16bb96a73311fb5c30f56446a0f8f4dac4f1006bf5434949c36f3459afe3ae74`.
+  - `/home/islam/Desktop/Siraaj-2.3.0+15-android-release.apk`.
+  - حُذفت نسخ `2.2.1+14` القديمة من `releases/` ومن سطح المكتب.
+  - **GitHub Release:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.3.0%2B15> — تم رفع الملفات الثلاثة كمرفقات والتأكد من تطابق أحجامها وبصمات SHA-256.
+
 ## 2026-12-28 — تحديث 2.2.1+14 (تلاوات مستقلة لكل قارئ + قبلة حية + إصلاح تباين الوضع الفاتح)
 
 ### 1) تلاوات القرآن: كل قارئ له صوته الخاص (لا مزيد من الصوت الواحد للجميع)

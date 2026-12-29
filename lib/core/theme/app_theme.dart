@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
 import 'app_text.dart';
+import '../ui/appearance_models.dart';
 
 class AppTheme {
   static const Color primaryBlue = Color(0xFF1565A8);
@@ -20,20 +21,28 @@ class AppTheme {
   static const Color darkText = Color(0xFFF0E8D8);
   static const Color darkTextSecondary = Color(0xFF9FB0CA);
 
-  static TextStyle _font(TextStyle style) => AppText.amiri(textStyle: style);
+  static TextStyle _font(TextStyle style, {String? family}) =>
+      AppText.amiri(textStyle: style).copyWith(
+        fontFamily: family ?? AppText.fontFamily,
+      );
 
-  static TextTheme _textTheme(Color primary, Color secondary) {
+  static TextTheme _textTheme(
+    Color primary,
+    Color secondary, {
+    String? headingFontFamily,
+  }) {
+    final heading = headingFontFamily ?? AppText.fontFamily;
     return AppText.theme(
       TextTheme(
-        headlineLarge: _font(TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: primary)),
-        headlineMedium: _font(TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: primary)),
-        titleLarge: _font(TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: primary)),
-        titleMedium: _font(TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: primary)),
-        titleSmall: _font(TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primary)),
+        headlineLarge: _font(TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: primary), family: heading),
+        headlineMedium: _font(TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: primary), family: heading),
+        titleLarge: _font(TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: primary), family: heading),
+        titleMedium: _font(TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: primary), family: heading),
+        titleSmall: _font(TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primary), family: heading),
         bodyLarge: _font(TextStyle(fontSize: 16, color: primary, height: 1.5)),
         bodyMedium: _font(TextStyle(fontSize: 14, color: secondary, height: 1.5)),
         bodySmall: _font(TextStyle(fontSize: 12, color: secondary, height: 1.4)),
-        labelLarge: _font(TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: primary)),
+        labelLarge: _font(TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: primary), family: heading),
       ),
     );
   }
@@ -46,24 +55,49 @@ class AppTheme {
     required Color accent,
     required Color danger,
     required double radius,
+    String inputStyle = 'filled',
   }) {
     OutlineInputBorder borderWith(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(color: color, width: width),
         );
-    return InputDecorationTheme(
-      filled: true,
+    UnderlineInputBorder underlineWith(Color color, [double width = 1]) =>
+        UnderlineInputBorder(
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    final style = kInputStyleOptions.contains(inputStyle)
+        ? inputStyle
+        : 'filled';
+    final filled = style == 'filled';
+    final base = InputDecorationTheme(
+      filled: filled,
       fillColor: fill,
       labelStyle: _font(TextStyle(fontSize: 14, color: label)),
       hintStyle: _font(TextStyle(fontSize: 14, color: label.withValues(alpha: 0.7))),
       prefixIconColor: accent,
+      suffixIconColor: label,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: borderWith(border),
-      enabledBorder: borderWith(border),
-      focusedBorder: borderWith(focused, 1.5),
-      errorBorder: borderWith(danger),
-      focusedErrorBorder: borderWith(danger, 1.5),
+      errorBorder: style == 'underline'
+          ? underlineWith(danger)
+          : borderWith(danger),
+      focusedErrorBorder: style == 'underline'
+          ? underlineWith(danger, 1.5)
+          : borderWith(danger, 1.5),
+    );
+    if (style == 'underline') {
+      return base.copyWith(
+        border: underlineWith(border),
+        enabledBorder: underlineWith(border),
+        focusedBorder: underlineWith(focused, 1.6),
+      );
+    }
+    final outlineColor = style == 'outlined' ? focused.withValues(alpha: 0.65) : border;
+    return base.copyWith(
+      border: borderWith(outlineColor, style == 'outlined' ? 1.3 : 1),
+      enabledBorder: borderWith(outlineColor, style == 'outlined' ? 1.3 : 1),
+      focusedBorder: borderWith(focused, 1.6),
     );
   }
 
@@ -126,6 +160,9 @@ class AppTheme {
     required SiraajPalette palette,
     double radius = 18,
     bool reducedMotion = false,
+    String? headingFontFamily,
+    String inputStyle = 'filled',
+    bool gradientBackground = false,
   }) {
     final isDark = palette.isDark;
     final primary = palette.primary;
@@ -159,12 +196,13 @@ class AppTheme {
       useMaterial3: true,
       brightness: isDark ? Brightness.dark : Brightness.light,
       fontFamily: AppText.fontFamily,
-      scaffoldBackgroundColor: palette.background,
-      canvasColor: palette.background,
+      scaffoldBackgroundColor:
+          gradientBackground ? Colors.transparent : palette.background,
+      canvasColor: gradientBackground ? Colors.transparent : palette.background,
       colorScheme: schema,
       appBarTheme: AppBarTheme(
         backgroundColor: palette.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: palette.onPrimary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -173,11 +211,12 @@ class AppTheme {
           TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: palette.onPrimary,
             fontFamily: AppText.fontFamily,
           ),
+          family: headingFontFamily,
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: palette.onPrimary),
       ),
       cardTheme: CardThemeData(
         color: palette.surface,
@@ -185,7 +224,11 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
         clipBehavior: Clip.antiAlias,
       ),
-      textTheme: _textTheme(palette.text, palette.muted),
+      textTheme: _textTheme(
+        palette.text,
+        palette.muted,
+        headingFontFamily: headingFontFamily,
+      ),
       inputDecorationTheme: _inputTheme(
         fill: palette.surfaceAlt,
         border: palette.border,
@@ -194,6 +237,7 @@ class AppTheme {
         accent: accent,
         danger: palette.danger,
         radius: buttonRadius.clamp(4.0, 26.0),
+        inputStyle: inputStyle,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: _filledStyle(primary, palette.onPrimary, buttonRadius),
@@ -207,7 +251,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: palette.appBar,
-        contentTextStyle: _font(const TextStyle(fontSize: 14.5, color: Colors.white)),
+        contentTextStyle: _font(TextStyle(fontSize: 14.5, color: palette.onPrimary)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(buttonRadius)),
       ),
       bottomSheetTheme: BottomSheetThemeData(

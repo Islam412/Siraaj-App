@@ -47,7 +47,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
+    final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
     final gold = AppColors.accent;
     final categories = BookCategory.values;
@@ -61,7 +61,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -134,12 +134,12 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                           fontSize: 13,
                           color: selected
                               ? Colors.white
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              : (AppColors.muted),
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? AppColors.surface : Colors.white,
+                            AppColors.surface,
                         side: BorderSide(
                           color: selected
                               ? gold
@@ -193,9 +193,9 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   }
 
   Widget _buildBookCard(BuildContext context, Book book, bool isDark) {
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final color = _categoryColor(book.category);
     return Material(
       color: surface,
@@ -323,17 +323,17 @@ class BookReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final bg = AppColors.scaffoldColor;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor:
             isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         centerTitle: true,
         title: Text(
           book.title,
@@ -435,7 +435,7 @@ class BookReaderScreen extends StatelessWidget {
                               label: const Text('قراءة الكتاب'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                foregroundColor: AppColors.onPrimary,
                               ),
                             ),
                           if (book.downloadUrl.trim().isNotEmpty)

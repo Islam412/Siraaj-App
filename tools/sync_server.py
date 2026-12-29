@@ -123,6 +123,7 @@ def empty_state() -> dict[str, Any]:
         # clients keep their bundled defaults until an admin changes it.
         **{collection: None for collection in LIBRARY_COLLECTIONS},
         "uiConfig": {"hiddenRoutes": [], "iconOverrides": {}},
+        "userPrefs": {},
         "tokens": {},
     }
 
@@ -136,6 +137,130 @@ def _clean_tokens(state: dict[str, Any]) -> None:
     expired = [t for t, info in tokens.items() if not isinstance(info, dict) or info.get("expiresAt", 0) < now]
     for t in expired:
         tokens.pop(t, None)
+
+
+APPEARANCE_COLOR_KEYS = (
+    "primaryColor",
+    "accentColor",
+    "backgroundColor",
+    "surfaceColor",
+    "fieldColor",
+    "textColor",
+)
+FONT_FAMILIES = ("Amiri", "NotoNaskhArabic", "NotoSansArabic", "DroidKufi")
+INPUT_STYLES = ("filled", "outlined", "underline")
+BACKGROUND_STYLES = ("solid", "gradient")
+
+
+def sanitize_color(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        num = value
+    elif isinstance(value, str):
+        raw = value.strip()
+        if raw.startswith("#"):
+            hex_part = raw[1:]
+            if len(hex_part) == 6:
+                hex_part = "FF" + hex_part
+            if len(hex_part) != 8:
+                return None
+            try:
+                num = int(hex_part, 16)
+            except ValueError:
+                return None
+        else:
+            try:
+                num = int(raw)
+            except ValueError:
+                return None
+    else:
+        return None
+    if 0 <= num <= 0xFFFFFFFF:
+        if num <= 0xFFFFFF:
+            num |= 0xFF000000
+        return num
+    return None
+
+
+def sanitize_appearance_fields(value: dict[str, Any], out: dict[str, Any]) -> None:
+    for key in APPEARANCE_COLOR_KEYS:
+        color = sanitize_color(value.get(key))
+        if color is not None:
+            out[key] = color
+    heading_font = str(value.get("headingFontFamily") or "").strip()
+    if heading_font in FONT_FAMILIES:
+        out["headingFontFamily"] = heading_font
+    input_style = str(value.get("inputStyle") or "").strip()
+    if input_style in INPUT_STYLES:
+        out["inputStyle"] = input_style
+    background_style = str(value.get("backgroundStyle") or "").strip()
+    if background_style in BACKGROUND_STYLES:
+        out["backgroundStyle"] = background_style
+
+
+def sanitize_user_prefs(value: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if not isinstance(value, dict):
+        return out
+    hidden = value.get("hiddenRoutes")
+    if isinstance(hidden, list):
+        clean_hidden: list[str] = []
+        for item in hidden:
+            route = str(item).strip()
+            if route.startswith("/") and route not in clean_hidden:
+                clean_hidden.append(route)
+        out["hiddenRoutes"] = clean_hidden
+    order = value.get("featureOrder")
+    if isinstance(order, list):
+        clean_order: list[str] = []
+        for item in order:
+            route = str(item).strip()
+            if route.startswith("/") and route not in clean_order:
+                clean_order.append(route)
+        out["featureOrder"] = clean_order
+    for key, max_value in (("accentIndex", 60), ("paletteIndex", 60)):
+        raw = value.get(key)
+        if raw is None:
+            continue
+        try:
+            num = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= num <= max_value:
+            out[key] = num
+    scale = value.get("fontScale")
+    if scale is not None:
+        try:
+            num_scale = float(scale)
+        except (TypeError, ValueError):
+            num_scale = None
+        if num_scale is not None and 0.8 <= num_scale <= 1.5:
+            out["fontScale"] = round(num_scale, 3)
+    icon_frame = str(value.get("iconFrame") or "").strip()
+    if icon_frame in ("none", "soft", "rounded", "glow"):
+        out["iconFrame"] = icon_frame
+    theme_mode = str(value.get("themeMode") or "").strip()
+    if theme_mode in ("light", "dark", "system"):
+        out["themeMode"] = theme_mode
+    font = str(value.get("fontFamily") or "").strip()
+    if font in FONT_FAMILIES:
+        out["fontFamily"] = font
+    corner = str(value.get("cornerStyle") or "").strip()
+    if corner in ("rounded", "soft", "sharp", "pill"):
+        out["cornerStyle"] = corner
+    motion = value.get("reducedMotion")
+    if motion is not None:
+        out["reducedMotion"] = (
+            motion if isinstance(motion, bool) else str(motion).strip().lower() == "true"
+        )
+    follow = value.get("followGlobalAppearance")
+    if follow is not None:
+        out["followGlobalAppearance"] = (
+            follow if isinstance(follow, bool) else str(follow).strip().lower() != "false"
+        )
+    sanitize_appearance_fields(value, out)
+    return out
 
 
 def sanitize_ui_config(value: Any) -> dict[str, Any]:
@@ -201,6 +326,7 @@ def sanitize_ui_config(value: Any) -> dict[str, Any]:
         value.get("forceAppearance") or ""
     ).strip().lower() == "true":
         out["forceAppearance"] = True
+    sanitize_appearance_fields(value, out)
     return out
 
 def public_state(
@@ -234,6 +360,9 @@ def public_state(
         out["users"] = users
         out["roles"] = state.get("roles", [])
         out["settings"] = state.get("settings", {"allowSignup": True})
+        all_prefs = state.get("userPrefs")
+        if isinstance(all_prefs, dict) and actor_id in all_prefs:
+            out["userPrefs"] = sanitize_user_prefs(all_prefs.get(actor_id))
     return out
 
 
@@ -385,6 +514,13 @@ def sanitize_state_payload(payload: Any) -> dict[str, Any]:
         else:
             state[collection] = None
     state["uiConfig"] = sanitize_ui_config(payload.get("uiConfig"))
+    raw_prefs = payload.get("userPrefs")
+    if isinstance(raw_prefs, dict):
+        state["userPrefs"] = {
+            str(uid): sanitize_user_prefs(prefs)
+            for uid, prefs in raw_prefs.items()
+            if isinstance(prefs, dict)
+        }
     state["tokens"] = {}
     return state
 
@@ -598,6 +734,27 @@ def apply_ops(store: SyncStore, actor: dict[str, Any], ops: Any) -> tuple[list[i
                     reject(index, "invalid settings op")
                     continue
                 state["settings"] = data
+                changed = True
+                applied.append(index)
+                continue
+
+            if collection == "userPrefs":
+                if action != "upsert" or not isinstance(data, dict):
+                    reject(index, "invalid userPrefs op")
+                    continue
+                actor_id = str(actor.get("id", ""))
+                target_id = op_id or str(data.get("id", "")).strip()
+                if not actor_id:
+                    reject(index, "forbidden: userPrefs")
+                    continue
+                if target_id and target_id != actor_id:
+                    reject(index, "forbidden: cannot modify another account's prefs")
+                    continue
+                prefs_map = state.get("userPrefs")
+                if not isinstance(prefs_map, dict):
+                    prefs_map = {}
+                    state["userPrefs"] = prefs_map
+                prefs_map[actor_id] = sanitize_user_prefs(data)
                 changed = True
                 applied.append(index)
                 continue

@@ -115,7 +115,7 @@ class _LectureScreenState extends ConsumerState<LectureScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
+    final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
     final gold = AppColors.accent;
     final content = ref.watch(contentProvider);
@@ -132,7 +132,7 @@ class _LectureScreenState extends ConsumerState<LectureScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -205,12 +205,12 @@ class _LectureScreenState extends ConsumerState<LectureScreen> {
                           fontSize: 13,
                           color: selected
                               ? Colors.white
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              : (AppColors.muted),
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.normal,
                         ),
                         backgroundColor:
-                            isDark ? AppColors.surface : Colors.white,
+                            AppColors.surface,
                         side: BorderSide(
                             color: selected
                                 ? gold
@@ -237,11 +237,11 @@ class _LectureScreenState extends ConsumerState<LectureScreen> {
                     final isCurrent = _current?.id == lecture.id;
                     final playing = isCurrent && _isPlaying;
                     final surface =
-                        isDark ? AppColors.surface : Colors.white;
+                        AppColors.surface;
                     final text =
-                        isDark ? Colors.white : AppColors.text;
+                        AppColors.text;
                     final muted =
-                        isDark ? Colors.white70 : AppColors.muted;
+                        AppColors.muted;
                     final compact = Responsive.width(context) < 360;
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -360,7 +360,7 @@ class _LectureScreenState extends ConsumerState<LectureScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.surface : Colors.white,
+                  color: AppColors.surface,
                   border: Border(
                       top: BorderSide(color: gold.withValues(alpha: 0.35))),
                 ),

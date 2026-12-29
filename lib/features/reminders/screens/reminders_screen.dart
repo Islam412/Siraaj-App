@@ -171,7 +171,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   Widget build(BuildContext context) {
     final reminders = ref.watch(remindersProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
+    final bg = AppColors.scaffoldColor;
     final appBar = isDark ? AppColors.appBar : AppColors.primary;
     final gold = AppColors.accent;
 
@@ -179,7 +179,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -225,7 +225,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.surface : Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark
@@ -239,8 +239,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
   Widget _sectionTitle(bool isDark, IconData icon, String title,
       {String? subtitle, Widget? trailing}) {
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -289,7 +289,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildIntro(bool isDark) {
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final muted = AppColors.muted;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -348,8 +348,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildAdhanCard(RemindersState reminders, bool isDark) {
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final adhanSound = ReminderSound.byId(reminders.adhanSoundId);
     return _card(
       isDark,
@@ -455,7 +455,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     style: AppText.amiri(fontSize: 15, color: text),
                     dropdownColor:
-                        isDark ? AppColors.surface : Colors.white,
+                        AppColors.surface,
                     items: ReminderSound.adhanSounds
                         .map(
                           (sound) => DropdownMenuItem(
@@ -507,8 +507,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildPresetsCard(RemindersState reminders, bool isDark) {
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     return _card(
       isDark,
       child: Column(
@@ -561,7 +561,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildCustomList(RemindersState reminders, bool isDark) {
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final muted = AppColors.muted;
     return _card(
       isDark,
       child: Column(
@@ -582,7 +582,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
               ),
             ),
           ),
@@ -606,8 +606,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildReminderTile(CustomReminder reminder, bool isDark) {
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final sound = ReminderSound.byId(reminder.soundId);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -694,7 +694,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           PopupMenuButton<String>(
             tooltip: 'خيارات',
             icon: Icon(Icons.more_vert_rounded,
-                color: isDark ? Colors.white70 : AppColors.muted),
+                color: AppColors.muted),
             onSelected: (action) {
               if (action == 'edit') {
                 _openEditor(existing: reminder);
@@ -829,13 +829,12 @@ class _ReminderEditorDialogState extends State<_ReminderEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final textColor = AppColors.text;
+    final muted = AppColors.muted;
     final sound = ReminderSound.byId(_soundId);
 
     return AlertDialog(
-      backgroundColor: isDark ? AppColors.surface : Colors.white,
+      backgroundColor: AppColors.surface,
       title: Text(
         widget.existing == null ? 'إضافة تذكير' : 'تعديل التذكير',
         style: AppText.amiri(fontWeight: FontWeight.bold),
@@ -881,7 +880,7 @@ class _ReminderEditorDialogState extends State<_ReminderEditorDialog> {
                 value: _interval,
                 isExpanded: true,
                 dropdownColor:
-                    isDark ? AppColors.surface : Colors.white,
+                    AppColors.surface,
                 style: AppText.amiri(fontSize: 15, color: textColor),
                 decoration: InputDecoration(
                   contentPadding:
@@ -923,7 +922,7 @@ class _ReminderEditorDialogState extends State<_ReminderEditorDialog> {
                       value: sound.id,
                       isExpanded: true,
                       dropdownColor:
-                          isDark ? AppColors.surface : Colors.white,
+                          AppColors.surface,
                       style: AppText.amiri(fontSize: 15, color: textColor),
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
@@ -991,7 +990,7 @@ class _ReminderEditorDialogState extends State<_ReminderEditorDialog> {
           onPressed: _submit,
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.onPrimary,
           ),
           child: Text(
             widget.existing == null ? 'إضافة التذكير' : 'حفظ التعديلات',

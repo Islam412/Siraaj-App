@@ -196,6 +196,84 @@ const List<AccentOption> kAccentOptions = [
 
 const List<String> kThemeModeOptions = ['light', 'dark', 'system'];
 
+const List<String> kInputStyleOptions = ['filled', 'outlined', 'underline'];
+const List<String> kBackgroundStyleOptions = ['solid', 'gradient'];
+
+String inputStyleLabel(String style) {
+  switch (style) {
+    case 'outlined':
+      return 'إطار فقط (شفاف)';
+    case 'underline':
+      return 'خط سفلي';
+    case 'filled':
+    default:
+      return 'حقول مملوءة';
+  }
+}
+
+String backgroundStyleLabel(String style) {
+  switch (style) {
+    case 'gradient':
+      return 'تدرّج لوني';
+    case 'solid':
+    default:
+      return 'لون واحد';
+  }
+}
+
+/// Parses a stored ARGB color value (int or `#RRGGBB` / `#AARRGGBB` string).
+int? parseAppearanceColor(dynamic value) {
+  if (value == null) return null;
+  if (value is int) {
+    if (value < 0 || value > 0xFFFFFFFF) return null;
+    return value <= 0xFFFFFF ? (0xFF000000 | value) : value;
+  }
+  final raw = '$value'.trim();
+  if (raw.isEmpty) return null;
+  if (raw.startsWith('#')) {
+    final hex = raw.substring(1);
+    if (hex.length == 6) {
+      final parsed = int.tryParse('FF$hex', radix: 16);
+      return parsed;
+    }
+    if (hex.length == 8) {
+      return int.tryParse(hex, radix: 16);
+    }
+    return null;
+  }
+  final parsed = int.tryParse(raw);
+  if (parsed == null || parsed < 0 || parsed > 0xFFFFFFFF) return null;
+  return parsed <= 0xFFFFFF ? (0xFF000000 | parsed) : parsed;
+}
+
+/// Returns the opaque `#RRGGBB` representation used by the color picker.
+String appearanceColorHex(int value) {
+  final rgb = value & 0xFFFFFF;
+  return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+}
+
+Color? appearanceColor(int? value) =>
+    value == null ? null : Color(value);
+
+String? validateHeadingFont(dynamic value) {
+  final font = '${value ?? ''}'.trim();
+  if (font.isEmpty) return null;
+  for (final option in kFontFamilyOptions) {
+    if (option.id == font) return font;
+  }
+  return null;
+}
+
+String? validateInputStyle(dynamic value) {
+  final style = '${value ?? ''}'.trim();
+  return kInputStyleOptions.contains(style) ? style : null;
+}
+
+String? validateBackgroundStyle(dynamic value) {
+  final style = '${value ?? ''}'.trim();
+  return kBackgroundStyleOptions.contains(style) ? style : null;
+}
+
 String themeModeLabel(String mode) {
   switch (mode) {
     case 'dark':
@@ -271,6 +349,18 @@ class GlobalUiConfig {
   final int? iconFrameIndex;
   final bool forceAppearance;
 
+  // Optional custom colors (ARGB ints) and typography/field styling that
+  // overwrite the palette-derived values when set by the admin.
+  final int? primaryColor;
+  final int? accentColor;
+  final int? backgroundColor;
+  final int? surfaceColor;
+  final int? fieldColor;
+  final int? textColor;
+  final String? headingFontFamily;
+  final String? inputStyle;
+  final String? backgroundStyle;
+
   const GlobalUiConfig({
     this.hiddenRoutes = const [],
     this.iconOverrides = const {},
@@ -283,6 +373,15 @@ class GlobalUiConfig {
     this.reducedMotion,
     this.iconFrameIndex,
     this.forceAppearance = false,
+    this.primaryColor,
+    this.accentColor,
+    this.backgroundColor,
+    this.surfaceColor,
+    this.fieldColor,
+    this.textColor,
+    this.headingFontFamily,
+    this.inputStyle,
+    this.backgroundStyle,
   });
 
   bool get hasAppearanceOverride =>
@@ -294,7 +393,16 @@ class GlobalUiConfig {
       cornerStyle != null ||
       reducedMotion != null ||
       iconFrameIndex != null ||
-      forceAppearance;
+      forceAppearance ||
+      primaryColor != null ||
+      accentColor != null ||
+      backgroundColor != null ||
+      surfaceColor != null ||
+      fieldColor != null ||
+      textColor != null ||
+      headingFontFamily != null ||
+      inputStyle != null ||
+      backgroundStyle != null;
 
   bool isVisible(String route) => !hiddenRoutes.contains(route);
 
@@ -346,6 +454,15 @@ class GlobalUiConfig {
     Object? reducedMotion = _unset,
     Object? iconFrameIndex = _unset,
     bool? forceAppearance,
+    Object? primaryColor = _unset,
+    Object? accentColor = _unset,
+    Object? backgroundColor = _unset,
+    Object? surfaceColor = _unset,
+    Object? fieldColor = _unset,
+    Object? textColor = _unset,
+    Object? headingFontFamily = _unset,
+    Object? inputStyle = _unset,
+    Object? backgroundStyle = _unset,
   }) {
     return GlobalUiConfig(
       hiddenRoutes: hiddenRoutes ?? this.hiddenRoutes,
@@ -375,6 +492,33 @@ class GlobalUiConfig {
           ? this.iconFrameIndex
           : iconFrameIndex as int?,
       forceAppearance: forceAppearance ?? this.forceAppearance,
+      primaryColor: identical(primaryColor, _unset)
+          ? this.primaryColor
+          : primaryColor as int?,
+      accentColor: identical(accentColor, _unset)
+          ? this.accentColor
+          : accentColor as int?,
+      backgroundColor: identical(backgroundColor, _unset)
+          ? this.backgroundColor
+          : backgroundColor as int?,
+      surfaceColor: identical(surfaceColor, _unset)
+          ? this.surfaceColor
+          : surfaceColor as int?,
+      fieldColor: identical(fieldColor, _unset)
+          ? this.fieldColor
+          : fieldColor as int?,
+      textColor: identical(textColor, _unset)
+          ? this.textColor
+          : textColor as int?,
+      headingFontFamily: identical(headingFontFamily, _unset)
+          ? this.headingFontFamily
+          : headingFontFamily as String?,
+      inputStyle: identical(inputStyle, _unset)
+          ? this.inputStyle
+          : inputStyle as String?,
+      backgroundStyle: identical(backgroundStyle, _unset)
+          ? this.backgroundStyle
+          : backgroundStyle as String?,
     );
   }
 
@@ -390,6 +534,15 @@ class GlobalUiConfig {
         if (reducedMotion != null) 'reducedMotion': reducedMotion,
         if (iconFrameIndex != null) 'iconFrameIndex': iconFrameIndex,
         'forceAppearance': forceAppearance,
+        if (primaryColor != null) 'primaryColor': primaryColor,
+        if (accentColor != null) 'accentColor': accentColor,
+        if (backgroundColor != null) 'backgroundColor': backgroundColor,
+        if (surfaceColor != null) 'surfaceColor': surfaceColor,
+        if (fieldColor != null) 'fieldColor': fieldColor,
+        if (textColor != null) 'textColor': textColor,
+        if (headingFontFamily != null) 'headingFontFamily': headingFontFamily,
+        if (inputStyle != null) 'inputStyle': inputStyle,
+        if (backgroundStyle != null) 'backgroundStyle': backgroundStyle,
       };
 
   factory GlobalUiConfig.fromJson(Map<String, dynamic> json) {
@@ -429,6 +582,15 @@ class GlobalUiConfig {
       iconFrameIndex: _validIndex(json['iconFrameIndex'], kIconFrameOptions.length),
       forceAppearance: json['forceAppearance'] == true ||
           '${json['forceAppearance']}'.toLowerCase() == 'true',
+      primaryColor: parseAppearanceColor(json['primaryColor']),
+      accentColor: parseAppearanceColor(json['accentColor']),
+      backgroundColor: parseAppearanceColor(json['backgroundColor']),
+      surfaceColor: parseAppearanceColor(json['surfaceColor']),
+      fieldColor: parseAppearanceColor(json['fieldColor']),
+      textColor: parseAppearanceColor(json['textColor']),
+      headingFontFamily: validateHeadingFont(json['headingFontFamily']),
+      inputStyle: validateInputStyle(json['inputStyle']),
+      backgroundStyle: validateBackgroundStyle(json['backgroundStyle']),
     );
   }
 }
@@ -449,6 +611,15 @@ class UserUiPrefs {
   final String fontFamily;
   final String cornerStyle;
   final bool reducedMotion;
+  final int? primaryColorValue;
+  final int? accentColorValue;
+  final int? backgroundColorValue;
+  final int? surfaceColorValue;
+  final int? fieldColorValue;
+  final int? textColorValue;
+  final String? headingFontFamily;
+  final String inputStyle;
+  final String backgroundStyle;
 
   /// When true (default) the user receives the admin's global appearance
   /// settings whenever they exist. Changing any appearance control locally
@@ -466,6 +637,15 @@ class UserUiPrefs {
     this.fontFamily = 'Amiri',
     this.cornerStyle = 'rounded',
     this.reducedMotion = false,
+    this.primaryColorValue,
+    this.accentColorValue,
+    this.backgroundColorValue,
+    this.surfaceColorValue,
+    this.fieldColorValue,
+    this.textColorValue,
+    this.headingFontFamily,
+    this.inputStyle = 'filled',
+    this.backgroundStyle = 'solid',
     this.followGlobalAppearance = true,
   });
 
@@ -477,9 +657,12 @@ class UserUiPrefs {
       ? paletteIndex
       : 0;
 
-  Color get accentColor => kAccentOptions[safeAccentIndex].color;
+  Color get accentColor =>
+      appearanceColor(accentColorValue) ?? kAccentOptions[safeAccentIndex].color;
 
-  Color get primaryColor => kColorPaletteOptions[safePaletteIndex].primary;
+  Color get primaryColor =>
+      appearanceColor(primaryColorValue) ??
+      kColorPaletteOptions[safePaletteIndex].primary;
 
   String get safeFontFamily {
     for (final option in kFontFamilyOptions) {
@@ -490,6 +673,20 @@ class UserUiPrefs {
 
   String get safeThemeMode =>
       kThemeModeOptions.contains(themeMode) ? themeMode : 'light';
+
+  String get safeInputStyle =>
+      kInputStyleOptions.contains(inputStyle) ? inputStyle : 'filled';
+
+  String get safeBackgroundStyle =>
+      kBackgroundStyleOptions.contains(backgroundStyle)
+          ? backgroundStyle
+          : 'solid';
+
+  String get safeHeadingFontFamily =>
+      headingFontFamily != null &&
+              kFontFamilyOptions.any((o) => o.id == headingFontFamily)
+          ? headingFontFamily!
+          : safeFontFamily;
 
   CornerStyleOption get cornerOption {
     for (final option in kCornerStyleOptions) {
@@ -546,6 +743,15 @@ class UserUiPrefs {
     String? fontFamily,
     String? cornerStyle,
     bool? reducedMotion,
+    Object? primaryColor = _unset,
+    Object? accentColor = _unset,
+    Object? backgroundColor = _unset,
+    Object? surfaceColor = _unset,
+    Object? fieldColor = _unset,
+    Object? textColor = _unset,
+    Object? headingFontFamily = _unset,
+    String? inputStyle,
+    String? backgroundStyle,
     bool? followGlobalAppearance,
   }) {
     return UserUiPrefs(
@@ -559,6 +765,29 @@ class UserUiPrefs {
       fontFamily: fontFamily ?? this.fontFamily,
       cornerStyle: cornerStyle ?? this.cornerStyle,
       reducedMotion: reducedMotion ?? this.reducedMotion,
+      primaryColorValue: identical(primaryColor, _unset)
+          ? this.primaryColorValue
+          : primaryColor as int?,
+      accentColorValue: identical(accentColor, _unset)
+          ? this.accentColorValue
+          : accentColor as int?,
+      backgroundColorValue: identical(backgroundColor, _unset)
+          ? this.backgroundColorValue
+          : backgroundColor as int?,
+      surfaceColorValue: identical(surfaceColor, _unset)
+          ? this.surfaceColorValue
+          : surfaceColor as int?,
+      fieldColorValue: identical(fieldColor, _unset)
+          ? this.fieldColorValue
+          : fieldColor as int?,
+      textColorValue: identical(textColor, _unset)
+          ? this.textColorValue
+          : textColor as int?,
+      headingFontFamily: identical(headingFontFamily, _unset)
+          ? this.headingFontFamily
+          : headingFontFamily as String?,
+      inputStyle: inputStyle ?? this.inputStyle,
+      backgroundStyle: backgroundStyle ?? this.backgroundStyle,
       followGlobalAppearance:
           followGlobalAppearance ?? this.followGlobalAppearance,
     );
@@ -576,6 +805,15 @@ class UserUiPrefs {
         'cornerStyle': cornerStyle,
         'reducedMotion': reducedMotion,
         'followGlobalAppearance': followGlobalAppearance,
+        if (primaryColorValue != null) 'primaryColor': primaryColorValue,
+        if (accentColorValue != null) 'accentColor': accentColorValue,
+        if (backgroundColorValue != null) 'backgroundColor': backgroundColorValue,
+        if (surfaceColorValue != null) 'surfaceColor': surfaceColorValue,
+        if (fieldColorValue != null) 'fieldColor': fieldColorValue,
+        if (textColorValue != null) 'textColor': textColorValue,
+        if (headingFontFamily != null) 'headingFontFamily': headingFontFamily,
+        'inputStyle': inputStyle,
+        'backgroundStyle': backgroundStyle,
       };
 
   factory UserUiPrefs.fromJson(Map<String, dynamic> json) {
@@ -622,6 +860,17 @@ class UserUiPrefs {
       cornerStyle: validCorner,
       reducedMotion: json['reducedMotion'] == true ||
           '${json['reducedMotion']}'.toLowerCase() == 'true',
+      primaryColorValue: parseAppearanceColor(json['primaryColor']),
+      accentColorValue: parseAppearanceColor(json['accentColor']),
+      backgroundColorValue: parseAppearanceColor(json['backgroundColor']),
+      surfaceColorValue: parseAppearanceColor(json['surfaceColor']),
+      fieldColorValue: parseAppearanceColor(json['fieldColor']),
+      textColorValue: parseAppearanceColor(json['textColor']),
+      headingFontFamily: validateHeadingFont(json['headingFontFamily']),
+      inputStyle:
+          validateInputStyle(json['inputStyle']) ?? 'filled',
+      backgroundStyle:
+          validateBackgroundStyle(json['backgroundStyle']) ?? 'solid',
       followGlobalAppearance: json.containsKey('followGlobalAppearance')
           ? json['followGlobalAppearance'] != false &&
               '${json['followGlobalAppearance']}'.toLowerCase() != 'false'
@@ -643,6 +892,15 @@ class EffectiveAppearance {
   final String iconFrame;
   final bool reducedMotion;
   final bool fromGlobal;
+  final int? primaryColorValue;
+  final int? accentColorValue;
+  final int? backgroundColorValue;
+  final int? surfaceColorValue;
+  final int? fieldColorValue;
+  final int? textColorValue;
+  final String headingFontFamily;
+  final String inputStyle;
+  final String backgroundStyle;
 
   const EffectiveAppearance({
     required this.themeMode,
@@ -654,10 +912,29 @@ class EffectiveAppearance {
     required this.iconFrame,
     required this.reducedMotion,
     required this.fromGlobal,
+    this.primaryColorValue,
+    this.accentColorValue,
+    this.backgroundColorValue,
+    this.surfaceColorValue,
+    this.fieldColorValue,
+    this.textColorValue,
+    this.headingFontFamily = 'Amiri',
+    this.inputStyle = 'filled',
+    this.backgroundStyle = 'solid',
   });
 
-  Color get primaryColor => kColorPaletteOptions[paletteIndex].primary;
-  Color get accentColor => kAccentOptions[accentIndex].color;
+  Color get primaryColor =>
+      appearanceColor(primaryColorValue) ??
+      kColorPaletteOptions[paletteIndex].primary;
+  Color get accentColor =>
+      appearanceColor(accentColorValue) ?? kAccentOptions[accentIndex].color;
+  Color? get primaryOverride => appearanceColor(primaryColorValue);
+  Color? get accentOverride => appearanceColor(accentColorValue);
+  Color? get backgroundOverride => appearanceColor(backgroundColorValue);
+  Color? get surfaceOverride => appearanceColor(surfaceColorValue);
+  Color? get fieldOverride => appearanceColor(fieldColorValue);
+  Color? get textOverride => appearanceColor(textColorValue);
+  bool get gradientBackground => backgroundStyle == 'gradient';
 
   double get radius {
     for (final option in kCornerStyleOptions) {
@@ -697,7 +974,30 @@ class EffectiveAppearance {
             global.fontScale != null ||
             global.cornerStyle != null ||
             global.reducedMotion != null ||
-            global.iconFrameIndex != null);
+            global.iconFrameIndex != null ||
+            global.primaryColor != null ||
+            global.accentColor != null ||
+            global.backgroundColor != null ||
+            global.surfaceColor != null ||
+            global.fieldColor != null ||
+            global.textColor != null ||
+            global.headingFontFamily != null ||
+            global.inputStyle != null ||
+            global.backgroundStyle != null);
+    int? pickColor(int? globalValue, int? userValue) =>
+        useGlobal && globalValue != null ? globalValue : userValue;
+    final heading = (useGlobal ? global.headingFontFamily : null) ??
+        user.headingFontFamily ??
+        (kFontFamilyOptions.any((o) => o.id == font)
+            ? font
+            : kFontFamilyOptions.first.id);
+    final validHeading = kFontFamilyOptions.any((o) => o.id == heading)
+        ? heading
+        : (kFontFamilyOptions.first.id);
+    final safeInput = (useGlobal ? global.inputStyle : null) ??
+        user.safeInputStyle;
+    final safeBackground = (useGlobal ? global.backgroundStyle : null) ??
+        user.safeBackgroundStyle;
     return EffectiveAppearance(
       themeMode: kThemeModeOptions.contains(mode) ? mode : 'light',
       paletteIndex: palette.clamp(0, kColorPaletteOptions.length - 1),
@@ -712,6 +1012,22 @@ class EffectiveAppearance {
       iconFrame: kIconFrameOptions.contains(frame) ? frame : 'none',
       reducedMotion: motion,
       fromGlobal: fromGlobal,
+      primaryColorValue:
+          pickColor(global.primaryColor, user.primaryColorValue),
+      accentColorValue:
+          pickColor(global.accentColor, user.accentColorValue),
+      backgroundColorValue:
+          pickColor(global.backgroundColor, user.backgroundColorValue),
+      surfaceColorValue:
+          pickColor(global.surfaceColor, user.surfaceColorValue),
+      fieldColorValue: pickColor(global.fieldColor, user.fieldColorValue),
+      textColorValue: pickColor(global.textColor, user.textColorValue),
+      headingFontFamily: validHeading,
+      inputStyle:
+          kInputStyleOptions.contains(safeInput) ? safeInput : 'filled',
+      backgroundStyle: kBackgroundStyleOptions.contains(safeBackground)
+          ? safeBackground
+          : 'solid',
     );
   }
 }

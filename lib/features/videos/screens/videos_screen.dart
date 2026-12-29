@@ -43,10 +43,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
         : allVideos.where((v) => v.category == _selectedCategory).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -269,7 +269,7 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onPrimary,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 9),
                           shape: RoundedRectangleBorder(

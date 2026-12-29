@@ -71,10 +71,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final textColor = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final bg = AppColors.scaffoldColor;
+    final surface = AppColors.surface;
+    final textColor = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
     final blue = AppColors.primary;
 
@@ -326,7 +326,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: blue,
-                                          foregroundColor: Colors.white,
+                                          foregroundColor: AppColors.onPrimary,
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 12, horizontal: 12),
                                           shape: RoundedRectangleBorder(

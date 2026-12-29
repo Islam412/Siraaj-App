@@ -36,6 +36,19 @@ class IslamicAiService {
   static const String groqKeyPref = 'assistant_groq_key';
   static const String geminiKeyPref = 'assistant_gemini_key';
   static const String openRouterKeyPref = 'assistant_openrouter_key';
+  static const String offlineOnlyPref = 'assistant_offline_only';
+
+  DateTime? _networkCooldownUntil;
+
+  bool _isNetworkError(Object e) =>
+      e is TimeoutException ||
+      e is http.ClientException ||
+      e.toString().contains('SocketException') ||
+      e.toString().contains('Failed host lookup');
+
+  bool get _networkCoolingDown =>
+      _networkCooldownUntil != null &&
+      DateTime.now().isBefore(_networkCooldownUntil!);
 
   DateTime? _llm7CooldownUntil;
   DateTime? _pollinationsCooldownUntil;
@@ -84,10 +97,38 @@ class IslamicAiService {
     await prefs.setString(openRouterKeyPref, openrouter.trim());
   }
 
+  Future<bool> loadOfflineOnly() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(offlineOnlyPref) ?? false;
+  }
+
+  Future<void> saveOfflineOnly(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(offlineOnlyPref, value);
+  }
+
+  /// Resets the temporary network cooldown (called when the user explicitly
+  /// retries online mode).
+  void resetNetworkCooldown() {
+    _networkCooldownUntil = null;
+  }
+
+  AiReply _localReply(String message) => AiReply(
+        text: _localFallback(message),
+        provider: 'المساعدة المحلية (بدون إنترنت)',
+        fallback: true,
+      );
+
   Future<AiReply> ask({
     required String message,
     required List<Map<String, String>> history,
   }) async {
+    final offlineOnly = await loadOfflineOnly();
+    if (offlineOnly) return _localReply(message);
+    // After a network failure/timeout, answer instantly from the bundled
+    // local knowledge instead of making the user wait on each provider.
+    if (_networkCoolingDown) return _localReply(message);
+
     final keys = await loadKeys();
     final recentHistory = history.length > 12
         ? history.sublist(history.length - 12)
@@ -96,8 +137,14 @@ class IslamicAiService {
     if (keys['groq']!.isNotEmpty) {
       try {
         final text = await _callGroq(keys['groq']!, message, recentHistory);
+        _networkCooldownUntil = null;
         return AiReply(text: text, provider: 'Groq (مجاني)');
-      } catch (_) {
+      } catch (e) {
+        if (_isNetworkError(e)) {
+          _networkCooldownUntil =
+              DateTime.now().add(const Duration(seconds: 30));
+          return _localReply(message);
+        }
         // Try next provider.
       }
     }
@@ -105,8 +152,14 @@ class IslamicAiService {
     if (keys['gemini']!.isNotEmpty) {
       try {
         final text = await _callGemini(keys['gemini']!, message, recentHistory);
+        _networkCooldownUntil = null;
         return AiReply(text: text, provider: 'Gemini 2.5 Flash (مجاني)');
-      } catch (_) {
+      } catch (e) {
+        if (_isNetworkError(e)) {
+          _networkCooldownUntil =
+              DateTime.now().add(const Duration(seconds: 30));
+          return _localReply(message);
+        }
         // Try next provider.
       }
     }
@@ -118,8 +171,14 @@ class IslamicAiService {
           message,
           recentHistory,
         );
+        _networkCooldownUntil = null;
         return AiReply(text: text, provider: 'OpenRouter :free');
-      } catch (_) {
+      } catch (e) {
+        if (_isNetworkError(e)) {
+          _networkCooldownUntil =
+              DateTime.now().add(const Duration(seconds: 30));
+          return _localReply(message);
+        }
         // Try next provider.
       }
     }
@@ -129,9 +188,15 @@ class IslamicAiService {
       try {
         final text = await _callLlm7(message, recentHistory);
         _llm7CooldownUntil = null;
+        _networkCooldownUntil = null;
         return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (LLM7 · gpt-oss:20b)');
       } catch (e) {
-        // Free allowance/network issue: retry when the server says it resets.
+        if (_isNetworkError(e)) {
+          _networkCooldownUntil =
+              DateTime.now().add(const Duration(seconds: 30));
+          return _localReply(message);
+        }
+        // Free allowance issue: retry when the server says it resets.
         final retry = e is _ProviderException ? e.retryAfterSeconds : null;
         final wait = (retry ?? 60).clamp(5, 180);
         _llm7CooldownUntil = DateTime.now().add(Duration(seconds: wait));
@@ -143,17 +208,25 @@ class IslamicAiService {
       try {
         final text = await _callPollinations(message, recentHistory);
         _pollinationsCooldownUntil = null;
+        _networkCooldownUntil = null;
         return AiReply(text: text, provider: 'موديل مجاني قوي دون مفتاح (Pollinations · GPT-6 Luna)');
       } catch (e) {
+        if (_isNetworkError(e)) {
+          _networkCooldownUntil =
+              DateTime.now().add(const Duration(seconds: 30));
+          return _localReply(message);
+        }
         final retry = e is _ProviderException ? e.retryAfterSeconds : null;
         final wait = (retry ?? 45).clamp(5, 120);
         _pollinationsCooldownUntil = DateTime.now().add(Duration(seconds: wait));
       }
     }
 
+    _networkCooldownUntil =
+        DateTime.now().add(const Duration(seconds: 30));
     return AiReply(
       text: _localFallback(message),
-      provider: 'المساعدة المحلية',
+      provider: 'المساعدة المحلية (بدون إنترنت)',
       fallback: true,
     );
   }
@@ -184,7 +257,7 @@ class IslamicAiService {
         'temperature': 0.4,
         'max_tokens': 900,
       },
-      timeout: const Duration(seconds: 25),
+      timeout: const Duration(seconds: 10),
     );
   }
 
@@ -207,7 +280,7 @@ class IslamicAiService {
         'temperature': 0.4,
         'max_tokens': 900,
       },
-      timeout: const Duration(seconds: 25),
+      timeout: const Duration(seconds: 10),
     );
   }
 
@@ -225,7 +298,7 @@ class IslamicAiService {
         'temperature': 0.4,
         'max_tokens': 900,
       },
-      timeout: const Duration(seconds: 30),
+      timeout: const Duration(seconds: 10),
     );
   }
 
@@ -243,7 +316,7 @@ class IslamicAiService {
         'temperature': 0.4,
         'max_tokens': 900,
       },
-      timeout: const Duration(seconds: 12),
+      timeout: const Duration(seconds: 8),
     );
   }
 
@@ -335,7 +408,7 @@ class IslamicAiService {
             },
           }),
         )
-        .timeout(const Duration(seconds: 25));
+        .timeout(const Duration(seconds: 10));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('HTTP ${response.statusCode}');
     }

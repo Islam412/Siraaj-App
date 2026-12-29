@@ -157,9 +157,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
-        final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        final text = isDark ? Colors.white : AppColors.text;
-        final muted = isDark ? Colors.white70 : AppColors.muted;
+        final text = AppColors.text;
+        final muted = AppColors.muted;
         return SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -246,10 +245,10 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   Widget build(BuildContext context) {
     final prayer = ref.watch(prayerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final bg = AppColors.scaffoldColor;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
     final blue = AppColors.primary;
 
@@ -257,7 +256,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: isDark ? AppColors.appBar : blue,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: const ResponsiveAppBarTitle(
@@ -292,7 +291,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     Color gold,
     Color blue,
   ) {
-    final surface = isDark ? AppColors.surface : Colors.white;
+    final surface = AppColors.surface;
     return Center(
       child: SingleChildScrollView(
         padding: Responsive.pageInsets(context, top: 22, bottom: 22),
@@ -347,7 +346,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: blue,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22)),
                     ),
@@ -487,7 +486,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : AppColors.text,
+                              AppColors.text,
                           height: 1.5,
                         ),
                       ),
@@ -672,7 +671,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: blue,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppColors.onPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(22),
                             ),
@@ -869,9 +868,9 @@ class _QiblaCompassPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 12;
-    final dialColor = isDark ? AppColors.surface : Colors.white;
+    final dialColor = AppColors.surface;
     final rimColor = AppColors.accent;
-    final veryLight = isDark ? Colors.white70 : AppColors.muted;
+    final veryLight = AppColors.muted;
 
     canvas.drawCircle(center, radius, Paint()..color = dialColor);
     canvas.drawCircle(

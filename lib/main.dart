@@ -87,13 +87,23 @@ class _SiraajAppState extends ConsumerState<SiraajApp>
       isDark: isDark,
       primarySeed: kColorPaletteOptions[effective.paletteIndex].primary,
       accentSeed: kAccentOptions[effective.accentIndex].color,
+      primaryOverride: effective.primaryOverride,
+      accentOverride: effective.accentOverride,
+      backgroundOverride: effective.backgroundOverride,
+      surfaceOverride: effective.surfaceOverride,
+      fieldOverride: effective.fieldOverride,
+      textOverride: effective.textOverride,
     );
     AppColors.apply(palette);
+    AppColors.setBackgroundGradient(effective.gradientBackground);
     AppText.fontFamily = effective.fontFamily;
     final theme = AppTheme.build(
       palette: palette,
       radius: effective.radius,
       reducedMotion: effective.reducedMotion,
+      headingFontFamily: effective.headingFontFamily,
+      inputStyle: effective.inputStyle,
+      gradientBackground: effective.gradientBackground,
     );
 
     return MaterialApp.router(
@@ -112,11 +122,18 @@ class _SiraajAppState extends ConsumerState<SiraajApp>
       ],
       builder: (context, child) {
         final media = MediaQuery.of(context);
+        Widget content = child ?? const SizedBox.shrink();
+        if (effective.gradientBackground) {
+          content = DecoratedBox(
+            decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
+            child: content,
+          );
+        }
         return MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(effective.fontScale),
           ),
-          child: child ?? const SizedBox.shrink(),
+          child: content,
         );
       },
       routerConfig: AppRouter.router,

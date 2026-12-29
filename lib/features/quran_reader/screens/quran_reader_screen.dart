@@ -71,6 +71,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   @override
   void initState() {
     super.initState();
+    _audioPlayer.setReleaseMode(ReleaseMode.stop);
     _audioPlayer.onPlayerComplete.listen((_) {
       if (mounted) {
         setState(() {
@@ -97,6 +98,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   Future<void> _loadAyahsAndTafsir(int surahNumber) async {
+    try {
+      await _audioPlayer.stop();
+    } catch (_) {}
     setState(() {
       _currentSurah = surahNumber;
       _isLoading = true;
@@ -476,7 +480,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.menu_book,
@@ -606,7 +610,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                               fontSize: 14, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.accent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
@@ -625,7 +629,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                               fontSize: 14, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white.withOpacity(0.2),
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),

@@ -83,10 +83,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final duas = _getFilteredDuas(maps, selectedCategory);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.handshake,
@@ -363,7 +363,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 10),
                       shape: RoundedRectangleBorder(
@@ -385,7 +385,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.accent,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 10),
                       shape: RoundedRectangleBorder(

@@ -153,7 +153,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                 style: AppText.amiri(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.text,
+                  color: AppColors.text,
                 ),
               ),
             ),
@@ -163,7 +163,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
           'لقد أكملت ${widget.category.name}\nبارك الله فيك',
           style: AppText.amiri(
             fontSize: 16,
-            color: isDark ? Colors.white70 : AppColors.muted,
+            color: AppColors.muted,
           ),
           textAlign: TextAlign.center,
         ),
@@ -190,9 +190,9 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? AppColors.surface : Colors.white;
-    final textColor = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final cardColor = AppColors.surface;
+    final textColor = AppColors.text;
+    final muted = AppColors.muted;
 
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -249,7 +249,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 10),
                       shape: RoundedRectangleBorder(
@@ -407,7 +407,7 @@ class _AzkarListWidgetState extends State<AzkarListWidget> {
                                   onPressed: () => _resetCount(index),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.warning,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor: AppColors.onPrimary,
                                     padding: EdgeInsets.zero,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),

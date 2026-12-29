@@ -20,6 +20,8 @@ import '../../features/radio/data/radio_data.dart';
 import '../../features/stories/data/stories_data.dart';
 import '../../features/videos/data/video_data.dart';
 import '../../features/zakat/data/zakat_data.dart';
+import '../auth/auth_models.dart';
+import '../auth/auth_providers.dart';
 import '../sync/sync_client.dart';
 import '../sync/sync_client_provider.dart';
 import 'contact_links_data.dart';
@@ -199,11 +201,24 @@ class ContentState {
 
 class ContentNotifier extends StateNotifier<ContentState> {
   final SyncClient? _sync;
+  final bool Function()? _canManage;
 
-  ContentNotifier({SyncClient? sync})
+  ContentNotifier({SyncClient? sync, bool Function()? canManage})
       : _sync = sync,
+        _canManage = canManage,
         super(const ContentState()) {
     _load();
+  }
+
+  /// Content mutations (text, images, links, lists) are only allowed for the
+  /// admin or accounts holding the `manage_content` permission. Remote content
+  /// received from the sync server bypasses this check.
+  void _ensureCanManage() {
+    if (_canManage != null && !_canManage!()) {
+      throw const AuthException(
+        'ليست لديك صلاحية تعديل المحتوى. تواصل مع المشرف لمنحك صلاحية إدارة المحتوى.',
+      );
+    }
   }
 
   static const List<String> libraryCollections = [
@@ -593,6 +608,7 @@ class ContentNotifier extends StateNotifier<ContentState> {
   }
 
   Future<void> _upsertItem(String collection, Map<String, String> item) async {
+    _ensureCanManage();
     final items = [...state.itemsFor(collection)];
     final id = item['id'] ?? '';
     final index = items.indexWhere((e) => e['id'] == id);
@@ -606,6 +622,7 @@ class ContentNotifier extends StateNotifier<ContentState> {
   }
 
   Future<void> _deleteItem(String collection, String id) async {
+    _ensureCanManage();
     final items =
         state.itemsFor(collection).where((e) => e['id'] != id).toList();
     await _setItems(collection, items);
@@ -619,6 +636,7 @@ class ContentNotifier extends StateNotifier<ContentState> {
     String collection,
     List<Map<String, String>> items,
   ) async {
+    _ensureCanManage();
     await _setItems(collection, items);
     await _enqueue(collection, 'replace', collection, {'items': items});
   }
@@ -787,5 +805,8 @@ class ContentNotifier extends StateNotifier<ContentState> {
 
 final contentProvider =
     StateNotifierProvider<ContentNotifier, ContentState>((ref) {
-  return ContentNotifier(sync: ref.read(syncClientProvider));
+  return ContentNotifier(
+    sync: ref.read(syncClientProvider),
+    canManage: () => ref.read(authProvider).can(Permissions.manageContent),
+  );
 });

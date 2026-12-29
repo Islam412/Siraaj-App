@@ -134,10 +134,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.background : AppColors.background;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final bg = AppColors.scaffoldColor;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : AppColors.border;
@@ -150,7 +150,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(

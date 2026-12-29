@@ -367,6 +367,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
   Future<void> _openSettingsSheet() async {
     final keys = await _service.loadKeys();
+    var offlineOnly = await _service.loadOfflineOnly();
     if (!mounted) return;
     final groqController = TextEditingController(text: keys['groq']);
     final geminiController = TextEditingController(text: keys['gemini']);
@@ -383,9 +384,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (sheetContext) {
-        final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        final textColor = isDark ? Colors.white : AppColors.text;
-        final muted = isDark ? Colors.white70 : AppColors.muted;
+        return StatefulBuilder(builder: (sheetContext, setSheetState) {
+        final textColor = AppColors.text;
+        final muted = AppColors.muted;
         return SafeArea(
           top: false,
           child: Center(
@@ -452,7 +453,26 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       label: 'OpenRouter API Key (موديل :free)',
                       hint: 'sk-or-...',
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: AppColors.accent,
+                      title: Text(
+                        'وضع العمل دون إنترنت (المساعدة المحلية فقط)',
+                        style: AppText.amiri(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: textColor,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'عند التفعيل يجيب المساعد فوراً من المعرفة المحفوظة داخل التطبيق دون أي اتصال بالإنترنت.',
+                        style: AppText.amiri(fontSize: 12, color: muted, height: 1.5),
+                      ),
+                      value: offlineOnly,
+                      onChanged: (v) => setSheetState(() => offlineOnly = v),
+                    ),
+                    const SizedBox(height: 8),
                     ElevatedButton.icon(
                       onPressed: () async {
                         await _service.saveKeys(
@@ -460,6 +480,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                           gemini: geminiController.text,
                           openrouter: openRouterController.text,
                         );
+                        await _service.saveOfflineOnly(offlineOnly);
+                        if (offlineOnly) _service.resetNetworkCooldown();
                         if (sheetContext.mounted) Navigator.pop(sheetContext);
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -481,7 +503,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -494,6 +516,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             ),
           ),
         );
+        });
       },
     );
     groqController.dispose();
@@ -512,7 +535,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       controller: controller,
       obscureText: true,
       style: TextStyle(
-          color: isDark ? Colors.white : AppColors.text, fontSize: 14),
+          color: AppColors.text, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -531,19 +554,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.background : AppColors.background;
+    final bgColor = AppColors.scaffoldColor;
     final appBarColor =
         isDark ? AppColors.appBar : AppColors.primary;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final textColor = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final textColor = AppColors.text;
+    final muted = AppColors.muted;
     final gold = AppColors.accent;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: appBarColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -975,7 +998,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       disabledBackgroundColor: isDark
                           ? Colors.white.withValues(alpha: 0.08)
                           : AppColors.border,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: EdgeInsets.zero,
                       shape: const CircleBorder(),
                       elevation: 0,
@@ -1025,7 +1048,7 @@ class _SuggestionChip extends StatelessWidget {
             label,
             style: AppText.amiri(
               fontSize: 13.5,
-              color: isDark ? Colors.white : AppColors.text,
+              color: AppColors.text,
             ),
           ),
         ),

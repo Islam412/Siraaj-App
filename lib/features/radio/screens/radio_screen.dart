@@ -166,10 +166,10 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
     final filteredStations = _getFilteredStations(allStations);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.radio,

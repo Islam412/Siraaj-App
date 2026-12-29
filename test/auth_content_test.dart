@@ -112,6 +112,38 @@ void main() {
     auth.dispose();
   });
 
+  test('content edits are rejected without manage_content permission', () async {
+    var allowed = false;
+    final content = ContentNotifier(canManage: () => allowed);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await expectLater(
+      () => content.addAnnouncement(title: 'x', body: 'y'),
+      throwsA(isA<AuthException>()),
+    );
+    await expectLater(
+      () => content.saveItem('videos', {
+        'id': 'v1',
+        'title': 't',
+        'url': 'https://example.com/v',
+      }),
+      throwsA(isA<AuthException>()),
+    );
+    await expectLater(
+      () => content.deleteItem('announcements', 'missing'),
+      throwsA(isA<AuthException>()),
+    );
+    expect(content.state.announcements, isEmpty);
+    expect(content.state.videos, isEmpty);
+
+    // A role with `manage_content` (or the admin) can edit.
+    allowed = true;
+    await content.addAnnouncement(title: 'x', body: 'y');
+    expect(content.state.announcements.length, 1);
+    await content.deleteItem('announcements', content.state.announcements.first['id']!);
+    expect(content.state.announcements, isEmpty);
+    content.dispose();
+  });
+
   test('custom role and content CRUD work', () async {
     final service = AuthService();
     final auth = AuthNotifier(service);

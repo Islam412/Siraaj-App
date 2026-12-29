@@ -20,10 +20,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           title: widget.story.title,
@@ -247,7 +247,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onPrimary,
                     padding: const EdgeInsets.symmetric(
                         vertical: 16, horizontal: 12),
                     shape: RoundedRectangleBorder(
@@ -324,7 +324,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 12),
                       shape: RoundedRectangleBorder(

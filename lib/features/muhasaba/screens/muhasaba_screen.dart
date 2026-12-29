@@ -161,10 +161,10 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
         : allQuestions.where((q) => q.category == selectedCategory).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         title: ResponsiveAppBarTitle(
           icon: Icons.account_balance,
@@ -270,7 +270,7 @@ class _MuhasabaScreenState extends ConsumerState<MuhasabaScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.accent,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                           vertical: 16, horizontal: 12),
                       shape: RoundedRectangleBorder(

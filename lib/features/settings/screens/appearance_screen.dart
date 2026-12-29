@@ -8,6 +8,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/ui/appearance_models.dart';
 import '../../../core/ui/appearance_providers.dart';
+import '../widgets/appearance_widgets.dart';
 
 class AppearanceScreen extends ConsumerWidget {
   const AppearanceScreen({super.key});
@@ -55,9 +56,9 @@ class AppearanceScreen extends ConsumerWidget {
     final effective = ref.watch(effectiveAppearanceProvider);
     final accent = AppColors.accent;
 
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
+    final muted = AppColors.muted;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : AppColors.border;
@@ -68,10 +69,10 @@ class AppearanceScreen extends ConsumerWidget {
     final user = auth.currentUser;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: ResponsiveAppBarTitle(
@@ -100,6 +101,17 @@ class AppearanceScreen extends ConsumerWidget {
             padding: Responsive.pageInsets(context, top: 14, bottom: 34),
             children: [
               _accountCard(context, user, auth, isDark),
+              const SizedBox(height: 14),
+              _sectionCard(
+                surface: surface,
+                border: border,
+                title: 'معاينة حية فورية',
+                icon: Icons.visibility_rounded,
+                accent: accent,
+                text: text,
+                muted: muted,
+                child: LiveAppearancePreview(effective: effective),
+              ),
               const SizedBox(height: 14),
               _sectionCard(
                 surface: surface,
@@ -304,6 +316,56 @@ class AppearanceScreen extends ConsumerWidget {
                           ),
                         );
                       }),
+                    ),
+                    const SizedBox(height: 18),
+                    AppearanceExtraControls(
+                      primaryColor: userUi.primaryColorValue,
+                      accentColor: userUi.accentColorValue,
+                      backgroundColor: userUi.backgroundColorValue,
+                      surfaceColor: userUi.surfaceColorValue,
+                      fieldColor: userUi.fieldColorValue,
+                      textColor: userUi.textColorValue,
+                      headingFontFamily: userUi.headingFontFamily,
+                      inputStyle: userUi.safeInputStyle,
+                      backgroundStyle: userUi.safeBackgroundStyle,
+                      fallbackPrimary:
+                          kColorPaletteOptions[effective.paletteIndex].primary,
+                      fallbackAccent: kAccentOptions[effective.accentIndex].color,
+                      fallbackBackground: _basePalette(effective).background,
+                      fallbackSurface: _basePalette(effective).surface,
+                      fallbackField: _basePalette(effective).surfaceAlt,
+                      fallbackText: _basePalette(effective).text,
+                      text: text,
+                      muted: muted,
+                      border: border,
+                      accent: accent,
+                      onPrimaryColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setPrimaryColor(v),
+                      onAccentColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setAccentColor(v),
+                      onBackgroundColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setBackgroundColor(v),
+                      onSurfaceColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setSurfaceColor(v),
+                      onFieldColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setFieldColor(v),
+                      onTextColorChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setTextColor(v),
+                      onHeadingFontChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setHeadingFontFamily(v),
+                      onInputStyleChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setInputStyle(v),
+                      onBackgroundStyleChanged: (v) => ref
+                          .read(userUiPrefsProvider.notifier)
+                          .setBackgroundStyle(v),
                     ),
                   ],
                 ),
@@ -605,6 +667,19 @@ class AppearanceScreen extends ConsumerWidget {
     );
   }
 
+  SiraajPalette _basePalette(EffectiveAppearance effective) {
+    final brightness = effective.themeMode == 'system'
+        ? WidgetsBinding.instance.platformDispatcher.platformBrightness
+        : (effective.themeMode == 'dark'
+            ? Brightness.dark
+            : Brightness.light);
+    return SiraajPalette.resolve(
+      isDark: brightness == Brightness.dark,
+      primarySeed: kColorPaletteOptions[effective.paletteIndex].primary,
+      accentSeed: kAccentOptions[effective.accentIndex].color,
+    );
+  }
+
   Widget _label(String text, Color color) => Text(
         text,
         style: AppText.amiri(
@@ -693,7 +768,7 @@ class AppearanceScreen extends ConsumerWidget {
                 style: AppText.amiri(fontWeight: FontWeight.bold),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
                 side: BorderSide(color: Colors.white.withValues(alpha: 0.65)),
                 backgroundColor: Colors.white.withValues(alpha: 0.12),
               ),

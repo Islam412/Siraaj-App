@@ -131,6 +131,8 @@ class SyncController extends StateNotifier<SyncStatus> {
         }
         final content = _ref.read(contentProvider);
         final globalUi = _ref.read(globalUiConfigProvider);
+        final currentUserId = auth.currentUser?.id;
+        final localPrefs = _ref.read(userUiPrefsProvider);
         await client.bootstrap({
           'users': auth.users.map((u) => u.toJson()).toList(),
           'roles': auth.roles.map((r) => r.toJson()).toList(),
@@ -141,6 +143,8 @@ class SyncController extends StateNotifier<SyncStatus> {
           for (final collection in ContentNotifier.libraryCollections)
             collection: content.itemsFor(collection),
           'uiConfig': globalUi.toJson(),
+          if (currentUserId != null && currentUserId.isNotEmpty)
+            'userPrefs': {currentUserId: localPrefs.toJson()},
         });
         initialized = true;
       }
@@ -192,6 +196,18 @@ class SyncController extends StateNotifier<SyncStatus> {
           await _ref.read(globalUiConfigProvider.notifier).applyRemote(
                 GlobalUiConfig.fromJson(
                   Map<String, dynamic>.from(remote['uiConfig'] as Map),
+                ),
+              );
+        }
+        // Per-account personalization follows the account across devices. It
+        // is applied only when there are no unsent local mutations so an
+        // offline change is never overwritten before it is pushed.
+        if (pending.isEmpty &&
+            remote['userPrefs'] is Map &&
+            _ref.read(authProvider).currentUser != null) {
+          await _ref.read(userUiPrefsProvider.notifier).applyRemote(
+                UserUiPrefs.fromJson(
+                  Map<String, dynamic>.from(remote['userPrefs'] as Map),
                 ),
               );
         }

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter/material.dart' show Color, ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -191,6 +191,108 @@ void main() {
       userB.dispose();
       reloadA.dispose();
       resetA.dispose();
+    });
+
+    test('custom colors, heading font, field style and background serialize', () {
+      final prefs = UserUiPrefs.fromJson({
+        'primaryColor': '#112233',
+        'accentColor': 0xFFB8922A,
+        'backgroundColor': '#0A0B0C',
+        'surfaceColor': '#123456',
+        'fieldColor': '#223344',
+        'textColor': '#F0E8D8',
+        'headingFontFamily': 'DroidKufi',
+        'inputStyle': 'outlined',
+        'backgroundStyle': 'gradient',
+      });
+      expect(prefs.primaryColorValue, 0xFF112233);
+      expect(prefs.accentColorValue, 0xFFB8922A);
+      expect(prefs.backgroundColorValue, 0xFF0A0B0C);
+      expect(prefs.surfaceColorValue, 0xFF123456);
+      expect(prefs.fieldColorValue, 0xFF223344);
+      expect(prefs.textColorValue, 0xFFF0E8D8);
+      expect(prefs.safeHeadingFontFamily, 'DroidKufi');
+      expect(prefs.safeInputStyle, 'outlined');
+      expect(prefs.safeBackgroundStyle, 'gradient');
+      final encoded = prefs.toJson();
+      final decoded = UserUiPrefs.fromJson(encoded);
+      expect(decoded.primaryColorValue, prefs.primaryColorValue);
+      expect(decoded.headingFontFamily, 'DroidKufi');
+      expect(decoded.inputStyle, 'outlined');
+      expect(decoded.backgroundStyle, 'gradient');
+
+      const global = GlobalUiConfig(
+        primaryColor: 0xFF123456,
+        accentColor: 0xFFABCDEF,
+        backgroundColor: 0xFF050505,
+        surfaceColor: 0xFF151515,
+        fieldColor: 0xFF202020,
+        textColor: 0xFFEEEEEE,
+        headingFontFamily: 'NotoNaskhArabic',
+        inputStyle: 'underline',
+        backgroundStyle: 'gradient',
+        forceAppearance: true,
+      );
+      expect(global.hasAppearanceOverride, isTrue);
+      final effective = EffectiveAppearance.resolve(prefs, global);
+      expect(effective.primaryOverride, const Color(0xFF123456));
+      expect(effective.accentOverride, const Color(0xFFABCDEF));
+      expect(effective.backgroundOverride, const Color(0xFF050505));
+      expect(effective.surfaceOverride, const Color(0xFF151515));
+      expect(effective.fieldOverride, const Color(0xFF202020));
+      expect(effective.textOverride, const Color(0xFFEEEEEE));
+      expect(effective.headingFontFamily, 'NotoNaskhArabic');
+      expect(effective.inputStyle, 'underline');
+      expect(effective.gradientBackground, isTrue);
+      expect(effective.primaryColor, const Color(0xFF123456));
+
+      // Invalid custom values are ignored and fall back to palette defaults.
+      final safe = UserUiPrefs.fromJson({
+        'primaryColor': 'not-a-color',
+        'headingFontFamily': 'ComicSans',
+        'inputStyle': 'weird',
+        'backgroundStyle': 'noise',
+      });
+      expect(safe.primaryColorValue, isNull);
+      expect(safe.headingFontFamily, isNull);
+      expect(safe.safeInputStyle, 'filled');
+      expect(safe.safeBackgroundStyle, 'solid');
+    });
+
+    test('per-account appearance changes are queued to sync outbox', () async {
+      final client = SyncClient(
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+      );
+      final notifier = UserUiNotifier(
+        'siraaj_ui_prefs_sync_test',
+        userId: 'usr_1',
+        sync: client,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await notifier.setPrimaryColor(0xFF102030);
+      await notifier.setInputStyle('underline');
+      final pending = await client.pendingOps();
+      expect(pending, isNotEmpty);
+      final op = pending.last;
+      expect(op.collection, 'userPrefs');
+      expect(op.id, 'usr_1');
+      expect(op.op, 'upsert');
+      expect(op.data?['primaryColor'], 0xFF102030);
+      expect(op.data?['inputStyle'], 'underline');
+      expect(op.data?['followGlobalAppearance'], isFalse);
+
+      // Remote prefs are applied without creating another outbox entry.
+      final before = (await client.pendingOps()).length;
+      await notifier.applyRemote(
+        const UserUiPrefs(
+          themeMode: 'dark',
+          paletteIndex: 2,
+          inputStyle: 'outlined',
+        ),
+      );
+      expect(notifier.state.themeMode, 'dark');
+      expect((await client.pendingOps()).length, before);
+      notifier.dispose();
     });
 
     test('admin global appearance overrides user when followed or forced', () {

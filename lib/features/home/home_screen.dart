@@ -40,7 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: AppBar(
         backgroundColor:
             isDark ? AppColors.appBar : AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         titleSpacing: 10,
         centerTitle: false,
@@ -122,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: Container(
-        color: isDark ? AppColors.background : AppColors.background,
+        color: AppColors.scaffoldColor,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final iconSize = _getIconSize(constraints.maxWidth);
@@ -203,7 +203,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Row(
       children: List.generate(items.length, (i) {
         final item = items[i];
-        final surface = isDark ? AppColors.surface : Colors.white;
+        final surface = AppColors.surface;
         return Expanded(
           child: Padding(
             padding:
@@ -237,7 +237,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : AppColors.text,
+                              AppColors.text,
                         ),
                       ),
                     ],
@@ -269,7 +269,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           style: AppText.amiri(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.text,
+            color: AppColors.text,
           ),
         ),
         const Spacer(),
@@ -311,7 +311,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: AppText.amiri(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.text,
+                color: AppColors.text,
               ),
             ),
           ],
@@ -322,7 +322,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.surface : Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppColors.accent.withValues(alpha: 0.4),
@@ -343,7 +343,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
                           color:
-                              isDark ? Colors.white : AppColors.text,
+                              AppColors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -352,7 +352,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: AppText.amiri(
                           fontSize: 13.5,
                           color:
-                              isDark ? Colors.white70 : AppColors.muted,
+                              AppColors.muted,
                           height: 1.55,
                         ),
                       ),
@@ -658,9 +658,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showSettings(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? AppColors.surface : Colors.white;
-    final text = isDark ? Colors.white : AppColors.text;
+    final surface = AppColors.surface;
+    final text = AppColors.text;
 
     showModalBottomSheet<void>(
       context: context,
@@ -820,7 +819,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.2.1',
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.3.0',
                       style: AppText.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),

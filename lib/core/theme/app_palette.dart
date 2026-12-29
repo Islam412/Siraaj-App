@@ -102,9 +102,20 @@ class SiraajPalette extends ThemeExtension<SiraajPalette> {
     required bool isDark,
     required Color primarySeed,
     required Color accentSeed,
+    Color? primaryOverride,
+    Color? accentOverride,
+    Color? backgroundOverride,
+    Color? surfaceOverride,
+    Color? fieldOverride,
+    Color? textOverride,
   }) {
-    final pHsl = HSLColor.fromColor(primarySeed);
-    final aHsl = HSLColor.fromColor(accentSeed);
+    final resolvedDark = backgroundOverride != null
+        ? backgroundOverride.computeLuminance() < 0.45
+        : isDark;
+    final primaryBase = primaryOverride ?? primarySeed;
+    final accentBase = accentOverride ?? accentSeed;
+    final pHsl = HSLColor.fromColor(primaryBase);
+    final aHsl = HSLColor.fromColor(accentBase);
 
     HSLColor tune(HSLColor hsl, {double? hue, double? sat, double? light}) =>
         HSLColor.fromAHSL(
@@ -114,10 +125,12 @@ class SiraajPalette extends ThemeExtension<SiraajPalette> {
           (light ?? hsl.lightness).clamp(0.0, 1.0),
         );
 
-    final primary = isDark
-        ? tune(pHsl, light: pHsl.lightness < 0.42 ? 0.58 : pHsl.lightness)
-            .toColor()
-        : primarySeed;
+    final primary = primaryOverride != null
+        ? primaryOverride
+        : (resolvedDark
+            ? tune(pHsl, light: pHsl.lightness < 0.42 ? 0.58 : pHsl.lightness)
+                .toColor()
+            : primaryBase);
     final primaryDark = tune(pHsl, sat: pHsl.saturation * 0.78, light: 0.17)
         .toColor();
     final primaryLight = tune(
@@ -125,7 +138,7 @@ class SiraajPalette extends ThemeExtension<SiraajPalette> {
       light: (pHsl.lightness + 0.12).clamp(0.35, 0.72),
     ).toColor();
 
-    final accent = accentSeed;
+    final accent = accentBase;
     final accentLight = tune(
       aHsl,
       light: (aHsl.lightness + 0.13).clamp(0.45, 0.78),
@@ -141,26 +154,32 @@ class SiraajPalette extends ThemeExtension<SiraajPalette> {
       light: (aHsl.lightness - 0.12).clamp(0.16, 0.45),
     ).toColor();
 
-    final background = isDark
-        ? tune(pHsl, sat: pHsl.saturation * 0.55, light: 0.065).toColor()
-        : Color.lerp(const Color(0xFFF5F6F8), primarySeed, 0.035)!;
-    final surface = isDark
-        ? tune(pHsl, sat: pHsl.saturation * 0.50, light: 0.115).toColor()
-        : Colors.white;
-    final surfaceAlt = isDark
-        ? tune(pHsl, sat: pHsl.saturation * 0.48, light: 0.16).toColor()
-        : Color.lerp(Colors.white, primarySeed, 0.055)!;
-    final appBar = isDark
+    final background = backgroundOverride ??
+        (resolvedDark
+            ? tune(pHsl, sat: pHsl.saturation * 0.55, light: 0.065).toColor()
+            : Color.lerp(const Color(0xFFF5F6F8), primaryBase, 0.035)!);
+    final surface = surfaceOverride ??
+        (resolvedDark
+            ? tune(pHsl, sat: pHsl.saturation * 0.50, light: 0.115).toColor()
+            : Colors.white);
+    final surfaceAlt = fieldOverride ??
+        (resolvedDark
+            ? tune(pHsl, sat: pHsl.saturation * 0.48, light: 0.16).toColor()
+            : Color.lerp(surface, primaryBase, 0.055)!);
+    final appBar = resolvedDark
         ? tune(pHsl, sat: pHsl.saturation * 0.80, light: 0.24).toColor()
-        : primarySeed;
-    final text = isDark ? const Color(0xFFF0E8D8) : const Color(0xFF1A1A1A);
-    final muted = isDark ? const Color(0xFF9FB0CA) : const Color(0xFF5F6B7A);
-    final border = isDark
+        : primary;
+    final text = textOverride ??
+        (resolvedDark ? const Color(0xFFF0E8D8) : const Color(0xFF1A1A1A));
+    final muted = textOverride != null
+        ? Color.lerp(textOverride, background, 0.38)!
+        : (resolvedDark ? const Color(0xFF9FB0CA) : const Color(0xFF5F6B7A));
+    final border = resolvedDark
         ? Colors.white.withValues(alpha: 0.11)
-        : Color.lerp(const Color(0xFFE1E6EE), primarySeed, 0.06)!;
+        : Color.lerp(const Color(0xFFE1E6EE), primaryBase, 0.06)!;
 
     return SiraajPalette(
-      isDark: isDark,
+      isDark: resolvedDark,
       primary: primary,
       primaryDark: primaryDark,
       primaryLight: primaryLight,
@@ -175,10 +194,12 @@ class SiraajPalette extends ThemeExtension<SiraajPalette> {
       text: text,
       muted: muted,
       border: border,
-      success: isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32),
-      danger: isDark ? const Color(0xFFEF5350) : const Color(0xFFC62828),
-      warning: isDark ? const Color(0xFFFFB74D) : const Color(0xFFE38B00),
-      onPrimary: Colors.white,
+      success: resolvedDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32),
+      danger: resolvedDark ? const Color(0xFFEF5350) : const Color(0xFFC62828),
+      warning: resolvedDark ? const Color(0xFFFFB74D) : const Color(0xFFE38B00),
+      onPrimary: primaryOverride != null && primaryOverride.computeLuminance() > 0.55
+          ? const Color(0xFF1A1A1A)
+          : Colors.white,
     );
   }
 
@@ -264,13 +285,33 @@ class AppColors {
     primarySeed: kColorPaletteOptions.first.primary,
     accentSeed: const Color(0xFFB8922A),
   );
+  static bool _gradient = false;
 
   static SiraajPalette get palette => _current;
   static bool get isDark => _current.isDark;
+  static bool get backgroundGradientEnabled => _gradient;
 
   static void apply(SiraajPalette palette) {
     _current = palette;
   }
+
+  static void setBackgroundGradient(bool enabled) {
+    _gradient = enabled;
+  }
+
+  /// Transparent when the user/admin enabled the gradient background so the
+  /// root gradient decoration shows through; otherwise the solid background.
+  static Color get scaffoldColor => _gradient ? Colors.transparent : background;
+
+  static LinearGradient get backgroundGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          background,
+          Color.lerp(background, primary, isDark ? 20 : 11)!
+              .withValues(alpha: 1),
+        ],
+      );
 
   static Color get primary => _current.primary;
   static Color get primaryDark => _current.primaryDark;

@@ -19,10 +19,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.background : AppColors.background;
+    final bgColor = AppColors.scaffoldColor;
     final appBarColor =
         isDark ? AppColors.appBar : AppColors.primary;
-    final sidebarColor = isDark ? AppColors.surface : Colors.white;
+    final sidebarColor = AppColors.surface;
     final content = ref.watch(contentProvider);
     final categories = _allCategories(content);
     final selected = _selectedIndex >= categories.length ? 0 : _selectedIndex;
@@ -32,7 +32,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: appBarColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         centerTitle: true,
         title: Text(
@@ -245,8 +245,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     List<HadithCategory> categories,
     int selectedIndex,
   ) {
-    final textColor = isDark ? Colors.white : AppColors.text;
-    final muted = isDark ? Colors.white70 : AppColors.muted;
+    final textColor = AppColors.text;
+    final muted = AppColors.muted;
 
     return Container(
       color: sidebarColor,
@@ -381,8 +381,8 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
 
   Widget _buildHadithList(
       BuildContext context, bool isDark, HadithCategory category) {
-    final cardColor = isDark ? AppColors.surface : Colors.white;
-    final textColor = isDark ? Colors.white : AppColors.text;
+    final cardColor = AppColors.surface;
+    final textColor = AppColors.text;
     final categoryColor = _parseHexColor(category.color);
     final compact = MediaQuery.sizeOf(context).width < 420;
 

@@ -80,7 +80,7 @@ if [ "$REBUILD" = "1" ] || [ ! -f "$WEB_DIR/index.html" ]; then
     exit 1
   fi
   echo "⏳ بناء نسخة الويب (flutter build web --release)..."
-  (cd "$ROOT_DIR" && "$FLUTTER_BIN" build web --release)
+  (cd "$ROOT_DIR" && "$FLUTTER_BIN" build web --release --no-web-resources-cdn)
 fi
 
 if [ ! -f "$WEB_DIR/index.html" ]; then

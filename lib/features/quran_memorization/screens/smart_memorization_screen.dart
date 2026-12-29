@@ -243,10 +243,10 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.scaffoldColor,
       appBar: AppBar(
         backgroundColor: AppColors.appBar,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         title: ResponsiveAppBarTitle(
           icon: Icons.auto_awesome,
           iconColor: AppColors.accent,
@@ -587,7 +587,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                     style: AppText.amiri(fontSize: 14)),
                 style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onPrimary,
                     padding: const EdgeInsets.symmetric(
                         vertical: 14, horizontal: 8)))),
         const SizedBox(width: 10),
@@ -607,7 +607,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                     style: AppText.amiri(fontSize: 14)),
                 style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.onPrimary,
                     padding: const EdgeInsets.symmetric(
                         vertical: 14, horizontal: 8)))),
       ],
@@ -710,7 +710,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                               style: AppText.amiri(fontSize: 14)),
                           style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.accent,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.onPrimary,
                               padding: const EdgeInsets.symmetric(
                                   vertical: 14, horizontal: 8)))),
                   const SizedBox(width: 10),
@@ -727,7 +727,7 @@ class _SmartMemorizationScreenState extends State<SmartMemorizationScreen> {
                               style: AppText.amiri(fontSize: 14)),
                           style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.onPrimary,
                               padding: const EdgeInsets.symmetric(
                                   vertical: 14, horizontal: 8)))),
                 ],

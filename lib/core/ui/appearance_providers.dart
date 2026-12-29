@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/auth_models.dart';
 import '../auth/auth_providers.dart';
+import '../sync/sync_client.dart';
 import '../sync/sync_client_provider.dart';
 import '../theme/app_palette.dart';
 import 'appearance_models.dart';
@@ -107,6 +108,15 @@ class GlobalUiNotifier extends StateNotifier<GlobalUiConfig> {
     Object? reducedMotion = _unset,
     Object? iconFrameIndex = _unset,
     bool? forceAppearance,
+    Object? primaryColor = _unset,
+    Object? accentColor = _unset,
+    Object? backgroundColor = _unset,
+    Object? surfaceColor = _unset,
+    Object? fieldColor = _unset,
+    Object? textColor = _unset,
+    Object? headingFontFamily = _unset,
+    Object? inputStyle = _unset,
+    Object? backgroundStyle = _unset,
   }) async {
     _ensurePermission();
     final next = state.copyWith(
@@ -119,6 +129,15 @@ class GlobalUiNotifier extends StateNotifier<GlobalUiConfig> {
       reducedMotion: reducedMotion,
       iconFrameIndex: iconFrameIndex,
       forceAppearance: forceAppearance,
+      primaryColor: primaryColor,
+      accentColor: accentColor,
+      backgroundColor: backgroundColor,
+      surfaceColor: surfaceColor,
+      fieldColor: fieldColor,
+      textColor: textColor,
+      headingFontFamily: headingFontFamily,
+      inputStyle: inputStyle,
+      backgroundStyle: backgroundStyle,
     );
     await _commit(next);
   }
@@ -134,11 +153,26 @@ final globalUiConfigProvider =
 /// Per-user UI personalization. The storage key includes the current account
 /// id (or `guest`), so every user's preferences are completely independent.
 class UserUiNotifier extends StateNotifier<UserUiPrefs> {
-  UserUiNotifier(this.storageKey) : super(const UserUiPrefs()) {
+  UserUiNotifier(
+    this.storageKey, {
+    String? userId,
+    SyncClient? sync,
+  })  : _userId = userId,
+        _sync = sync,
+        super(const UserUiPrefs()) {
     _load();
   }
 
   final String storageKey;
+  final String? _userId;
+  final SyncClient? _sync;
+  bool _remoteApplied = false;
+
+  bool get _canSync =>
+      _sync != null &&
+      _userId != null &&
+      _userId!.isNotEmpty &&
+      _userId != 'guest';
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -148,7 +182,7 @@ class UserUiNotifier extends StateNotifier<UserUiPrefs> {
       final next = UserUiPrefs.fromJson(
         Map<String, dynamic>.from(jsonDecode(raw) as Map),
       );
-      if (mounted) state = next;
+      if (mounted && !_remoteApplied) state = next;
     } catch (_) {
       // Ignore corrupted prefs.
     }
@@ -162,6 +196,28 @@ class UserUiNotifier extends StateNotifier<UserUiPrefs> {
   Future<void> _commit(UserUiPrefs next) async {
     if (!mounted) return;
     state = next;
+    await _persist();
+    if (_canSync) {
+      // Per-account personalization is queued to the sync server so the same
+      // account receives its exact interface on every device/version.
+      await _sync!.enqueue(
+        collection: 'userPrefs',
+        op: 'upsert',
+        id: _userId!,
+        data: next.toJson(),
+      );
+    }
+  }
+
+  /// Applies this account's personalization pulled from the sync server
+  /// without re-enqueueing it.
+  Future<void> applyRemote(UserUiPrefs prefs) async {
+    if (jsonEncode(state.toJson()) == jsonEncode(prefs.toJson())) {
+      _remoteApplied = true;
+      return;
+    }
+    _remoteApplied = true;
+    if (mounted) state = prefs;
     await _persist();
   }
 
@@ -252,6 +308,64 @@ class UserUiNotifier extends StateNotifier<UserUiPrefs> {
     await _commitLocalAppearance(state.copyWith(iconFrame: safe));
   }
 
+  int? _safeColor(int? value) {
+    if (value == null) return null;
+    return parseAppearanceColor(value);
+  }
+
+  Future<void> setPrimaryColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(primaryColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setAccentColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(accentColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setBackgroundColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(backgroundColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setSurfaceColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(surfaceColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setFieldColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(fieldColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setTextColor(int? value) async {
+    await _commitLocalAppearance(
+      state.copyWith(textColor: _safeColor(value)),
+    );
+  }
+
+  Future<void> setHeadingFontFamily(String? family) async {
+    final safe = family == null ? null : validateHeadingFont(family);
+    await _commitLocalAppearance(
+      state.copyWith(headingFontFamily: safe),
+    );
+  }
+
+  Future<void> setInputStyle(String style) async {
+    final safe = validateInputStyle(style) ?? 'filled';
+    await _commitLocalAppearance(state.copyWith(inputStyle: safe));
+  }
+
+  Future<void> setBackgroundStyle(String style) async {
+    final safe = validateBackgroundStyle(style) ?? 'solid';
+    await _commitLocalAppearance(state.copyWith(backgroundStyle: safe));
+  }
+
   Future<void> reset() async {
     await _commit(const UserUiPrefs());
   }
@@ -264,7 +378,11 @@ final userUiPrefsProvider =
       (s) => s.initialized ? (s.currentUser?.id ?? 'guest') : 'guest',
     ),
   );
-  return UserUiNotifier('siraaj_ui_prefs_v1_$userId');
+  return UserUiNotifier(
+    'siraaj_ui_prefs_v1_$userId',
+    userId: userId,
+    sync: ref.read(syncClientProvider),
+  );
 });
 
 
