@@ -1,4 +1,4 @@
-# منصات التشغيل وحالة النسخ — Siraaj 2.4.0+16
+# منصات التشغيل وحالة النسخ — Siraaj 2.5.0+17
 
 كل المنصات تستخدم نفس الكود المشترك في `lib/` ونفس الأصول في `assets/` ونفس الاختبارات في `test/`.
 
@@ -6,7 +6,7 @@
 
 | المنصة | مجلد المشروع (المصدر/الإعدادات) | ملفات التشغيل داخل المجلد | مكان النسخة الجاهزة بعد البناء | أمر البناء |
 |---|---|---|---|---|
-| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.4.0+16-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
+| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.5.0+17-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
 | **iOS** | `ios/` | `ios/Runner/Info.plist`، `ios/Runner.xcodeproj/project.pbxproj`، `ios/Runner/AppDelegate.swift` | `build/ios/iphoneos/Runner.app` أو `build/ios/ipa/*.ipa` | `flutter build ipa --release` (على macOS + Xcode) |
 | **Linux** | `linux/` | `linux/CMakeLists.txt`، `linux/runner/my_application.cc`، `linux/com.siraaj.app.desktop`، `linux/siraaj.png` | `build/linux/x64/release/bundle/` (الملف التنفيذي `siraaj`) | `flutter build linux --release` |
 | **Windows** | `windows/` | `windows/CMakeLists.txt`، `windows/runner/main.cpp`، `windows/runner/Runner.rc` | `build/windows/x64/runner/Release/siraaj.exe` | `flutter build windows --release` |
@@ -22,12 +22,12 @@
   - macOS: `PRODUCT_BUNDLE_IDENTIFIER` = `com.siraaj.app` واسم التطبيق `Siraaj.app`
   - Linux: `APPLICATION_ID` = `com.siraaj.app` و`BINARY_NAME` = `siraaj`
   - Windows: الملف التنفيذي `siraaj.exe` واسم المنتج `Siraaj`
-- الإصدار: **2.4.0+16** (versionName 2.4.0 / versionCode 16)
+- الإصدار: **2.5.0+17** (versionName 2.5.0 / versionCode 17)
 
 ## الأذونات والإعدادات المضافة لكل منصة
 
-- **Android**: `INTERNET`، `ACCESS_NETWORK_STATE`، `ACCESS_FINE_LOCATION`، `ACCESS_COARSE_LOCATION`، `RECORD_AUDIO`، `POST_NOTIFICATIONS`، `RECEIVE_BOOT_COMPLETED`، `SCHEDULE_EXACT_ALARM`، `VIBRATE`، `usesCleartextTraffic` لشبكة LAN، مستقبلات `ScheduledNotificationReceiver`/`ScheduledNotificationBootReceiver`، أيقونة إشعار `ic_stat_siraaj`، بالإضافة إلى `queries` لفتح الروابط `https` والمكالمات `tel` والبريد `mailto` وخدمة التعرف على الكلام. `compileSdk = 37` (مطلوب لـ flutter_local_notifications 23).
-- **iOS**: أوصاف استخدام الموقع والميكروفون والتعرف على الكلام والشبكة المحلية (`NSLocationWhenInUseUsageDescription`، `NSMicrophoneUsageDescription`، `NSSpeechRecognitionUsageDescription`، `NSLocalNetworkUsageDescription`) مع ATS للشبكة المحلية، `UNUserNotificationCenter.delegate` في `AppDelegate.swift`، وأصوات الإشعارات مضافة إلى الحزمة، ولغات الواجهة `ar` / `en`.
+- **Android**: `INTERNET`، `ACCESS_NETWORK_STATE`، `ACCESS_FINE_LOCATION`، `ACCESS_COARSE_LOCATION`، `RECORD_AUDIO`، `POST_NOTIFICATIONS`، `RECEIVE_BOOT_COMPLETED`، `SCHEDULE_EXACT_ALARM`، `VIBRATE`، `usesCleartextTraffic` لشبكة LAN، مستقبلات `ScheduledNotificationReceiver`/`ScheduledNotificationBootReceiver`، أيقونة إشعار `ic_stat_siraaj`، بالإضافة إلى `queries` لفتح الروابط `https` والمكالمات `tel` والبريد `mailto` وخدمة التعرف على الكلام. `compileSdk = 37` (مطلوب لـ flutter_local_notifications 23). اختيار أيقونة مخصصة يستخدم photo picker ولا يحتاج أذونات تخزين إضافية.
+- **iOS**: أوصاف استخدام الموقع والميكروفون والتعرف على الكلام والشبكة المحلية ومكتبة الصور (`NSLocationWhenInUseUsageDescription`، `NSMicrophoneUsageDescription`، `NSSpeechRecognitionUsageDescription`، `NSLocalNetworkUsageDescription`، `NSPhotoLibraryUsageDescription`) مع ATS للشبكة المحلية، `UNUserNotificationCenter.delegate` في `AppDelegate.swift`، وأصوات الإشعارات مضافة إلى الحزمة، ولغات الواجهة `ar` / `en`.
 - **macOS**: entitlements للشبكة (`network.client`) والموقع (`personal-information.location`) والميكروفون (`device.audio-input`) في Debug وRelease، وأوصاف الاستخدام في `Info.plist`.
 - **Linux**: ملف سطح مكتب `com.siraaj.app.desktop` وأيقونة `siraaj.png` تُثبَّت داخل حزمة `bundle/share/`.
 - **Windows**: بيانات المنتج والشركة والإصدار في `Runner.rc` وعنوان النافذة `Siraaj`.
@@ -36,12 +36,12 @@
 ## حالة البناء الحالية
 
 - `flutter analyze`: 0 أخطاء compile و0 warnings (باقي infos قديمة).
-- `flutter test`: 36/36 ناجحة (منها اختبارات تلاوات القراء وزوايا القبلة والمظهر ومزامنة تفضيلات الحساب وصلاحيات المحتوى).
-- **Android APK**: آخر بناء بعد تحسينات 2.4.0+16 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
-  `releases/Siraaj-2.4.0+16-android-release.apk` (الحزمة `com.siraaj.app`، الإصدار `2.4.0`، versionCode 16، موقّعة بـ debug keys للتجربة).
+- `flutter test`: 38/38 ناجحة (منها اختبارات تلاوات القراء وزوايا القبلة والمظهر وأيقونات الأقسام ومزامنة تفضيلات الحساب وصلاحيات المحتوى والمحتوى الجديد).
+- **Android APK**: آخر بناء بعد تحسينات 2.5.0+17 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
+  `releases/Siraaj-2.5.0+17-android-release.apk` (الحزمة `com.siraaj.app`، الإصدار `2.5.0`، versionCode 17، موقّعة بـ debug keys للتجربة).
   كما توجد النسخة الأصلية في `build/app/outputs/flutter-apk/app-release.apk`.
   تم تحديث Android Gradle Plugin إلى `9.1.1` وGradle Wrapper إلى `9.5.0` ليتوافق مع Flutter 3.50.3.
-- **Web**: تم بناء `flutter build web --release --no-web-resources-cdn` بنجاح والنسخة في `build/web/` (`version.json` = 2.4.0 / 16) مع تضمين CanvasKit والموارد محلياً بدون CDN، وتم تشغيلها محلياً على
+- **Web**: تم بناء `flutter build web --release --no-web-resources-cdn` بنجاح والنسخة في `build/web/` (`version.json` = 2.5.0 / 17) مع تضمين CanvasKit والموارد محلياً بدون CDN، وتم تشغيلها محلياً على
   `http://127.0.0.1:8080` عبر `run.sh` (خدمة الويب + خادم المزامنة).
 - بناء iOS / Linux / Windows / macOS يحتاج أدوات كل نظام:
   - iOS / macOS: جهاز macOS + Xcode.
@@ -102,7 +102,7 @@
 - **المساعد الذكي**: ربط بموديل مجاني بدون مفتاح (LLM7 · gpt-oss:20b) ثم Pollinations كبديل، مع مفاتيح Groq/Gemini/OpenRouter
   المجانية الاختيارية والوضع المحلي عند تعذر الاتصال.
 - **القبلة**: حركة انسيابية للبوصلة (TweenAnimationBuilder بأقصر مسار زاوي) مع اهتزاز عند الوصول للاتجاه الصحيح.
-- **النسخة الحالية**: 2.4.0+16 — APK في `releases/Siraaj-2.4.0+16-android-release.apk`.
+- **النسخة الحالية**: 2.5.0+17 — APK في `releases/Siraaj-2.5.0+17-android-release.apk`.
 
 
 ## وضع الأوفلاين الكامل والإصدارات المنشورة
@@ -199,6 +199,17 @@
 - **إصلاح تلاوة الآيات:** إعادة تنزيل 703 ملفات تلاوات كاملة لـ 19 قارئاً (إجمالي ~17.6MB) وضبط `ReleaseMode.stop` وإيقاف المشغّل عند تغيير السورة.
 - **أوفلاين كامل:** خيار «دون إنترنت» للمساعد مع تراجع سريع محلي، وبناء Web بـ `--no-web-resources-cdn` (CanvasKit محلي).
 - **الإصدار:** `2.3.0+15` — `flutter analyze` 0 errors/warnings، `flutter test` 36/36، بناء APK وWeb جديدين.
+
+## تحديث 2.5.0+17 (2026-12-31)
+
+- **خلفية صورة لبانر الصلاة:** إظهار `assets/images/app_banner.png` بوضوح خلف بطاقة الصلاة في الرئيسية مع تظليل داكن شفاف يحافظ على قراءة النصوص.
+- **أيقونات الأقسام:** المشرف يرفع أيقونة مخصصة من جهازه (تُصغّر وتُضغط وتُزامن كـ data URI بعد تحقق السيرفر)، والمستخدم العادي يختار من 20 أيقونة مضمّنة ثابتة لقسمه الخاص (`UserUiPrefs.iconOverrides`) مع استعادة الافتراضية.
+- **قسم «أحب الأعمال إلى الله»:** `/best-deeds` — مواسم رمضان والعشر الأوائل من ذي الحجة ويوم عرفة والعشر الأواخر و«أحب الأعمال» العامة مع أدلة قرآنية ونبوية وكشف تلقائي للموسم الهجري.
+- **قسم «تعالوا نعيش على سنة النبي ﷺ»:** `/sunnah` — 7 تصنيفات و50 سنة عملية مع دليل وورد يومي محفوظ محلياً يتجدد كل يوم.
+- **أيقونات جديدة:** `assets/icons/best_deeds.png` و`assets/icons/sunnah.png` وإضافتهما لخيارات الأيقونات الثابتة.
+- **أذونات iOS:** إضافة `NSPhotoLibraryUsageDescription`.
+- **تحديث الإصدار لكل المنصات:** Android `versionName 2.5.0 / versionCode 17`، iOS `MARKETING_VERSION 2.5.0 / build 17`، macOS `2.5.0 / 17`، Windows `2.5.0`، Linux `APPLICATION_VERSION 2.5.0`، Web `2.5.0 / 17`.
+- `flutter analyze`: 0 errors/warnings؛ `flutter test`: 38/38؛ بناء APK (115,043,289 بايت) وWeb جديدين.
 
 ## تحديث 2.4.0+16 (2026-12-29)
 

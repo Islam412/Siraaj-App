@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/assistant/screens/assistant_screen.dart';
 import '../../features/asma_allah/screens/asma_allah_screen.dart';
 import '../../features/azkar/screens/azkar_screen.dart';
+import '../../features/best_deeds/screens/best_deeds_screen.dart';
 import '../../features/books/screens/book_screen.dart';
 import '../../features/calendar/screens/calendar_screen.dart';
 import '../../features/contact/contact_screen.dart';
@@ -24,6 +25,7 @@ import '../../features/radio/screens/radio_screen.dart';
 import '../../features/settings/screens/appearance_screen.dart';
 import '../../features/stories/screens/stories_screen.dart';
 import '../../features/sync/screens/sync_screen.dart';
+import '../../features/sunnah/screens/sunnah_screen.dart';
 import '../../features/tafsir/screens/tafsir_screen.dart';
 import '../../features/tajweed/screens/tajweed_screen.dart';
 import '../../features/tasbih/screens/tasbih_screen.dart';
@@ -63,6 +65,8 @@ class AppRouter {
       GoRoute(path: '/assistant', name: 'assistant', builder: (context, state) => const AssistantScreen()),
       GoRoute(path: '/contact', name: 'contact', builder: (context, state) => const ContactScreen()),
       GoRoute(path: '/reminders', name: 'reminders', builder: (context, state) => const RemindersScreen()),
+      GoRoute(path: '/best-deeds', name: 'bestDeeds', builder: (context, state) => const BestDeedsScreen()),
+      GoRoute(path: '/sunnah', name: 'sunnah', builder: (context, state) => const SunnahScreen()),
       GoRoute(path: '/appearance', name: 'appearance', builder: (context, state) => const AppearanceScreen()),
       GoRoute(path: '/sync', name: 'sync', builder: (context, state) => const SyncScreen()),
       // Only the admin dashboard requires login.

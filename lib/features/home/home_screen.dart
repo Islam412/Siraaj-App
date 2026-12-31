@@ -5,6 +5,7 @@ import '../../core/content/content_providers.dart';
 import '../../core/providers/prayer_providers.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/ui/appearance_providers.dart';
+import '../../core/ui/app_icon_image.dart';
 import '../prayer/services/prayer_time_service.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -159,8 +160,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             .map(
                               (feature) => _buildFeatureCard(
                                 context,
-                                iconPath: globalUi.iconFor(
-                                    feature.route, feature.iconAsset),
+                                iconPath: userUi.iconFor(
+                                  feature.route,
+                                  globalUi,
+                                  feature.iconAsset,
+                                ),
                                 title: feature.title,
                                 subtitle: feature.subtitle,
                                 iconSize: iconSize,
@@ -399,6 +403,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Image.asset(
               'assets/images/app_banner.png',
               fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
               errorBuilder: (context, error, stackTrace) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -421,9 +426,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.background,
-                    AppColors.background,
-                    AppColors.primary
+                    Colors.black.withValues(alpha: 0.38),
+                    Colors.black.withValues(alpha: 0.18),
+                    Colors.black.withValues(alpha: 0.58),
                   ],
                 ),
               ),
@@ -542,7 +547,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor =
         isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.border;
-    final icon = Image.asset(
+    final icon = SiraajIconImage(
       iconPath,
       width: iconSize,
       height: iconSize,
@@ -819,7 +824,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.4.0',
+                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.5.0',
                       style: AppText.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),

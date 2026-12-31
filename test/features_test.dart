@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart' show Color, ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +9,13 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:siraaj/core/sync/sync_client.dart';
+import 'package:siraaj/core/ui/app_icon_image.dart';
 import 'package:siraaj/core/ui/appearance_models.dart';
 import 'package:siraaj/core/ui/appearance_providers.dart';
 import 'package:siraaj/features/assistant/services/assistant_command_service.dart';
+import 'package:siraaj/features/best_deeds/data/best_deeds_data.dart';
 import 'package:siraaj/features/reminders/models/reminder_models.dart';
+import 'package:siraaj/features/sunnah/data/sunnah_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -413,6 +417,126 @@ void main() {
       expect(own.paletteIndex, 1);
       expect(own.fontFamily, 'Amiri');
       expect(own.fromGlobal, isFalse);
+    });
+
+    test('section icons support user fixed picks and admin uploads', () async {
+      // All feature icons used by the catalog exist offline.
+      for (final feature in kAppFeatures) {
+        expect(File(feature.iconAsset).existsSync(), isTrue,
+            reason: 'Missing icon ${feature.iconAsset}');
+      }
+      for (final option in kAppIconOptions) {
+        expect(File(option.asset).existsSync(), isTrue,
+            reason: 'Missing picker icon ${option.asset}');
+      }
+      expect(featureByRoute('/best-deeds'), isNotNull);
+      expect(featureByRoute('/sunnah'), isNotNull);
+
+      final user = UserUiPrefs.fromJson({
+        'iconOverrides': {
+          '/quran': 'assets/icons/best_deeds.png',
+          '/hadith': 'assets/icons/not-in-fixed-set.png',
+          '/radio': 'data:image/png;base64,aGVsbG8=',
+        },
+      });
+      expect(user.iconOverrides, {'/quran': 'assets/icons/best_deeds.png'});
+
+      const global = GlobalUiConfig(
+        iconOverrides: {'/quran': 'assets/icons/sunnah.png'},
+      );
+      expect(
+        user.iconFor('/quran', global, 'assets/icons/quran.png'),
+        'assets/icons/best_deeds.png',
+      );
+      expect(
+        user.iconFor('/hadith', global, 'assets/icons/hadith.png'),
+        'assets/icons/hadith.png',
+      );
+
+      final pngData = 'data:image/png;base64,aGVsbG8=';
+      final parsedGlobal = GlobalUiConfig.fromJson({
+        'iconOverrides': {
+          '/best-deeds': pngData,
+          '/sunnah': 'data:image/png;base64,@@not-base64@@',
+          '/radio': 'javascript:alert(1)',
+        },
+      });
+      expect(parsedGlobal.iconOverrides['/best-deeds'], pngData);
+      expect(parsedGlobal.iconOverrides.containsKey('/sunnah'), isFalse);
+      expect(parsedGlobal.iconOverrides.containsKey('/radio'), isFalse);
+
+      // Uploaded bytes become a size-checked data URI.
+      final upload = Uint8List.fromList([
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3,
+      ]);
+      final dataUri = iconDataUriFromBytes(upload);
+      expect(dataUri, startsWith('data:image/png;base64,'));
+      expect(decodeCustomIconBytes(dataUri!), upload);
+      expect(iconDataUriFromBytes(Uint8List.fromList([1, 2, 3])), isNull);
+
+      // Personal icon choices persist per account and sync in userPrefs.
+      final client = SyncClient(
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+      );
+      final notifier = UserUiNotifier(
+        'siraaj_ui_prefs_icon_test',
+        userId: 'usr_icon',
+        sync: client,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await notifier.setUserIcon('/quran', 'assets/icons/best_deeds.png');
+      await notifier.setUserIcon('/sunnah', 'assets/icons/sunnah.png');
+      expect(notifier.state.iconOverrides['/quran'],
+          'assets/icons/best_deeds.png');
+      final pending = await client.pendingOps();
+      expect(pending.last.data?['iconOverrides'], {
+        '/quran': 'assets/icons/best_deeds.png',
+        '/sunnah': 'assets/icons/sunnah.png',
+      });
+      await notifier.setUserIcon('/quran', null);
+      expect(notifier.state.iconOverrides.containsKey('/quran'), isFalse);
+      notifier.dispose();
+    });
+
+    test('best deeds and sunnah content is complete and offline', () {
+      final ids = kBestDeedsOccasions.map((o) => o.id).toSet();
+      expect(
+        ids,
+        containsAll([
+          'general',
+          'ramadan',
+          'dhul_hijjah',
+          'arafah',
+          'last_ten',
+        ]),
+      );
+      for (final occasion in kBestDeedsOccasions) {
+        expect(occasion.items.length, greaterThanOrEqualTo(5));
+        for (final item in occasion.items) {
+          expect(item.title.trim(), isNotEmpty);
+          expect(item.detail.trim(), isNotEmpty);
+          expect(item.evidence.trim(), isNotEmpty);
+        }
+      }
+      expect(currentBestDeedsOccasionId(month: 9, day: 10), 'ramadan');
+      expect(currentBestDeedsOccasionId(month: 9, day: 21), 'last_ten');
+      expect(currentBestDeedsOccasionId(month: 12, day: 1), 'dhul_hijjah');
+      expect(currentBestDeedsOccasionId(month: 12, day: 9), 'arafah');
+      expect(currentBestDeedsOccasionId(month: 3, day: 5), 'general');
+
+      expect(kSunnahCategories.length, greaterThanOrEqualTo(6));
+      expect(totalSunnahItems(), greaterThanOrEqualTo(30));
+      final itemIds = <String>{};
+      for (final category in kSunnahCategories) {
+        expect(category.items, isNotEmpty);
+        for (final item in category.items) {
+          expect(itemIds.add(item.id), isTrue,
+              reason: 'Duplicate sunnah id ${item.id}');
+          expect(item.title.trim(), isNotEmpty);
+          expect(item.detail.trim(), isNotEmpty);
+          expect(item.evidence.trim(), isNotEmpty);
+        }
+      }
     });
   });
 

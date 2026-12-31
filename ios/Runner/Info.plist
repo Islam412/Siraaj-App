@@ -79,6 +79,8 @@
 	<string>نحتاج إلى الوصول إلى موقعك لتحديد اتجاه القبلة ومواقيت الصلاة بدقة.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>نحتاج إلى الميكروفون لتسجيل التلاوات والبحث الصوتي.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>نحتاج إلى مكتبة الصور لاختيار أيقونة مخصصة لأقسام التطبيق من جهازك.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>نحتاج إلى التعرف على الكلام لتسميع القرآن والبحث الصوتي.</string>
 	<key>NSLocalNetworkUsageDescription</key>

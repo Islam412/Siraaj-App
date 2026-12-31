@@ -1,7 +1,7 @@
 name: siraaj
 description: Siraaj - Your Daily Islamic Companion
 publish_to: 'none'
-version: 2.4.0+16
+version: 2.5.0+17
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -30,6 +30,7 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

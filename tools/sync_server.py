@@ -199,6 +199,56 @@ def sanitize_appearance_fields(value: dict[str, Any], out: dict[str, Any]) -> No
         out["backgroundStyle"] = background_style
 
 
+APP_ICON_ASSETS = {
+    "assets/icons/assistant.png",
+    "assets/icons/best_deeds.png",
+    "assets/icons/sunnah.png",
+    "assets/icons/quran.png",
+    "assets/icons/qibla.png",
+    "assets/icons/prayer.png",
+    "assets/icons/tasbih.png",
+    "assets/icons/azkar.png",
+    "assets/icons/hadith.png",
+    "assets/icons/radio.png",
+    "assets/icons/podcast.png",
+    "assets/icons/lectures.png",
+    "assets/icons/books.png",
+    "assets/icons/asma_allah.png",
+    "assets/icons/zakat.png",
+    "assets/icons/calendar.png",
+    "assets/icons/stories.png",
+    "assets/icons/duas.png",
+    "assets/icons/muhasaba.png",
+    "assets/icons/app_icon.png",
+}
+MAX_CUSTOM_ICON_DATA_LENGTH = 360000
+
+
+def sanitize_global_icon(value: Any) -> str | None:
+    """Admins can use a bundled icon or upload a resized image data URI."""
+    raw = str(value or "").strip()
+    if raw in APP_ICON_ASSETS:
+        return raw
+    if (
+        raw.startswith("data:image/")
+        and ";base64," in raw
+        and len(raw) <= MAX_CUSTOM_ICON_DATA_LENGTH
+    ):
+        try:
+            decoded = base64.b64decode(raw.split(",", 1)[1], validate=True)
+        except Exception:
+            return None
+        if decoded:
+            return raw
+    return None
+
+
+def sanitize_fixed_icon(value: Any) -> str | None:
+    """Regular users may only pick from the fixed bundled icon set."""
+    raw = str(value or "").strip()
+    return raw if raw in APP_ICON_ASSETS else None
+
+
 def sanitize_user_prefs(value: Any) -> dict[str, Any]:
     out: dict[str, Any] = {}
     if not isinstance(value, dict):
@@ -219,6 +269,15 @@ def sanitize_user_prefs(value: Any) -> dict[str, Any]:
             if route.startswith("/") and route not in clean_order:
                 clean_order.append(route)
         out["featureOrder"] = clean_order
+    raw_icons = value.get("iconOverrides")
+    if isinstance(raw_icons, dict):
+        clean_icons: dict[str, str] = {}
+        for key, val in raw_icons.items():
+            route = str(key).strip()
+            icon = sanitize_fixed_icon(val)
+            if route.startswith("/") and icon is not None:
+                clean_icons[route] = icon
+        out["iconOverrides"] = clean_icons
     for key, max_value in (("accentIndex", 60), ("paletteIndex", 60)):
         raw = value.get(key)
         if raw is None:
@@ -279,9 +338,9 @@ def sanitize_ui_config(value: Any) -> dict[str, Any]:
     if isinstance(icons, dict):
         for key, val in icons.items():
             route = str(key).strip()
-            asset = str(val).strip()
-            if route.startswith("/") and asset:
-                clean_icons[route] = asset
+            icon = sanitize_global_icon(val)
+            if route.startswith("/") and icon is not None:
+                clean_icons[route] = icon
     out: dict[str, Any] = {"hiddenRoutes": clean_hidden, "iconOverrides": clean_icons}
 
     theme_mode = str(value.get("themeMode") or "").strip()

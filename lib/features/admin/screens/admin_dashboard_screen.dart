@@ -7,6 +7,8 @@ import '../../../core/auth/auth_providers.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/ui/appearance_models.dart';
+import '../../../core/ui/app_icon_image.dart';
+import '../../../core/ui/icon_picker_dialog.dart';
 import '../../settings/widgets/appearance_widgets.dart';
 import '../../../core/ui/appearance_providers.dart';
 import '../../azkar/data/azkar_data.dart';
@@ -2198,8 +2200,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           p: p,
           title: 'الأيقونات والواجهة العامة',
           subtitle:
-              'تحكّم في أيقونات الأقسام وإظهارها لجميع المستخدمين. تُزامن التغييرات تلقائياً مع كل الأجهزة والنسخ المتصلة. '
-              'أي مستخدم يستطيع بعدها إخفاء أقسام إضافية أو ترتيبها لحسابه فقط.',
+              'تحكّم في أيقونات الأقسام وإظهارها لجميع المستخدمين. يمكنك اختيار أيقونة ثابتة أو رفع أيقونة مخصصة من جهازك. تُزامن التغييرات تلقائياً مع كل الأجهزة والنسخ المتصلة. '
+              'وأي مستخدم عادي يستطيع اختيار أيقونات ثابتة لأقسامه أو إخفاء أقسام إضافية أو ترتيبها لحسابه فقط.',
           action: OutlinedButton.icon(
             onPressed: ui.hiddenRoutes.isEmpty &&
                     ui.iconOverrides.isEmpty &&
@@ -2261,7 +2263,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
+                    child: SiraajIconImage(
                       icon,
                       width: 44,
                       height: 44,
@@ -2755,131 +2757,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     AppFeature feature,
   ) async {
     final ui = ref.read(globalUiConfigProvider);
-    final chosen = await showDialog<String>(
+    final p = _AdminPalette.of(context);
+    final chosen = await showSiraajIconPickerDialog(
       context: context,
-      builder: (dialogContext) {
-        final p = _AdminPalette.of(dialogContext);
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Dialog(
-            backgroundColor: p.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520, maxHeight: 580),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'أيقونة قسم ${feature.title}',
-                      style: AppText.amiri(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                        color: p.text,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'اختر أيقونة تظهر لجميع المستخدمين على كل الأجهزة.',
-                      style: AppText.amiri(fontSize: 12.5, color: p.muted),
-                    ),
-                    const SizedBox(height: 12),
-                    Flexible(
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 0.82,
-                        ),
-                        itemCount: kAppIconOptions.length,
-                        itemBuilder: (context, index) {
-                          final option = kAppIconOptions[index];
-                          final selected =
-                              ui.iconFor(feature.route, feature.iconAsset) ==
-                                  option.asset;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () =>
-                                Navigator.pop(dialogContext, option.asset),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? p.gold.withValues(alpha: 0.16)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: selected
-                                      ? p.gold
-                                      : (p.isDark
-                                          ? Colors.white.withValues(alpha: 0.12)
-                                          : AppColors.border),
-                                  width: selected ? 2 : 1,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: Image.asset(
-                                      option.asset,
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (_, __, ___) => Icon(
-                                        Icons.image_not_supported_outlined,
-                                        color: p.muted,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    option.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppText.amiri(
-                                      fontSize: 11.5,
-                                      color: p.text,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          child: Text('إلغاء',
-                              style: AppText.amiri(
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                        const SizedBox(width: 6),
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext, ''),
-                          child: Text('استعادة الافتراضية',
-                              style: AppText.amiri(
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+      title: 'أيقونة قسم ${feature.title}',
+      subtitle:
+          'اختر أيقونة ثابتة أو ارفع صورة مخصصة من جهازك؛ ستظهر لجميع المستخدمين على كل الأجهزة.',
+      currentIcon: ui.iconFor(feature.route, feature.iconAsset),
+      allowUpload: true,
+      surface: p.surface,
+      text: p.text,
+      muted: p.muted,
+      accent: p.gold,
+      border: p.isDark
+          ? Colors.white.withValues(alpha: 0.12)
+          : AppColors.border,
     );
     if (chosen == null) return;
     try {
@@ -2887,7 +2779,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           .read(globalUiConfigProvider.notifier)
           .setIcon(feature.route, chosen.isEmpty ? null : chosen);
       if (context.mounted) {
-        _toast(context, 'تم حفظ أيقونة القسم وستُزامن لكل الأجهزة');
+        _toast(
+          context,
+          chosen.isEmpty
+              ? 'تمت استعادة الأيقونة الافتراضية'
+              : 'تم حفظ أيقونة القسم وستُزامن لكل الأجهزة',
+        );
       }
     } on AuthException catch (e) {
       if (context.mounted) _toast(context, e.message, error: true);

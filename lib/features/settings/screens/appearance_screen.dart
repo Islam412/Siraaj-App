@@ -8,6 +8,8 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/ui/appearance_models.dart';
 import '../../../core/ui/appearance_providers.dart';
+import '../../../core/ui/app_icon_image.dart';
+import '../../../core/ui/icon_picker_dialog.dart';
 import '../widgets/appearance_widgets.dart';
 
 class AppearanceScreen extends ConsumerWidget {
@@ -20,7 +22,7 @@ class AppearanceScreen extends ConsumerWidget {
         title: Text('إعادة ضبط تخصيصي',
             style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text(
-          'سيتم إرجاع الثيم واللون والخط وحجم الخط وشكل الحواف وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
+          'سيتم إرجاع الثيم واللون والخط وحجم الخط وشكل الحواف وأيقونات الأقسام وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
           style: AppText.amiri(fontSize: 14.5, height: 1.6),
         ),
         actions: [
@@ -555,7 +557,7 @@ class AppearanceScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'رتب الأقسام كما تحب أو أخفِ ما لا تحتاجه. هذا الترتيب خاص بحسابك فقط.',
+                      'رتب الأقسام كما تحب، وغيّر أيقونة أي قسم من مجموعة الأيقونات الثابتة، أو أخفِ ما لا تحتاجه. هذا التخصيص خاص بحسابك فقط.',
                       style: AppText.amiri(fontSize: 12.5, color: muted),
                     ),
                     const SizedBox(height: 10),
@@ -564,8 +566,13 @@ class AppearanceScreen extends ConsumerWidget {
                       final globallyHidden = !globalUi.isVisible(feature.route);
                       final visible =
                           !userUi.isHidden(feature.route) && !globallyHidden;
-                      final icon =
-                          globalUi.iconFor(feature.route, feature.iconAsset);
+                      final icon = userUi.iconFor(
+                        feature.route,
+                        globalUi,
+                        feature.iconAsset,
+                      );
+                      final userOverridden =
+                          userUi.iconOverrides.containsKey(feature.route);
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(
@@ -581,7 +588,7 @@ class AppearanceScreen extends ConsumerWidget {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(
+                              child: SiraajIconImage(
                                 icon,
                                 width: 38,
                                 height: 38,
@@ -614,8 +621,60 @@ class AppearanceScreen extends ConsumerWidget {
                                         fontSize: 11.5,
                                         color: Colors.redAccent,
                                       ),
+                                    )
+                                  else if (userOverridden)
+                                    Text(
+                                      'أيقونة مخصصة لحسابك',
+                                      style: AppText.amiri(
+                                        fontSize: 11.5,
+                                        color: accent,
+                                      ),
                                     ),
                                 ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'تغيير أيقونة القسم',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () async {
+                                final chosen =
+                                    await showSiraajIconPickerDialog(
+                                  context: context,
+                                  title: 'أيقونة قسم ${feature.title}',
+                                  subtitle:
+                                      'اختر من الأيقونات الثابتة؛ يُحفظ اختيارك لحسابك فقط.',
+                                  currentIcon: icon,
+                                  allowUpload: false,
+                                  surface: surface,
+                                  text: text,
+                                  muted: muted,
+                                  accent: accent,
+                                  border: border,
+                                );
+                                if (chosen == null) return;
+                                await ref
+                                    .read(userUiPrefsProvider.notifier)
+                                    .setUserIcon(
+                                      feature.route,
+                                      chosen.isEmpty ? null : chosen,
+                                    );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        chosen.isEmpty
+                                            ? 'تمت استعادة الأيقونة الافتراضية'
+                                            : 'تم تغيير أيقونة القسم',
+                                        style: AppText.amiri(),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: Icon(
+                                Icons.image_search_rounded,
+                                color: accent,
+                                size: 21,
                               ),
                             ),
                             IconButton(

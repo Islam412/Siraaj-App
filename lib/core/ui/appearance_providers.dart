@@ -88,7 +88,11 @@ class GlobalUiNotifier extends StateNotifier<GlobalUiConfig> {
     if (cleaned.isEmpty) {
       icons.remove(route);
     } else {
-      icons[route] = cleaned;
+      final valid = sanitizeGlobalIconValue(cleaned);
+      if (valid == null) {
+        throw const AuthException('صيغة الأيقونة غير صالحة');
+      }
+      icons[route] = valid;
     }
     await _commit(state.copyWith(iconOverrides: icons));
   }
@@ -230,6 +234,22 @@ class UserUiNotifier extends StateNotifier<UserUiPrefs> {
       list.remove(route);
     }
     await _commit(state.copyWith(hiddenRoutes: list));
+  }
+
+  /// Lets a regular user pick from the fixed bundled icon set for their own
+  /// account. Pass null/empty to return to the default/global icon.
+  Future<void> setUserIcon(String route, String? asset) async {
+    if (featureByRoute(route) == null) return;
+    final icons = Map<String, String>.from(state.iconOverrides);
+    final cleaned = (asset ?? '').trim();
+    if (cleaned.isEmpty) {
+      icons.remove(route);
+    } else {
+      final valid = sanitizeFixedIconValue(cleaned);
+      if (valid == null) return;
+      icons[route] = valid;
+    }
+    await _commit(state.copyWith(iconOverrides: icons));
   }
 
   Future<void> moveFeature(String route, int delta) async {

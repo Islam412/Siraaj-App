@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_palette.dart';
@@ -31,6 +33,18 @@ const List<AppFeature> kAppFeatures = [
     title: 'الأذان والتذكيرات',
     subtitle: 'Adhan & Reminders',
     iconAsset: 'assets/icons/prayer.png',
+  ),
+  AppFeature(
+    route: '/best-deeds',
+    title: 'أحب الأعمال',
+    subtitle: 'Best Deeds',
+    iconAsset: 'assets/icons/best_deeds.png',
+  ),
+  AppFeature(
+    route: '/sunnah',
+    title: 'تعالوا نعيش على السنة',
+    subtitle: 'Live the Sunnah',
+    iconAsset: 'assets/icons/sunnah.png',
   ),
   AppFeature(
     route: '/quran',
@@ -152,6 +166,8 @@ class AppIconOption {
 
 const List<AppIconOption> kAppIconOptions = [
   AppIconOption('assets/icons/assistant.png', 'المساعد'),
+  AppIconOption('assets/icons/best_deeds.png', 'أحب الأعمال'),
+  AppIconOption('assets/icons/sunnah.png', 'السنة النبوية'),
   AppIconOption('assets/icons/quran.png', 'القرآن'),
   AppIconOption('assets/icons/qibla.png', 'القبلة'),
   AppIconOption('assets/icons/prayer.png', 'الصلاة'),
@@ -170,6 +186,39 @@ const List<AppIconOption> kAppIconOptions = [
   AppIconOption('assets/icons/muhasaba.png', 'محاسبة النفس'),
   AppIconOption('assets/icons/app_icon.png', 'أيقونة سراج'),
 ];
+
+/// Validates a global icon override: a bundled icon asset or an uploaded
+/// image data URI within the accepted size limit.
+String? sanitizeGlobalIconValue(dynamic value) {
+  final raw = '${value ?? ''}'.trim();
+  if (raw.isEmpty) return null;
+  if (raw.startsWith('assets/icons/') &&
+      raw.endsWith('.png') &&
+      !raw.contains('..')) {
+    return raw;
+  }
+  if (raw.startsWith('data:image/') &&
+      raw.contains(';base64,') &&
+      raw.length <= 360000) {
+    try {
+      final decoded = base64Decode(raw.substring(raw.indexOf(',') + 1));
+      return decoded.isEmpty ? null : raw;
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
+}
+
+/// Normal users may only choose from the fixed bundled icon set.
+String? sanitizeFixedIconValue(dynamic value) {
+  final raw = '${value ?? ''}'.trim();
+  if (raw.isEmpty) return null;
+  for (final option in kAppIconOptions) {
+    if (option.asset == raw) return raw;
+  }
+  return null;
+}
 
 /// Personal accent palettes available per user.
 class AccentOption {
@@ -559,8 +608,8 @@ class GlobalUiConfig {
     if (rawIcons is Map) {
       rawIcons.forEach((key, value) {
         final route = '$key'.trim();
-        final asset = '$value'.trim();
-        if (route.startsWith('/') && asset.isNotEmpty) {
+        final asset = sanitizeGlobalIconValue(value);
+        if (route.startsWith('/') && asset != null) {
           icons[route] = asset;
         }
       });
@@ -603,6 +652,9 @@ const Object _unset = Object();
 class UserUiPrefs {
   final List<String> hiddenRoutes;
   final List<String> featureOrder;
+
+  /// Per-account section icon overrides limited to the fixed bundled icon set.
+  final Map<String, String> iconOverrides;
   final int accentIndex;
   final double fontScale;
   final String iconFrame;
@@ -629,6 +681,7 @@ class UserUiPrefs {
   const UserUiPrefs({
     this.hiddenRoutes = const [],
     this.featureOrder = const [],
+    this.iconOverrides = const {},
     this.accentIndex = 0,
     this.fontScale = 1.0,
     this.iconFrame = 'none',
@@ -697,6 +750,11 @@ class UserUiPrefs {
 
   bool isHidden(String route) => hiddenRoutes.contains(route);
 
+  /// Resolves the section icon for this account: an explicit personal icon
+  /// override wins, then the admin's global icon, then the built-in default.
+  String iconFor(String route, GlobalUiConfig global, String fallback) =>
+      iconOverrides[route] ?? global.iconFor(route, fallback);
+
   /// Features ordered by the user's preference, filtered by both the global
   /// admin visibility and this user's own hidden list.
   List<AppFeature> orderedFeatures(GlobalUiConfig global) {
@@ -735,6 +793,7 @@ class UserUiPrefs {
   UserUiPrefs copyWith({
     List<String>? hiddenRoutes,
     List<String>? featureOrder,
+    Map<String, String>? iconOverrides,
     int? accentIndex,
     double? fontScale,
     String? iconFrame,
@@ -757,6 +816,7 @@ class UserUiPrefs {
     return UserUiPrefs(
       hiddenRoutes: hiddenRoutes ?? this.hiddenRoutes,
       featureOrder: featureOrder ?? this.featureOrder,
+      iconOverrides: iconOverrides ?? this.iconOverrides,
       accentIndex: accentIndex ?? this.accentIndex,
       fontScale: fontScale ?? this.fontScale,
       iconFrame: iconFrame ?? this.iconFrame,
@@ -796,6 +856,7 @@ class UserUiPrefs {
   Map<String, dynamic> toJson() => {
         'hiddenRoutes': hiddenRoutes,
         'featureOrder': featureOrder,
+        if (iconOverrides.isNotEmpty) 'iconOverrides': iconOverrides,
         'accentIndex': accentIndex,
         'fontScale': fontScale,
         'iconFrame': iconFrame,
@@ -835,6 +896,17 @@ class UserUiPrefs {
         }
       }
     }
+    final icons = <String, String>{};
+    final rawIcons = json['iconOverrides'];
+    if (rawIcons is Map) {
+      rawIcons.forEach((key, value) {
+        final route = '$key'.trim();
+        final asset = sanitizeFixedIconValue(value);
+        if (featureByRoute(route) != null && asset != null) {
+          icons[route] = asset;
+        }
+      });
+    }
     final accent = int.tryParse('${json['accentIndex'] ?? 0}') ?? 0;
     final scale = double.tryParse('${json['fontScale'] ?? 1.0}') ?? 1.0;
     final frame = '${json['iconFrame'] ?? 'none'}';
@@ -851,6 +923,7 @@ class UserUiPrefs {
     return UserUiPrefs(
       hiddenRoutes: hidden,
       featureOrder: order,
+      iconOverrides: icons,
       accentIndex: accent.clamp(0, kAccentOptions.length - 1),
       fontScale: scale.clamp(0.8, 1.5),
       iconFrame: kIconFrameOptions.contains(frame) ? frame : 'none',

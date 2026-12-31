@@ -1,6 +1,6 @@
 # AGENTS — Siraaj App (اقرأ هذا الملف أولاً قبل أي شيء)
 
-> **آخر تحديث:** 2026-12-29 · **الإصدار الحالي:** `2.4.0+16` · **الفرع:** `main`
+> **آخر تحديث:** 2026-12-31 · **الإصدار الحالي:** `2.5.0+17` · **الفرع:** `main`
 > **المشروع النشط:** `/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-App`
 > **تنبيه:** مجلد `../Siraaj-App-backup` نسخة أرشيفية قديمة (`1.2.0+3`) للمرجع فقط — لا تعمل فيه.
 
@@ -44,8 +44,8 @@
   - **إعدادات المشرف العامة** `uiConfig` (`hiddenRoutes` + `iconOverrides` + إعدادات المظهر: `themeMode`, `paletteIndex`, `accentIndex`, `fontFamily`, `fontScale`, `cornerStyle`, `reducedMotion`, `iconFrameIndex`, `forceAppearance`, `primaryColor`, `accentColor`, `backgroundColor`, `surfaceColor`, `fieldColor`, `textColor`, `headingFontFamily`, `inputStyle`, `backgroundStyle`) تُدار من تبويب «الواجهة والأيقونات» في لوحة التحكم (صلاحية `manage_ui`) وتُزامن لكل الأجهزة. الإخفاء العام يتقدم على تفضيل المستخدم، و`followGlobalAppearance` (افتراضياً مفعّل) / `forceAppearance` يجعلان مظهر المشرف يسري على كل الأجهزة.
 - **لوحة التحكم الشاملة + دخول إلزامي:** `/dashboard` يطلب تسجيل دخول جديداً **في كل مرة** (حتى لو وُجدت جلسة محفوظة) لحساب المشرف العام أو أي حساب أنشأه المشرف بدور/صلاحيات مناسبة. تبويب «المحتوى» يدير الآن **23 قسماً** (إضافة/تعديل/حذف): الإعلانات، الأحاديث المضافة، الأذكار المضافة، الكتب، المحاضرات، البودكاست، الإذاعات، القصص، الفيديوهات، روابط التواصل، تصنيفات الأحاديث، مكتبة الأحاديث، تصنيفات الأذكار، مكتبة الأذكار، الأدعية، أسماء الله الحسنى، المحاسبة، الزكاة والصدقات، المدن والمواقيت، القراء، القراءات، كتب التفسير، خطط الختمة. كل الشاشات (الأحاديث، الأذكار، الأدعية، الأسماء، المحاسبة، الزكاة، الصلاة/القبلة للمدن، التسميع للقراء، التفسير، الورد وخطط الختمة) تقرأ المحتوى الديناميكي من `contentProvider`، وتُفتح الروابط الخارجية عبر `url_launcher` (مع بقاء التطبيق يعمل بدون إنترنت).
 - **مزامنة المحتوى لكل الأجهزة:** السيرفر يخزّن 20 مجموعة مكتبة (`books`, `lectures`, `podcasts`, `radio`, `stories`, `videos`, `contactLinks`, `hadithCategories`, `hadithLibrary`, `azkarCategories`, `azkarLibrary`, `duas`, `asmaAllah`, `muhasaba`, `zakat`, `cities`, `reciters`, `qiraat`, `tafsirBooks`, `khatamPlans`) ويقدّمها ضمن الحالة العامة (`/api/state` بدون توكن) لتصل إلى الأجهزة التي لم تسجّل الدخول أبداً؛ الكتابة تبقى محمية بـ `manage_content` وطابور أوفلاين. السيرفرات القديمة تُرقّى تلقائياً عند أول مزامنة لحساب يملك `manage_content`.
-- **الإصدار 2.4.0+16:** APK وWeb مبنيان فعلياً (Web مبني بـ `--no-web-resources-cdn` بدون أي CDN)؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما. إعدادات الإصدار محدثة لكل المنصات (Android/iOS/macOS/Windows/Linux/Web).
-- **تنظيف:** أُزيلت تحذيرات errors/warnings من `flutter analyze` (باقي ~455 info/deprecation قديمة). أُزيلت حزمة `google_fonts` نهائياً (كل الخطوط محلية عبر `AppText`). `flutter test`: 36 اختباراً ناجحاً.
+- **الإصدار 2.5.0+17:** APK وWeb مبنيان فعلياً (Web مبني بـ `--no-web-resources-cdn` بدون أي CDN)؛ iOS/macOS يحتاجان macOS + Xcode؛ Windows/Linux desktop يحتاجان أدوات نظامهما. إعدادات الإصدار محدثة لكل المنصات (Android/iOS/macOS/Windows/Linux/Web). أُضيف قسمان أوفلاين: «أحب الأعمال إلى الله» (`/best-deeds`) و«تعالوا نعيش على سنة النبي ﷺ» (`/sunnah`) بأيقونتين جديدتين، وخلفية صورة واضحة لبانر الصلاة في الرئيسية، وأيقونات أقسام مرفوعة من جهاز المشرف (data URI) واختيار المستخدم من 20 أيقونة ثابتة (`image_picker`, `lib/core/ui/app_icon_image.dart`, `icon_picker_dialog.dart`). `flutter test`: 38 اختباراً ناجحاً.
+- **تنظيف:** أُزيلت تحذيرات errors/warnings من `flutter analyze` (باقي ~475 info/deprecation قديمة). أُزيلت حزمة `google_fonts` نهائياً (كل الخطوط محلية عبر `AppText`).
 - **إصلاح تباين الوضع الفاتح (2.2.1+14):** استبدال النصوص/الخلفيات البيضاء الثابتة في الشاشات المتأثرة بـ `AppColors.text/muted/surface/surfaceAlt/border` (فضائل السور، التفسير، المسبحة، الراديو، أسماء الله، الزكاة، التقويم، القصص وتفاصيلها، الأدعية، المحاسبة، الحفظ والتسميع الذكي، تتبع الورد، التجويد، الفيديوهات، البودكاست، الاستماع والقارئ، القبلة، شاشة القرآن).
 
 ## 2. قواعد العمل الإلزامية
@@ -112,9 +112,9 @@ flutter build web --release --no-web-resources-cdn   # -> build/web/ (كل ال�
 - **macOS/Windows/Linux desktop:** تحتاج أدوات كل نظام لبناء سطح المكتب؛ منطق سطح المكتب يستخدم إشعارات داخل التطبيق أثناء فتحه.
 
 ## 5. الإصدارات والنسخ
-- الإصدار الحالي: **`2.4.0+16`** (versionName `2.4.0` / versionCode `16`، `web/version.json` = 2.4.0 / 16).
-- `releases/` (التفاصيل والبصمات في `releases/README.md`): APK + Web ZIP + Source ZIP للإصدار `2.4.0+16`، مع حذف نسخ `2.3.0+15` القديمة.
-- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.4.0+16-android-release.apk`.
+- الإصدار الحالي: **`2.5.0+17`** (versionName `2.5.0` / versionCode `17`، `web/version.json` = 2.5.0 / 17).
+- `releases/` (التفاصيل والبصمات في `releases/README.md`): APK + Web ZIP + Source ZIP للإصدار `2.5.0+17`، مع حذف نسخ `2.4.0+16` القديمة.
+- نسخة سطح المكتب: `/home/islam/Desktop/Siraaj-2.5.0+17-android-release.apk`.
 - بعد أي إصدار جديد: احذف النسخ القديمة من `releases/` وسطح المكتب، وحدّث `releases/README.md` و`README.md` و`PLATFORMS.md` و`CHANGES.md` و`AGENTS.md`.
 
 ## 6. قرارات وقيود مهمة

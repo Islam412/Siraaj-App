@@ -1,4 +1,4 @@
-# Siraaj — Releases (الإصدار 2.4.0+16)
+# Siraaj — Releases (الإصدار 2.5.0+17)
 
 هذا المجلد يحتوي ملفات الإصدار الجاهزة للتوزيع/التجربة.
 
@@ -6,10 +6,10 @@
 
 الملفات الثلاثة مرفوعة كمرفقات على GitHub Release (ملاحظة: GitHub يستبدل `+` بنقطة `.` في أسماء روابط التحميل):
 
-- **صفحة الإصدار:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.4.0%2B16>
-- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.4.0%2B16/Siraaj-2.4.0.16-android-release.apk>
-- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.4.0%2B16/Siraaj-2.4.0.16-web.zip>
-- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.4.0%2B16/Siraaj-2.4.0.16-source.zip>
+- **صفحة الإصدار:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.5.0%2B17>
+- **APK:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.5.0%2B17/Siraaj-2.5.0.17-android-release.apk>
+- **Web ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.5.0%2B17/Siraaj-2.5.0.17-web.zip>
+- **Source ZIP:** <https://github.com/Islam412/Siraaj-App/releases/download/v2.5.0%2B17/Siraaj-2.5.0.17-source.zip>
 
 > الملفات الثنائية الكبيرة (APK/ZIP) تُستضاف في GitHub Releases وليست داخل شجرة git. قيم SHA-256 في الجدول أدناه مطابقة تماماً لبصمات `digest` التي يعرضها GitHub للمرفقات المرفوعة.
 
@@ -17,13 +17,13 @@
 
 | الملف | المنصة | الحجم | ملاحظات |
 |---|---|---|---|
-| `Siraaj-2.4.0+16-android-release.apk` | Android (APK) | 114,387,638 بايت (~109MB) | جاهز للتثبيت والتجربة (موقّع بـ debug keys). الحزمة `com.siraaj.app`، versionName `2.4.0`، versionCode `16`. يتضمن تلاوات 19 قارئاً أوفلاين (703 ملفات) + 8 أصوات أذان و5 أصوات للصلاة على النبي مضمّنة في موارد Android المحمية من التقليص. SHA-256: `46d50297f806b3a5a1086f6a7c744621ff424f7c0591a200fd8e3f9b6e001c8b` |
-| `Siraaj-2.4.0+16-web.zip` | Web | 58,105,461 بايت (~55MB) | نسخة الويب المبنية بالكامل (`flutter build web --release --no-web-resources-cdn` مع CanvasKit محلي بدون CDN) وتتضمن الأصوات الجديدة. فك الضغط وقدمها عبر أي خادم ملفات ثابت، أو شغّل `./run.sh` من جذر المشروع مباشرة. SHA-256: `f8b2eb6fcb1fcfecf949c5f90c87b4720bc2ab55e589eec5252ea8820067765f` |
-| `Siraaj-2.4.0+16-source.zip` | كل المنصات | 61,480,699 بايت (~59MB) | حزمة المصدر الكاملة (lib + assets + android/ios/linux/macos/web/windows + tools + test + pubspec + run.sh + docs) لبناء أي منصة على جهازها المناسب. SHA-256: `f98ebae1dd8805d1a5dd5e76d285dafd1dda6b77313035a7c7cde660b61cc468` |
+| `Siraaj-2.5.0+17-android-release.apk` | Android (APK) | 115,043,289 بايت (~110MB) | جاهز للتثبيت والتجربة (موقّع بـ debug keys). الحزمة `com.siraaj.app`، versionName `2.5.0`، versionCode `17`. يتضمن تلاوات 19 قارئاً أوفلاين (703 ملفات) + 8 أصوات أذان و5 أصوات للصلاة على النبي مضمّنة في موارد Android المحمية من التقليص + الأقسام الجديدة والأيقونات الجديدة. SHA-256: `9978706a4568779edb708f828f003c6c8f775d91283d3d626c371b24561c6076` |
+| `Siraaj-2.5.0+17-web.zip` | Web | 58,330,218 بايت (~56MB) | نسخة الويب المبنية بالكامل (`flutter build web --release --no-web-resources-cdn` مع CanvasKit محلي بدون CDN) وتتضمن الأصوات والأقسام والأيقونات الجديدة. فك الضغط وقدمها عبر أي خادم ملفات ثابت، أو شغّل `./run.sh` من جذر المشروع مباشرة. SHA-256: `dc24c2f2ca63a164262f0675059580362c7f00abb125c2865b87cab792613216` |
+| `Siraaj-2.5.0+17-source.zip` | كل المنصات | 67,644,838 بايت (~65MB) | حزمة المصدر الكاملة (lib + assets + android/ios/linux/macos/web/windows + tools + test + pubspec + run.sh + docs) لبناء أي منصة على جهازها المناسب. SHA-256: `aa232fdce8726f2b28baddf37bea64c9609302cf63bfb585a12f40cd55d6325c` |
 
-> نسخة سطح المكتب أيضاً على: `/home/islam/Desktop/Siraaj-2.4.0+16-android-release.apk`
+> نسخة سطح المكتب أيضاً على: `/home/islam/Desktop/Siraaj-2.5.0+17-android-release.apk`
 >
-> تمت إزالة كل النسخ القديمة (`2.3.0+15` وما قبلها) من هذا المجلد ومن سطح المكتب.
+> تمت إزالة كل النسخ القديمة (`2.4.0+16` وما قبلها) من هذا المجلد ومن سطح المكتب.
 
 ## تشغيل اللاب (Web + خادم المزامنة)
 
@@ -45,17 +45,17 @@ cd "/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-
 
 - **Android**: تم البناء الفعلي ✅ (`flutter build apk --release`) والتحقق من وجود 23 ملف صوت خام داخل APK.
 - **Web**: تم البناء الفعلي ✅ (`flutter build web --release --no-web-resources-cdn`) ويعمل مع خادم المزامنة عبر `run.sh`.
-- **iOS / macOS**: المشروع جاهز (مجلدات `ios/` و`macos/` محدثة + إعدادات الإشعارات والأصوات في iOS و`MARKETING_VERSION 2.4.0`) لكن البناء يحتاج جهاز macOS + Xcode:
+- **iOS / macOS**: المشروع جاهز (مجلدات `ios/` و`macos/` محدثة + إعدادات الإشعارات والأصوات و`NSPhotoLibraryUsageDescription` في iOS و`MARKETING_VERSION 2.5.0`) لكن البناء يحتاج جهاز macOS + Xcode:
   ```bash
   flutter pub get
   flutter build ipa --release      # iOS
   flutter build macos --release    # macOS
   ```
-- **Windows**: جاهز في `windows/` (`Runner.rc` = 2.4.0) ويحتاج Windows + Visual Studio C++ Build Tools:
+- **Windows**: جاهز في `windows/` (`Runner.rc` = 2.5.0) ويحتاج Windows + Visual Studio C++ Build Tools:
   ```bash
   flutter build windows --release
   ```
-- **Linux**: جاهز في `linux/` (`APPLICATION_VERSION = 2.4.0`) ويحتاج `clang` + `cmake` + `ninja-build` + `pkg-config` + `libgtk-3-dev`:
+- **Linux**: جاهز في `linux/` (`APPLICATION_VERSION = 2.5.0`) ويحتاج `clang` + `cmake` + `ninja-build` + `pkg-config` + `libgtk-3-dev`:
   ```bash
   flutter build linux --release
   ```
@@ -70,6 +70,20 @@ cd "/run/media/islam/1C95FAA833129ACA/project/Mopile Application/Fultter/Siraaj-
 - التذكيرات: إشعارات نظام أصلية بصوت مختار على Android/iOS/macOS؛ على Web/سطح المكتب يعمل المحرك داخل التطبيق أثناء فتحه مع تشغيل الصوت المختار محلياً.
 - المساعد الذكي: يعمل بموديلات مجانية (اختيارية عبر الإنترنت) مع **وضع محلي فوري بدون إنترنت** (خيار «وضع العمل دون إنترنت» + تراجع تلقائي سريع عند فشل الشبكة).
 - صفحة «تواصل مع المطور» تعرض صورة المطور `assets/images/developer.jpg`.
+
+## تحديث 2.5.0+17 (2026-12-31)
+
+- **خلفية صورة لبانر الصلاة:** صورة `assets/images/app_banner.png` المضمّنة تظهر بوضوح خلف بطاقة الصلاة مع طبقة تظليل داكنة شفافة تحافظ على وضوح النصوص.
+- **أيقونات الأقسام:** المشرف يرفع أيقونة مخصصة من جهازه عبر `image_picker` (تُصغّر إلى 256px وتُحفظ كـ data URI وتُزامن لكل الأجهزة)، والمستخدم العادي يختار من 20 أيقونة مضمّنة ثابتة لقسمه الخاص أو يستعيد الافتراضية. السيرفر يتحقق من الصيغة والحجم ويرفض أي أيقونة غير ثابتة في تفضيلات المستخدم.
+- **قسم «أحب الأعمال إلى الله»:** `/best-deeds` — مواسم رمضان والعشر الأوائل من ذي الحجة ويوم عرفة والعشر الأواخر و«أحب الأعمال» العامة بأدلتها، مع كشف تلقائي للموسم من التاريخ الهجري.
+- **قسم «تعالوا نعيش على سنة النبي ﷺ»:** `/sunnah` — 7 تصنيفات و50 سنة عملية مع دليل وورد يومي محفوظ محلياً يتجدد يومياً.
+- **أيقونات جديدة:** `assets/icons/best_deeds.png` و`assets/icons/sunnah.png`.
+- **تحديث الإصدار لكل المنصات:** Android `2.5.0 / 17`، iOS `MARKETING_VERSION 2.5.0 / build 17`، macOS `2.5.0 / 17`، Windows `2.5.0`، Linux `2.5.0`، Web `2.5.0 / 17`.
+- `flutter analyze`: 0 errors/warnings؛ `flutter test`: 38/38؛ بناء APK (115,043,289 بايت) وWeb جديدين.
+- SHA-256:
+  - APK: `9978706a4568779edb708f828f003c6c8f775d91283d3d626c371b24561c6076`
+  - Web: `dc24c2f2ca63a164262f0675059580362c7f00abb125c2865b87cab792613216`
+  - Source: `aa232fdce8726f2b28baddf37bea64c9609302cf63bfb585a12f40cd55d6325c`
 
 ## تحديث 2.4.0+16 (2026-12-29)
 
