@@ -14,4 +14,4 @@ PRODUCT_BUNDLE_IDENTIFIER = com.siraaj.app
 PRODUCT_COPYRIGHT = Copyright © 2026 Eng. Islam Hamdy (Siraaj). All rights reserved.
 
 // App version (also provided by Flutter from pubspec.yaml)
-MARKETING_VERSION = 2.5.0
+MARKETING_VERSION = 2.6.0

@@ -1,4 +1,4 @@
-# منصات التشغيل وحالة النسخ — Siraaj 2.5.0+17
+# منصات التشغيل وحالة النسخ — Siraaj 2.6.0+18
 
 كل المنصات تستخدم نفس الكود المشترك في `lib/` ونفس الأصول في `assets/` ونفس الاختبارات في `test/`.
 
@@ -6,7 +6,7 @@
 
 | المنصة | مجلد المشروع (المصدر/الإعدادات) | ملفات التشغيل داخل المجلد | مكان النسخة الجاهزة بعد البناء | أمر البناء |
 |---|---|---|---|---|
-| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.5.0+17-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
+| **Android** | `android/` | `android/app/build.gradle.kts`، `android/app/src/main/AndroidManifest.xml`، `android/app/src/main/kotlin/com/siraaj/app/MainActivity.kt` | `releases/Siraaj-2.6.0+18-android-release.apk` (منسوخ) و`build/app/outputs/flutter-apk/app-release.apk` | `flutter build apk --release` |
 | **iOS** | `ios/` | `ios/Runner/Info.plist`، `ios/Runner.xcodeproj/project.pbxproj`، `ios/Runner/AppDelegate.swift` | `build/ios/iphoneos/Runner.app` أو `build/ios/ipa/*.ipa` | `flutter build ipa --release` (على macOS + Xcode) |
 | **Linux** | `linux/` | `linux/CMakeLists.txt`، `linux/runner/my_application.cc`، `linux/com.siraaj.app.desktop`، `linux/siraaj.png` | `build/linux/x64/release/bundle/` (الملف التنفيذي `siraaj`) | `flutter build linux --release` |
 | **Windows** | `windows/` | `windows/CMakeLists.txt`، `windows/runner/main.cpp`، `windows/runner/Runner.rc` | `build/windows/x64/runner/Release/siraaj.exe` | `flutter build windows --release` |
@@ -22,7 +22,7 @@
   - macOS: `PRODUCT_BUNDLE_IDENTIFIER` = `com.siraaj.app` واسم التطبيق `Siraaj.app`
   - Linux: `APPLICATION_ID` = `com.siraaj.app` و`BINARY_NAME` = `siraaj`
   - Windows: الملف التنفيذي `siraaj.exe` واسم المنتج `Siraaj`
-- الإصدار: **2.5.0+17** (versionName 2.5.0 / versionCode 17)
+- الإصدار: **2.6.0+18** (versionName 2.6.0 / versionCode 18)
 
 ## الأذونات والإعدادات المضافة لكل منصة
 
@@ -36,12 +36,12 @@
 ## حالة البناء الحالية
 
 - `flutter analyze`: 0 أخطاء compile و0 warnings (باقي infos قديمة).
-- `flutter test`: 38/38 ناجحة (منها اختبارات تلاوات القراء وزوايا القبلة والمظهر وأيقونات الأقسام ومزامنة تفضيلات الحساب وصلاحيات المحتوى والمحتوى الجديد).
-- **Android APK**: آخر بناء بعد تحسينات 2.5.0+17 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
-  `releases/Siraaj-2.5.0+17-android-release.apk` (الحزمة `com.siraaj.app`، الإصدار `2.5.0`، versionCode 17، موقّعة بـ debug keys للتجربة).
+- `flutter test`: 41/41 ناجحة (منها اختبارات تلاوات القراء وزوايا القبلة والمظهر وأيقونات الأقسام ومزامنة تفضيلات الحساب وصلاحيات المحتوى والمحتوى الجديد).
+- **Android APK**: آخر بناء بعد تحسينات 2.6.0+18 (`flutter build apk --release`) — نسخة جاهزة للتجربة على الموبايل في:
+  `releases/Siraaj-2.6.0+18-android-release.apk` (الحزمة `com.siraaj.app`، الإصدار `2.6.0`، versionCode 18، موقّعة بـ debug keys للتجربة).
   كما توجد النسخة الأصلية في `build/app/outputs/flutter-apk/app-release.apk`.
   تم تحديث Android Gradle Plugin إلى `9.1.1` وGradle Wrapper إلى `9.5.0` ليتوافق مع Flutter 3.50.3.
-- **Web**: تم بناء `flutter build web --release --no-web-resources-cdn` بنجاح والنسخة في `build/web/` (`version.json` = 2.5.0 / 17) مع تضمين CanvasKit والموارد محلياً بدون CDN، وتم تشغيلها محلياً على
+- **Web**: تم بناء `flutter build web --release --no-web-resources-cdn` بنجاح والنسخة في `build/web/` (`version.json` = 2.6.0 / 18) مع تضمين CanvasKit والموارد محلياً بدون CDN، وتم تشغيلها محلياً على
   `http://127.0.0.1:8080` عبر `run.sh` (خدمة الويب + خادم المزامنة).
 - بناء iOS / Linux / Windows / macOS يحتاج أدوات كل نظام:
   - iOS / macOS: جهاز macOS + Xcode.
@@ -102,7 +102,7 @@
 - **المساعد الذكي**: ربط بموديل مجاني بدون مفتاح (LLM7 · gpt-oss:20b) ثم Pollinations كبديل، مع مفاتيح Groq/Gemini/OpenRouter
   المجانية الاختيارية والوضع المحلي عند تعذر الاتصال.
 - **القبلة**: حركة انسيابية للبوصلة (TweenAnimationBuilder بأقصر مسار زاوي) مع اهتزاز عند الوصول للاتجاه الصحيح.
-- **النسخة الحالية**: 2.5.0+17 — APK في `releases/Siraaj-2.5.0+17-android-release.apk`.
+- **النسخة الحالية**: 2.6.0+18 — APK في `releases/Siraaj-2.6.0+18-android-release.apk`.
 
 
 ## وضع الأوفلاين الكامل والإصدارات المنشورة
@@ -199,6 +199,18 @@
 - **إصلاح تلاوة الآيات:** إعادة تنزيل 703 ملفات تلاوات كاملة لـ 19 قارئاً (إجمالي ~17.6MB) وضبط `ReleaseMode.stop` وإيقاف المشغّل عند تغيير السورة.
 - **أوفلاين كامل:** خيار «دون إنترنت» للمساعد مع تراجع سريع محلي، وبناء Web بـ `--no-web-resources-cdn` (CanvasKit محلي).
 - **الإصدار:** `2.3.0+15` — `flutter analyze` 0 errors/warnings، `flutter test` 36/36، بناء APK وWeb جديدين.
+
+## تحديث 2.6.0+18 (2026-12-31)
+
+- **زر تبديل اللغة داخل التطبيق:** عربية (RTL) ↔ إنجليزية (LTR) في شريط الرئيسية وقائمة الإعدادات مع حفظ في `siraaj_locale_v1`.
+- **ترجمة واجهات الأقسام الأساسية:** الرئيسية، المظهر، القرآن، الأذكار، الأحاديث، أسماء الله، الفيديوهات، أوقات الصلاة، القبلة، أحب الأعمال، السنة (مع بقاء النصوص الدينية عربية).
+- **توثيق إنجليزي/عربي بالصور:** `README.md` + `README.ar.md` + `docs/screenshots/`.
+- **تحديث الإصدار لكل المنصات:** Android/iOS/macOS/Web `2.6.0 / 18`، Windows/Linux `2.6.0`، Web `version.json` = `2.6.0 / 18`.
+- `flutter analyze`: 0 errors/warnings؛ `flutter test`: 41/41؛ بناء APK (115,338,361 بايت) وWeb جديدين.
+- SHA-256:
+  - APK: `77a126b7a9a72909c8ac39bc8adab298f67913efbd4e20430615c7795561ad34`
+  - Web: `8b2f78b22950e6fcdb694829e2211587c01460f73fe7db622f0861fca4b41592`
+  - Source: `9c4ece1e87b4f1ae8ff0706e1c67092b8216b3ab38574f70ceac2684b123e99d`
 
 ## تحديث 2.5.0+17 (2026-12-31)
 

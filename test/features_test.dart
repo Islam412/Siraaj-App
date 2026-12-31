@@ -2,12 +2,28 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart' show Color, ThemeMode;
+import 'package:flutter/material.dart'
+    show
+        Builder,
+        Color,
+        Column,
+        Directionality,
+        ElevatedButton,
+        MaterialApp,
+        Scaffold,
+        Text,
+        TextDirection,
+        ThemeMode,
+        ValueKey;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:siraaj/core/l10n/app_l10n.dart';
+import 'package:siraaj/core/providers/settings_provider.dart';
 import 'package:siraaj/core/sync/sync_client.dart';
 import 'package:siraaj/core/ui/app_icon_image.dart';
 import 'package:siraaj/core/ui/appearance_models.dart';
@@ -537,6 +553,93 @@ void main() {
           expect(item.evidence.trim(), isNotEmpty);
         }
       }
+    });
+  });
+
+  group('language toggle', () {
+    test('locale defaults to Arabic, toggles and persists', () async {
+      final notifier = LocaleNotifier();
+      await notifier.ready;
+      expect(notifier.state.languageCode, 'ar');
+
+      await notifier.toggle();
+      expect(notifier.state.languageCode, 'en');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(kLocalePrefsKey), 'en');
+      notifier.dispose();
+
+      final restored = LocaleNotifier();
+      await restored.ready;
+      expect(restored.state.languageCode, 'en');
+      await restored.setLocale('ar');
+      expect(restored.state.languageCode, 'ar');
+      restored.dispose();
+    });
+
+    test('feature catalog and screen titles are bilingual', () {
+      final quran = featureByRoute('/quran')!;
+      expect(quran.titleForLocale(false), 'القرآن الكريم');
+      expect(quran.titleForLocale(true), 'Holy Qur’an');
+      expect(featureByRoute('/best-deeds')!.titleForLocale(true), 'Best Deeds');
+      expect(featureByRoute('/sunnah')!.titleForLocale(true), 'Live the Sunnah');
+
+      expect(localizedScreenTitle('تخصيص الواجهة', false), 'تخصيص الواجهة');
+      expect(localizedScreenTitle('تخصيص الواجهة', true), 'Appearance Studio');
+      expect(localizedScreenTitle('أوقات الصلاة', true), 'Prayer Times');
+      expect(themeModeLabel('dark', isEn: true), 'Dark');
+      expect(iconFrameLabel('glow', isEn: true), 'Glow');
+    });
+
+    testWidgets('toggle switches text and direction between Arabic and English',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              final locale = ref.watch(localeProvider);
+              return MaterialApp(
+                locale: locale,
+                supportedLocales: kAppSupportedLocales,
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                home: Builder(
+                  builder: (context) => Scaffold(
+                    body: Column(
+                      children: [
+                        Text(context.l10n.t('مرحبا', 'Hello')),
+                        ElevatedButton(
+                          key: const ValueKey('toggle_language_test'),
+                          onPressed: () =>
+                              ref.read(localeProvider.notifier).toggle(),
+                          child: const Text('toggle'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('مرحبا'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('مرحبا'))),
+        TextDirection.rtl,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('toggle_language_test')));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('Hello'))),
+        TextDirection.ltr,
+      );
     });
   });
 

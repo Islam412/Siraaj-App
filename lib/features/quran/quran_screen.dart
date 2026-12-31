@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/l10n/app_l10n.dart';
 import '../../core/responsive/responsive.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -13,6 +14,7 @@ class QuranScreen extends StatelessWidget {
     final compact = width < 600;
     final tileExtent = width < 380 ? 224.0 : (width < 600 ? 212.0 : 206.0);
     final spacing = width < 360 ? 10.0 : (compact ? 14.0 : 16.0);
+    final l = context.l10n;
     return Scaffold(
       backgroundColor:
           AppColors.scaffoldColor,
@@ -43,7 +45,7 @@ class QuranScreen extends StatelessWidget {
                         SizedBox(height: compact ? 8 : 12),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('القرآن الكريم',
+                          child: Text(l.t('القرآن الكريم', 'The Holy Qur’an'),
                               style: AppText.amiri(
                                   fontSize: compact ? 26 : 32,
                                   fontWeight: FontWeight.bold,
@@ -77,42 +79,48 @@ class QuranScreen extends StatelessWidget {
               delegate: SliverChildListDelegate([
                 _buildQuranCard(
                     context,
-                    'المصحف الشريف',
-                    'قراءة مع المشايخ',
+                    l.t('المصحف الشريف', 'The Holy Mushaf'),
+                    l.t('قراءة مع المشايخ', 'Read with reciters'),
                     Icons.auto_stories,
                     AppColors.primaryLight,
                     '/quran-reader',
                     true),
                 _buildQuranCard(
                     context,
-                    'اختبار الحفظ',
-                    'تسميع ذكي',
+                    l.t('اختبار الحفظ', 'Memorization Test'),
+                    l.t('تسميع ذكي', 'Smart recitation'),
                     Icons.psychology,
                     AppColors.primaryLight,
                     '/memorization',
                     true),
                 _buildQuranCard(
                     context,
-                    'الورد اليومي',
-                    'متابعة الختم',
+                    l.t('الورد اليومي', 'Daily Wird'),
+                    l.t('متابعة الختم', 'Khatam tracker'),
                     Icons.book_online,
                     AppColors.success,
                     '/quran-tracker',
                     false),
-                _buildQuranCard(context, 'التفسير', 'كتب التفسير',
-                    Icons.translate, AppColors.warning, '/tafsir', false),
                 _buildQuranCard(
                     context,
-                    'فضائل السور',
-                    'أحاديث وفضل',
+                    l.t('التفسير', 'Tafsir'),
+                    l.t('كتب التفسير', 'Tafsir books'),
+                    Icons.translate,
+                    AppColors.warning,
+                    '/tafsir',
+                    false),
+                _buildQuranCard(
+                    context,
+                    l.t('فضائل السور', 'Virtues of Surahs'),
+                    l.t('أحاديث وفضل', 'Hadith & virtues'),
                     Icons.star_outline,
                     AppColors.danger,
                     '/fadael',
                     false),
                 _buildQuranCard(
                     context,
-                    'أحكام التجويد',
-                    'الإعراب والتجويد',
+                    l.t('أحكام التجويد', 'Tajweed Rules'),
+                    l.t('الإعراب والتجويد', 'Grammar & tajweed'),
                     Icons.format_quote,
                     AppColors.primaryLight,
                     '/tajweed',
@@ -196,7 +204,8 @@ class QuranScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20)),
-                      child: Text('ابدأ الآن',
+                      child: Text(
+                          context.l10n.t('ابدأ الآن', 'Start now'),
                           style: AppText.amiri(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,

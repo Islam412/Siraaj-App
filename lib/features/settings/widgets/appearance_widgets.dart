@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/ui/appearance_models.dart';
@@ -103,9 +104,10 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
     final r = (_color.r * 255).round();
     final g = (_color.g * 255).round();
     final b = (_color.b * 255).round();
+    final l = context.l10n;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: l.isEnglish ? TextDirection.ltr : TextDirection.rtl,
       child: Dialog(
         backgroundColor: surface,
         shape: RoundedRectangleBorder(
@@ -151,7 +153,7 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'ألوان جاهزة',
+                  l.t('ألوان جاهزة', 'Preset colors'),
                   style: AppText.amiri(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -207,7 +209,7 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                           fontWeight: FontWeight.bold,
                         ),
                         decoration: InputDecoration(
-                          labelText: 'كود اللون (#RRGGBB)',
+                          labelText: l.t('كود اللون (#RRGGBB)', 'Hex color (#RRGGBB)'),
                           labelStyle: AppText.amiri(color: muted, fontSize: 12),
                         ),
                         onSubmitted: _applyHex,
@@ -217,13 +219,13 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _sliderRow('أحمر', r, (v) {
+                _sliderRow(l.t('أحمر', 'Red'), r, (v) {
                   _setColor(Color.fromARGB(255, v, g, b));
                 }, text, muted),
-                _sliderRow('أخضر', g, (v) {
+                _sliderRow(l.t('أخضر', 'Green'), g, (v) {
                   _setColor(Color.fromARGB(255, r, v, b));
                 }, text, muted),
-                _sliderRow('أزرق', b, (v) {
+                _sliderRow(l.t('أزرق', 'Blue'), b, (v) {
                   _setColor(Color.fromARGB(255, r, g, v));
                 }, text, muted),
                 const SizedBox(height: 10),
@@ -237,7 +239,7 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                         ),
                         icon: const Icon(Icons.restart_alt_rounded, size: 18),
                         label: Text(
-                          'إعادة للافتراضي',
+                          l.t('إعادة للافتراضي', 'Reset to default'),
                           style: AppText.amiri(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -245,7 +247,7 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: Text(
-                        'إلغاء',
+                        l.t('إلغاء', 'Cancel'),
                         style: AppText.amiri(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -259,7 +261,7 @@ class _SiraajColorPickerDialogState extends State<SiraajColorPickerDialog> {
                         ),
                       ),
                       child: Text(
-                        'تطبيق',
+                        l.t('تطبيق', 'Apply'),
                         style: AppText.amiri(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -365,6 +367,7 @@ class LiveAppearancePreview extends StatelessWidget {
     final bodyFont = effective.fontFamily;
     final headingFont = effective.headingFontFamily;
     final radius = effective.radius;
+    final l = context.l10n;
 
     final background = effective.gradientBackground
         ? BoxDecoration(
@@ -406,7 +409,8 @@ class LiveAppearancePreview extends StatelessWidget {
               children: [
                 Icon(Icons.search_rounded, size: 18, color: palette.accent),
                 const SizedBox(width: 8),
-                Text('حقل إدخال محدد', style: style),
+                Text(l.t('حقل إدخال محدد', 'Outlined input field'),
+                    style: style),
               ],
             ),
           );
@@ -422,7 +426,8 @@ class LiveAppearancePreview extends StatelessWidget {
               children: [
                 Icon(Icons.search_rounded, size: 18, color: palette.accent),
                 const SizedBox(width: 8),
-                Text('حقل إدخال بخط سفلي', style: style),
+                Text(l.t('حقل إدخال بخط سفلي', 'Underlined input field'),
+                    style: style),
               ],
             ),
           );
@@ -438,7 +443,8 @@ class LiveAppearancePreview extends StatelessWidget {
               children: [
                 Icon(Icons.search_rounded, size: 18, color: palette.accent),
                 const SizedBox(width: 8),
-                Text('حقل إدخال مملوء', style: style),
+                Text(l.t('حقل إدخال مملوء', 'Filled input field'),
+                    style: style),
               ],
             ),
           );
@@ -446,7 +452,7 @@ class LiveAppearancePreview extends StatelessWidget {
     }
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: l.isEnglish ? TextDirection.ltr : TextDirection.rtl,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: Container(
@@ -465,7 +471,7 @@ class LiveAppearancePreview extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'معاينة حية · سراج',
+                        l.t('معاينة حية · سراج', 'Live preview · Siraaj'),
                         style: TextStyle(
                           fontFamily: headingFont,
                           fontSize: 16,
@@ -506,7 +512,10 @@ class LiveAppearancePreview extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'نموذج نص للبطاقة بالخط المختار وحجم ${(effective.fontScale * 100).round()}% — كل التعديلات تظهر هنا فوراً.',
+                            l.t(
+                              'نموذج نص للبطاقة بالخط المختار وحجم ${(effective.fontScale * 100).round()}% — كل التعديلات تظهر هنا فوراً.',
+                              'Sample card text using the selected font at ${(effective.fontScale * 100).round()}% — every change appears here instantly.',
+                            ),
                             style: TextStyle(
                               fontFamily: bodyFont,
                               fontSize: 12.5 * effective.fontScale.clamp(0.9, 1.3),
@@ -526,7 +535,7 @@ class LiveAppearancePreview extends StatelessWidget {
                                       BorderRadius.circular(radius.clamp(4, 28)),
                                 ),
                                 child: Text(
-                                  'زر رئيسي',
+                                  l.t('زر رئيسي', 'Primary button'),
                                   style: TextStyle(
                                     fontFamily: headingFont,
                                     fontSize: 12.5,
@@ -546,7 +555,7 @@ class LiveAppearancePreview extends StatelessWidget {
                                   border: Border.all(color: palette.accent),
                                 ),
                                 child: Text(
-                                  'تمييز',
+                                  l.t('تمييز', 'Accent'),
                                   style: TextStyle(
                                     fontFamily: bodyFont,
                                     fontSize: 12.5,
@@ -615,6 +624,7 @@ class ColorControlTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -685,7 +695,7 @@ class ColorControlTile extends StatelessWidget {
           ),
           if (value != null)
             IconButton(
-              tooltip: 'إعادة للافتراضي',
+              tooltip: l.t('إعادة للافتراضي', 'Reset to default'),
               visualDensity: VisualDensity.compact,
               onPressed: () => onChanged(null),
               icon: Icon(Icons.restart_alt_rounded, size: 19, color: muted),
@@ -693,7 +703,7 @@ class ColorControlTile extends StatelessWidget {
           TextButton(
             onPressed: () => _pick(context),
             child: Text(
-              'تغيير',
+              l.t('تغيير', 'Change'),
               style: AppText.amiri(fontWeight: FontWeight.bold, color: accent),
             ),
           ),
@@ -814,19 +824,25 @@ class AppearanceExtraControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('ألوان مخصصة (تتحكم في كل الواجهة)'),
+        _label(l.t('ألوان مخصصة (تتحكم في كل الواجهة)',
+            'Custom colors (control the whole UI)')),
         const SizedBox(height: 4),
         Text(
-          'اختر أي لون تريده لكل جزء؛ عند تركه "افتراضي" يُستخدم اللون المشتق من لوحة الألوان.',
+          l.t(
+            'اختر أي لون تريده لكل جزء؛ عند تركه "افتراضي" يُستخدم اللون المشتق من لوحة الألوان.',
+            'Pick any color for each part; leaving it as "default" uses the color derived from the palette.',
+          ),
           style: AppText.amiri(fontSize: 11.5, color: muted, height: 1.5),
         ),
         const SizedBox(height: 8),
         ColorControlTile(
-          label: 'اللون الأساسي',
-          hint: 'الأزرار وشريط التطبيق والعناوين',
+          label: l.t('اللون الأساسي', 'Primary color'),
+          hint: l.t('الأزرار وشريط التطبيق والعناوين',
+              'Buttons, app bar and headings'),
           value: primaryColor,
           fallback: fallbackPrimary,
           text: text,
@@ -836,8 +852,9 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onPrimaryColorChanged,
         ),
         ColorControlTile(
-          label: 'لون التمييز',
-          hint: 'اللمسات الذهبية والشارات والحدود',
+          label: l.t('لون التمييز', 'Accent color'),
+          hint: l.t('اللمسات الذهبية والشارات والحدود',
+              'Golden touches, badges and borders'),
           value: accentColor,
           fallback: fallbackAccent,
           text: text,
@@ -847,8 +864,8 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onAccentColorChanged,
         ),
         ColorControlTile(
-          label: 'الخلفية',
-          hint: 'خلفية كل الشاشات',
+          label: l.t('الخلفية', 'Background'),
+          hint: l.t('خلفية كل الشاشات', 'Background of all screens'),
           value: backgroundColor,
           fallback: fallbackBackground,
           text: text,
@@ -858,8 +875,9 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onBackgroundColorChanged,
         ),
         ColorControlTile(
-          label: 'البطاقات والأسطح',
-          hint: 'لون الكروت والحوارات والقوائم',
+          label: l.t('البطاقات والأسطح', 'Cards & surfaces'),
+          hint: l.t('لون الكروت والحوارات والقوائم',
+              'Color of cards, dialogs and lists'),
           value: surfaceColor,
           fallback: fallbackSurface,
           text: text,
@@ -869,8 +887,8 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onSurfaceColorChanged,
         ),
         ColorControlTile(
-          label: 'الحقول',
-          hint: 'خلفية مربعات الإدخال',
+          label: l.t('الحقول', 'Input fields'),
+          hint: l.t('خلفية مربعات الإدخال', 'Background of text fields'),
           value: fieldColor,
           fallback: fallbackField,
           text: text,
@@ -880,8 +898,8 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onFieldColorChanged,
         ),
         ColorControlTile(
-          label: 'النصوص',
-          hint: 'لون النصوص الأساسية',
+          label: l.t('النصوص', 'Text'),
+          hint: l.t('لون النصوص الأساسية', 'Primary text color'),
           value: textColor,
           fallback: fallbackText,
           text: text,
@@ -891,7 +909,8 @@ class AppearanceExtraControls extends StatelessWidget {
           onChanged: onTextColorChanged,
         ),
         const SizedBox(height: 10),
-        _label('خط العناوين (مستقل عن خط النصوص)'),
+        _label(l.t('خط العناوين (مستقل عن خط النصوص)',
+            'Heading font (independent of body font)')),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -899,13 +918,13 @@ class AppearanceExtraControls extends StatelessWidget {
           children: [
             _chip(
               selected: headingFontFamily == null,
-              label: 'نفس خط النصوص',
+              label: l.t('نفس خط النصوص', 'Same as body font'),
               onTap: () => onHeadingFontChanged(null),
             ),
             ...kFontFamilyOptions.map(
               (option) => _chip(
                 selected: headingFontFamily == option.id,
-                label: option.label,
+                label: l.fontLabel(option.label),
                 fontFamily: option.id,
                 onTap: () => onHeadingFontChanged(option.id),
               ),
@@ -913,7 +932,7 @@ class AppearanceExtraControls extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        _label('أسلوب حقول الإدخال'),
+        _label(l.t('أسلوب حقول الإدخال', 'Input field style')),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -922,14 +941,14 @@ class AppearanceExtraControls extends StatelessWidget {
               .map(
                 (style) => _chip(
                   selected: inputStyle == style,
-                  label: inputStyleLabel(style),
+                  label: inputStyleLabel(style, isEn: l.isEnglish),
                   onTap: () => onInputStyleChanged(style),
                 ),
               )
               .toList(),
         ),
         const SizedBox(height: 14),
-        _label('نمط الخلفية'),
+        _label(l.t('نمط الخلفية', 'Background style')),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -938,7 +957,7 @@ class AppearanceExtraControls extends StatelessWidget {
               .map(
                 (style) => _chip(
                   selected: backgroundStyle == style,
-                  label: backgroundStyleLabel(style),
+                  label: backgroundStyleLabel(style, isEn: l.isEnglish),
                   onTap: () => onBackgroundStyleChanged(style),
                 ),
               )

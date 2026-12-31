@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_providers.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -16,23 +17,27 @@ class AppearanceScreen extends ConsumerWidget {
   const AppearanceScreen({super.key});
 
   Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('إعادة ضبط تخصيصي',
+        title: Text(l.t('إعادة ضبط تخصيصي', 'Reset my customization'),
             style: AppText.amiri(fontWeight: FontWeight.bold)),
         content: Text(
-          'سيتم إرجاع الثيم واللون والخط وحجم الخط وشكل الحواف وأيقونات الأقسام وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
+          l.t(
+            'سيتم إرجاع الثيم واللون والخط وحجم الخط وشكل الحواف وأيقونات الأقسام وترتيب الأقسام وإخفاء الأقسام إلى الوضع الافتراضي لحسابك فقط. لن يتأثر أي مستخدم آخر.',
+            'Theme, colors, fonts, font size, corners, section icons, section order and hidden sections will be reset to defaults for your account only. No other user is affected.',
+          ),
           style: AppText.amiri(fontSize: 14.5, height: 1.6),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء', style: AppText.amiri()),
+            child: Text(l.t('إلغاء', 'Cancel'), style: AppText.amiri()),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('إعادة الضبط', style: AppText.amiri()),
+            child: Text(l.t('إعادة الضبط', 'Reset'), style: AppText.amiri()),
           ),
         ],
       ),
@@ -42,8 +47,11 @@ class AppearanceScreen extends ConsumerWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text('تمت إعادة ضبط تخصيص الواجهة', style: AppText.amiri()),
+          content: Text(
+            l.t('تمت إعادة ضبط تخصيص الواجهة',
+                'Appearance customization has been reset'),
+            style: AppText.amiri(),
+          ),
         ),
       );
     }
@@ -69,6 +77,7 @@ class AppearanceScreen extends ConsumerWidget {
     final features =
         order.map(featureByRoute).whereType<AppFeature>().toList();
     final user = auth.currentUser;
+    final l = context.l10n;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
@@ -85,12 +94,12 @@ class AppearanceScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'الحساب والمزامنة',
+            tooltip: l.t('الحساب والمزامنة', 'Account & sync'),
             icon: Icon(Icons.sync_rounded, color: AppColors.accentSoft),
             onPressed: () => context.push('/sync'),
           ),
           IconButton(
-            tooltip: 'إعادة ضبط تخصيصي',
+            tooltip: l.t('إعادة ضبط تخصيصي', 'Reset my customization'),
             icon: const Icon(Icons.restart_alt_rounded),
             onPressed: () => _confirmReset(context, ref),
           ),
@@ -107,7 +116,7 @@ class AppearanceScreen extends ConsumerWidget {
               _sectionCard(
                 surface: surface,
                 border: border,
-                title: 'معاينة حية فورية',
+                title: l.t('معاينة حية فورية', 'Live preview'),
                 icon: Icons.visibility_rounded,
                 accent: accent,
                 text: text,
@@ -118,7 +127,7 @@ class AppearanceScreen extends ConsumerWidget {
               _sectionCard(
                 surface: surface,
                 border: border,
-                title: 'المظهر والألوان',
+                title: l.t('المظهر والألوان', 'Theme & colors'),
                 icon: Icons.brightness_6_rounded,
                 accent: accent,
                 text: text,
@@ -147,8 +156,14 @@ class AppearanceScreen extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 globalUi.forceAppearance
-                                    ? 'المظهر العام مفروض من الإدارة على جميع الأجهزة.'
-                                    : 'هناك مظهر عام تحدده الإدارة. يمكنك اتباعه أو تخصيص واجهتك بشكل مستقل.',
+                                    ? l.t(
+                                        'المظهر العام مفروض من الإدارة على جميع الأجهزة.',
+                                        'The admin appearance is enforced on all devices.',
+                                      )
+                                    : l.t(
+                                        'هناك مظهر عام تحدده الإدارة. يمكنك اتباعه أو تخصيص واجهتك بشكل مستقل.',
+                                        'An admin appearance is available. Follow it or customize your own UI independently.',
+                                      ),
                                 style: AppText.amiri(
                                   fontSize: 12.5,
                                   color: text,
@@ -164,7 +179,8 @@ class AppearanceScreen extends ConsumerWidget {
                         contentPadding: EdgeInsets.zero,
                         activeColor: accent,
                         title: Text(
-                          'اتباع المظهر العام للإدارة',
+                          l.t('اتباع المظهر العام للإدارة',
+                              'Follow the admin global appearance'),
                           style: AppText.amiri(
                             fontSize: 15.5,
                             fontWeight: FontWeight.bold,
@@ -172,7 +188,10 @@ class AppearanceScreen extends ConsumerWidget {
                           ),
                         ),
                         subtitle: Text(
-                          'عند التفعيل تُطبَّق إعدادات الإدارة تلقائياً، وأي تعديل يدوي هنا يجعل تخصيصك مستقلاً.',
+                          l.t(
+                            'عند التفعيل تُطبَّق إعدادات الإدارة تلقائياً، وأي تعديل يدوي هنا يجعل تخصيصك مستقلاً.',
+                            'When enabled, admin settings apply automatically; any manual change here makes your customization independent.',
+                          ),
                           style: AppText.amiri(fontSize: 12, color: muted),
                         ),
                         value: userUi.followGlobalAppearance,
@@ -181,7 +200,7 @@ class AppearanceScreen extends ConsumerWidget {
                             .setFollowGlobal(v),
                       ),
                     const Divider(height: 22),
-                    _label('نمط الألوان', text),
+                    _label(l.t('نمط الألوان', 'Color mode'), text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -192,7 +211,7 @@ class AppearanceScreen extends ConsumerWidget {
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
-                            themeModeLabel(mode),
+                            themeModeLabel(mode, isEn: l.isEnglish),
                             style: AppText.amiri(
                               color: text,
                               fontWeight: selected
@@ -207,7 +226,10 @@ class AppearanceScreen extends ConsumerWidget {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    _label('لوحة الألوان الكاملة (الواجهة كاملة)', text),
+                    _label(
+                        l.t('لوحة الألوان الكاملة (الواجهة كاملة)',
+                            'Full color palette (whole UI)'),
+                        text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -248,7 +270,7 @@ class AppearanceScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  option.label,
+                                  l.paletteLabel(option.label),
                                   style: AppText.amiri(
                                     fontSize: 13,
                                     fontWeight: selected
@@ -264,7 +286,7 @@ class AppearanceScreen extends ConsumerWidget {
                       }),
                     ),
                     const SizedBox(height: 16),
-                    _label('لون التمييز', text),
+                    _label(l.t('لون التمييز', 'Accent color'), text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -304,7 +326,7 @@ class AppearanceScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  option.label,
+                                  l.accentLabel(option.label),
                                   style: AppText.amiri(
                                     fontSize: 13,
                                     fontWeight: selected
@@ -376,7 +398,7 @@ class AppearanceScreen extends ConsumerWidget {
               _sectionCard(
                 surface: surface,
                 border: border,
-                title: 'الخط والشكل والحجم',
+                title: l.t('الخط والشكل والحجم', 'Font, shape & size'),
                 icon: Icons.format_paint_rounded,
                 accent: accent,
                 text: text,
@@ -384,7 +406,10 @@ class AppearanceScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _label('نوع الخط (خطوط مضمّنة تعمل بدون إنترنت)', text),
+                    _label(
+                        l.t('نوع الخط (خطوط مضمّنة تعمل بدون إنترنت)',
+                            'Font family (bundled, offline)'),
+                        text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -395,7 +420,7 @@ class AppearanceScreen extends ConsumerWidget {
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
-                            option.label,
+                            l.fontLabel(option.label),
                             style: TextStyle(
                               fontFamily: option.id,
                               fontSize: 14,
@@ -430,7 +455,11 @@ class AppearanceScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('حجم الخط: ${(effective.fontScale * 100).round()}%',
+                    _label(
+                        l.t(
+                          'حجم الخط: ${(effective.fontScale * 100).round()}%',
+                          'Font size: ${(effective.fontScale * 100).round()}%',
+                        ),
                         text),
                     Slider(
                       value: effective.fontScale.clamp(0.85, 1.45),
@@ -446,11 +475,11 @@ class AppearanceScreen extends ConsumerWidget {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: const [
-                        (0.9, 'صغير'),
-                        (1.0, 'عادي'),
-                        (1.15, 'كبير'),
-                        (1.3, 'كبير جداً'),
+                      children: [
+                        (0.9, l.t('صغير', 'Small')),
+                        (1.0, l.t('عادي', 'Normal')),
+                        (1.15, l.t('كبير', 'Large')),
+                        (1.3, l.t('كبير جداً', 'Extra large')),
                       ].map((item) {
                         final selected =
                             (effective.fontScale - item.$1).abs() < 0.02;
@@ -473,7 +502,9 @@ class AppearanceScreen extends ConsumerWidget {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    _label('شكل الحواف والأزرار', text),
+                    _label(
+                        l.t('شكل الحواف والأزرار', 'Corner & button shape'),
+                        text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -484,7 +515,7 @@ class AppearanceScreen extends ConsumerWidget {
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
-                            option.label,
+                            l.cornerLabel(option.label),
                             style: AppText.amiri(
                               color: text,
                               fontWeight: selected
@@ -499,7 +530,7 @@ class AppearanceScreen extends ConsumerWidget {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    _label('شكل إطار الأيقونات', text),
+                    _label(l.t('شكل إطار الأيقونات', 'Icon frame style'), text),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -510,7 +541,7 @@ class AppearanceScreen extends ConsumerWidget {
                           selected: selected,
                           selectedColor: accent.withValues(alpha: 0.22),
                           label: Text(
-                            iconFrameLabel(frame),
+                            iconFrameLabel(frame, isEn: l.isEnglish),
                             style: AppText.amiri(
                               color: text,
                               fontWeight: selected
@@ -529,7 +560,8 @@ class AppearanceScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       activeColor: accent,
                       title: Text(
-                        'تقليل الحركة والانتقالات',
+                        l.t('تقليل الحركة والانتقالات',
+                            'Reduce motion and transitions'),
                         style: AppText.amiri(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -548,7 +580,7 @@ class AppearanceScreen extends ConsumerWidget {
               _sectionCard(
                 surface: surface,
                 border: border,
-                title: 'أقسام الرئيسية',
+                title: l.t('أقسام الرئيسية', 'Home sections'),
                 icon: Icons.grid_view_rounded,
                 accent: accent,
                 text: text,
@@ -557,7 +589,10 @@ class AppearanceScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'رتب الأقسام كما تحب، وغيّر أيقونة أي قسم من مجموعة الأيقونات الثابتة، أو أخفِ ما لا تحتاجه. هذا التخصيص خاص بحسابك فقط.',
+                      l.t(
+                        'رتب الأقسام كما تحب، وغيّر أيقونة أي قسم من مجموعة الأيقونات الثابتة، أو أخفِ ما لا تحتاجه. هذا التخصيص خاص بحسابك فقط.',
+                        'Reorder sections, change any section icon from the fixed icon set, or hide what you do not need. This customization is private to your account.',
+                      ),
                       style: AppText.amiri(fontSize: 12.5, color: muted),
                     ),
                     const SizedBox(height: 10),
@@ -605,7 +640,7 @@ class AppearanceScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    feature.title,
+                                    feature.titleForLocale(l.isEnglish),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppText.amiri(
@@ -616,7 +651,8 @@ class AppearanceScreen extends ConsumerWidget {
                                   ),
                                   if (globallyHidden)
                                     Text(
-                                      'مخفي من قِبل الإدارة',
+                                      l.t('مخفي من قِبل الإدارة',
+                                          'Hidden by admin'),
                                       style: AppText.amiri(
                                         fontSize: 11.5,
                                         color: Colors.redAccent,
@@ -624,7 +660,8 @@ class AppearanceScreen extends ConsumerWidget {
                                     )
                                   else if (userOverridden)
                                     Text(
-                                      'أيقونة مخصصة لحسابك',
+                                      l.t('أيقونة مخصصة لحسابك',
+                                          'Custom icon for your account'),
                                       style: AppText.amiri(
                                         fontSize: 11.5,
                                         color: accent,
@@ -634,15 +671,21 @@ class AppearanceScreen extends ConsumerWidget {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'تغيير أيقونة القسم',
+                              tooltip: l.t('تغيير أيقونة القسم',
+                                  'Change section icon'),
                               visualDensity: VisualDensity.compact,
                               onPressed: () async {
                                 final chosen =
                                     await showSiraajIconPickerDialog(
                                   context: context,
-                                  title: 'أيقونة قسم ${feature.title}',
-                                  subtitle:
-                                      'اختر من الأيقونات الثابتة؛ يُحفظ اختيارك لحسابك فقط.',
+                                  title: l.t(
+                                    'أيقونة قسم ${feature.titleForLocale(l.isEnglish)}',
+                                    'Icon for ${feature.titleForLocale(true)} section',
+                                  ),
+                                  subtitle: l.t(
+                                    'اختر من الأيقونات الثابتة؛ يُحفظ اختيارك لحسابك فقط.',
+                                    'Pick from the fixed icon set; your choice is saved for your account only.',
+                                  ),
                                   currentIcon: icon,
                                   allowUpload: false,
                                   surface: surface,
@@ -663,8 +706,14 @@ class AppearanceScreen extends ConsumerWidget {
                                     SnackBar(
                                       content: Text(
                                         chosen.isEmpty
-                                            ? 'تمت استعادة الأيقونة الافتراضية'
-                                            : 'تم تغيير أيقونة القسم',
+                                            ? l.t(
+                                                'تمت استعادة الأيقونة الافتراضية',
+                                                'Default icon restored',
+                                              )
+                                            : l.t(
+                                                'تم تغيير أيقونة القسم',
+                                                'Section icon updated',
+                                              ),
                                         style: AppText.amiri(),
                                       ),
                                     ),
@@ -678,7 +727,7 @@ class AppearanceScreen extends ConsumerWidget {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'تحريك للأعلى',
+                              tooltip: l.t('تحريك للأعلى', 'Move up'),
                               visualDensity: VisualDensity.compact,
                               onPressed: index == 0
                                   ? null
@@ -691,7 +740,7 @@ class AppearanceScreen extends ConsumerWidget {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'تحريك للأسفل',
+                              tooltip: l.t('تحريك للأسفل', 'Move down'),
                               visualDensity: VisualDensity.compact,
                               onPressed: index == features.length - 1
                                   ? null
@@ -754,6 +803,7 @@ class AppearanceScreen extends ConsumerWidget {
     AuthState auth,
     bool isDark,
   ) {
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -792,7 +842,7 @@ class AppearanceScreen extends ConsumerWidget {
                   children: [
                     Text(
                       user == null
-                          ? 'وضع الزائر'
+                          ? l.t('وضع الزائر', 'Guest mode')
                           : '${user.displayName} · ${auth.currentRoleName}',
                       style: AppText.amiri(
                         fontSize: 17,
@@ -803,8 +853,14 @@ class AppearanceScreen extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       user == null
-                          ? 'التخصيص محفوظ لهذا الجهاز كزائر. سجّل الدخول ليصبح لكل حساب تخصيصه المستقل.'
-                          : 'تخصيصك خاص بحسابك وحدك ولا يتأثر أو يؤثر على أي مستخدم آخر.',
+                          ? l.t(
+                              'التخصيص محفوظ لهذا الجهاز كزائر. سجّل الدخول ليصبح لكل حساب تخصيصه المستقل.',
+                              'Customization is saved for this device as a guest. Sign in to keep independent customization per account.',
+                            )
+                          : l.t(
+                              'تخصيصك خاص بحسابك وحدك ولا يتأثر أو يؤثر على أي مستخدم آخر.',
+                              'Your customization is private to your account and never affects or is affected by other users.',
+                            ),
                       style: AppText.amiri(
                         fontSize: 12.5,
                         color: Colors.white.withValues(alpha: 0.9),
@@ -823,7 +879,9 @@ class AppearanceScreen extends ConsumerWidget {
               onPressed: () => context.push('/sync'),
               icon: const Icon(Icons.sync_rounded, size: 18),
               label: Text(
-                user == null ? 'تسجيل الدخول والمزامنة' : 'إدارة الحساب والمزامنة',
+                user == null
+                    ? l.t('تسجيل الدخول والمزامنة', 'Sign in & sync')
+                    : l.t('إدارة الحساب والمزامنة', 'Manage account & sync'),
                 style: AppText.amiri(fontWeight: FontWeight.bold),
               ),
               style: OutlinedButton.styleFrom(
@@ -835,7 +893,10 @@ class AppearanceScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'الإدارة قد تغيّر المظهر العام أو الأيقونات أو إخفاء قسم للجميع حسب الصلاحيات؛ تُطبَّق التغييرات تلقائياً على كل الأجهزة المتصلة.',
+            l.t(
+              'الإدارة قد تغيّر المظهر العام أو الأيقونات أو إخفاء قسم للجميع حسب الصلاحيات؛ تُطبَّق التغييرات تلقائياً على كل الأجهزة المتصلة.',
+              'Admins may change global appearance, icons or hide a section for everyone based on permissions; changes apply automatically to every connected device.',
+            ),
             style: AppText.amiri(
               fontSize: 11.5,
               color: Colors.white.withValues(alpha: 0.75),

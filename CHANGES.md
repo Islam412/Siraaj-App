@@ -1,5 +1,32 @@
 # CHANGES — Siraaj App
 
+## 2026-12-31 — تحديث 2.6.0+18 (تبديل اللغة العربية/الإنجليزية داخل التطبيق + توثيق إنجليزي/عربي بالصور)
+
+### 1) دعم اللغتين داخل التطبيق مع زر تبديل دائم
+- `lib/core/l10n/app_l10n.dart`: helper خفيف (بدون ARB) يوفّر `context.l10n` و`context.tr` مع خرائط ترجمة لعناوين الشاشات وقوائم الألوان والخطوط والحواف وأنماط الحقول والخلفية.
+- `lib/core/providers/settings_provider.dart`: `LocaleNotifier` يحفظ الاختيار في `siraaj_locale_v1` (الافتراضي `ar`)، ويوفّر `toggle()` و`setLocale()` و`ready`.
+- `lib/features/home/home_screen.dart`: زر تبديل (`ValueKey('language_toggle')`) في شريط الرئيسية يعرض `EN` عند العربية و`ع` عند الإنجليزية، وبطاقة لغة داخل قائمة الإعدادات (`ValueKey('language_toggle_sheet')`)، وترجمة كاملة لعناصر الرئيسية (بانر الصلاة، التاريخ الميلادي والهجري، الصلاة التالية، الاختصارات، شبكة الأقسام، القائمة، التذييل).
+- `lib/core/ui/appearance_models.dart`: `titleEn` و`titleForLocale(bool)` لكل الأقسام الـ21 + تسميات إنجليزية اختيارية لأنماط الثيم والحقول والخلفية وإطارات الأيقونات.
+- `lib/core/responsive/responsive.dart`: ترجمة مركزية لعناوين الشاشات في `ResponsiveAppBarTitle`.
+- `lib/core/providers/prayer_providers.dart`: أسماء الصلوات والتواريخ الميلادية والهجرية بالإنجليزية (`nextPrayerNameFor`, `gregorianDateLabelFor`, `hijriDateLabelFor`).
+- ترجمة واجهات: المظهر بالكامل (`appearance_screen.dart` + `appearance_widgets.dart` بما فيها المعاينة الحية ومنتقي الألوان)، القرآن، الأذكار، الأحاديث، أسماء الله الحسنى، الفيديوهات، أوقات الصلاة، القبلة، أحب الأعمال، والسنة. تبقى النصوص الدينية بالعربية الأصلية.
+
+### 2) التوثيق
+- `README.md` إنجليزي كامل و`README.ar.md` عربي كامل بزرّي تبديل لغة، يغطيان القواعد والأدوات والتقنيات والتثبيت وAgile/Waterfall وحالات الاستخدام والمخططات.
+- `docs/screenshots/`: 14 صورة حقيقية من التطبيق (الرئيسية، الأقسام، أحب الأعمال، السنة، القرآن، الصلاة، القبلة، الأذكار، الأحاديث، التذكيرات، المساعد، المظهر، لوحة التحكم، الزكاة).
+
+### تحديث الإصدار والاختبارات
+- الإصدار: **2.6.0+18** على جميع المنصات (`pubspec.yaml`، Android، iOS، macOS، Windows، Linux، Web، `web/version.json`، تذييل الرئيسية).
+- `flutter analyze`: 0 errors / 0 warnings؛ `flutter test`: **41/41** ناجحة (اختبارات جديدة لتبديل اللغة وحفظها واستعادتها وترجمة الأقسام والعناوين واتجاه RTL/LTR).
+- إعادة بناء `flutter build web --release --no-web-resources-cdn` و`flutter build apk --release` (versionCode 18 / versionName 2.6.0).
+- المخرجات:
+  - `releases/Siraaj-2.6.0+18-android-release.apk` — SHA-256: `77a126b7a9a72909c8ac39bc8adab298f67913efbd4e20430615c7795561ad34` (115,338,361 بايت).
+  - `releases/Siraaj-2.6.0+18-web.zip` — SHA-256: `8b2f78b22950e6fcdb694829e2211587c01460f73fe7db622f0861fca4b41592` (58,339,245 بايت).
+  - `releases/Siraaj-2.6.0+18-source.zip` — SHA-256: `9c4ece1e87b4f1ae8ff0706e1c67092b8216b3ab38574f70ceac2684b123e99d` (70,203,136 بايت).
+  - `/home/islam/Desktop/Siraaj-2.6.0+18-android-release.apk`.
+  - حُذفت نسخ `2.5.0+17` القديمة من `releases/` ومن سطح المكتب.
+  - **GitHub Release:** <https://github.com/Islam412/Siraaj-App/releases/tag/v2.6.0%2B18>.
+
 ## 2026-12-31 — تحديث 2.5.0+17 (خلفية بانر الصلاة + رفع أيقونات مخصصة للمشرف واختيار أيقونات ثابتة للمستخدم + أقسام «أحب الأعمال» و«تعالوا نعيش على السنة»)
 
 ### 1) خلفية صورة لبانر الصلاة في الرئيسية

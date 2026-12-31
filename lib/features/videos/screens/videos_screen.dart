@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/content/content_providers.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/utils/link_launcher.dart';
 import '../data/video_data.dart';
@@ -23,7 +24,9 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
     if (!mounted || opened) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تعذر فتح الفيديو — قد يحتاج اتصالاً بالإنترنت'),
+        content: Text(context.l10n.t(
+            'تعذر فتح الفيديو — قد يحتاج اتصالاً بالإنترنت',
+            'Could not open the video — it may need an internet connection')),
         backgroundColor: AppColors.accent,
       ),
     );
@@ -77,7 +80,9 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                           child: FilterChip(
                             visualDensity: VisualDensity.compact,
                             label: Text(
-                              category,
+                              category == 'الكل'
+                                  ? context.l10n.t('الكل', 'All')
+                                  : category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppText.amiri(fontSize: 13.5),
@@ -109,7 +114,10 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(
-                        'لا توجد فيديوهات مضافة بعد. يمكن للمشرف إضافتها من لوحة التحكم ← المحتوى ← الفيديوهات.',
+                        context.l10n.t(
+                          'لا توجد فيديوهات مضافة بعد. يمكن للمشرف إضافتها من لوحة التحكم ← المحتوى ← الفيديوهات.',
+                          'No videos added yet. An admin can add them from the dashboard → Content → Videos.',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppText.amiri(
                           fontSize: 16,
@@ -262,8 +270,8 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
                       child: ElevatedButton.icon(
                         onPressed: () => _openVideo(video),
                         icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                        label: const Text(
-                          'مشاهدة الفيديو',
+                        label: Text(
+                          context.l10n.t('مشاهدة الفيديو', 'Watch video'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/content/content_providers.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/asma_allah_data.dart';
 import '../../../../core/theme/app_palette.dart';
@@ -68,7 +69,8 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
                   onChanged: (value) => setState(() => _searchQuery = value),
                   style: AppText.amiri(color: AppColors.text),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن اسم أو معنى...',
+                    hintText: context.l10n.t(
+                      'ابحث عن اسم أو معنى...', 'Search a name or meaning...'),
                     hintStyle: AppText.amiri(color: AppColors.muted),
                     prefixIcon:
                         Icon(Icons.search, color: AppColors.accent),
@@ -222,7 +224,10 @@ class _AsmaAllahScreenState extends ConsumerState<AsmaAllahScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'الرقم ${_toArabicNumbers(asma.number)} من أسماء الله الحسنى',
+              context.l10n.t(
+                'الرقم ${_toArabicNumbers(asma.number)} من أسماء الله الحسنى',
+                'Name ${asma.number} of the 99 Names of Allah',
+              ),
               textAlign: TextAlign.center,
               style: AppText.amiri(
                 fontSize: 16,

@@ -55,18 +55,39 @@ class PrayerState {
   String get nextPrayerNameAr =>
       PrayerTimeService.getArabicPrayerName(nextPrayerKey);
 
-  String get gregorianDateLabel {
+  String get nextPrayerNameEn {
+    const names = {
+      'Fajr': 'Fajr',
+      'Sunrise': 'Sunrise',
+      'Dhuhr': 'Dhuhr',
+      'Asr': 'Asr',
+      'Maghrib': 'Maghrib',
+      'Isha': 'Isha',
+    };
+    return names[nextPrayerKey] ?? nextPrayerKey;
+  }
+
+  String nextPrayerNameFor(String languageCode) =>
+      languageCode == 'en' ? nextPrayerNameEn : nextPrayerNameAr;
+
+  String gregorianDateLabelFor(String languageCode) {
     final date = now ?? DateTime.now();
+    final isEn = languageCode == 'en';
     try {
-      return DateFormat('EEEE، d MMMM yyyy', 'ar').format(date);
+      return DateFormat(
+        isEn ? 'EEEE, d MMMM yyyy' : 'EEEE، d MMMM yyyy',
+        isEn ? 'en' : 'ar',
+      ).format(date);
     } catch (_) {
       return DateFormat('EEEE, d MMMM yyyy').format(date);
     }
   }
 
-  String get hijriDateLabel {
+  String get gregorianDateLabel => gregorianDateLabelFor('ar');
+
+  String hijriDateLabelFor(String languageCode) {
     try {
-      const months = [
+      const monthsAr = [
         'محرم',
         'صفر',
         'ربيع الأول',
@@ -80,12 +101,31 @@ class PrayerState {
         'ذو القعدة',
         'ذو الحجة',
       ];
+      const monthsEn = [
+        'Muharram',
+        'Safar',
+        'Rabi’ al-Awwal',
+        'Rabi’ al-Thani',
+        'Jumada al-Ula',
+        'Jumada al-Akhirah',
+        'Rajab',
+        'Sha’ban',
+        'Ramadan',
+        'Shawwal',
+        'Dhu al-Qi’dah',
+        'Dhu al-Hijjah',
+      ];
       final h = HijriCalendar.fromDate(now ?? DateTime.now());
-      return '${h.hDay} ${months[h.hMonth - 1]} ${h.hYear}هـ';
+      if (languageCode == 'en') {
+        return '${h.hDay} ${monthsEn[h.hMonth - 1]} ${h.hYear} AH';
+      }
+      return '${h.hDay} ${monthsAr[h.hMonth - 1]} ${h.hYear}هـ';
     } catch (_) {
       return '';
     }
   }
+
+  String get hijriDateLabel => hijriDateLabelFor('ar');
 
   PrayerState copyWith({
     bool? initialized,

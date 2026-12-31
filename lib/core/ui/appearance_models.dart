@@ -10,141 +10,167 @@ import '../theme/app_palette.dart';
 class AppFeature {
   final String route;
   final String title;
+  final String titleEn;
   final String subtitle;
   final String iconAsset;
 
   const AppFeature({
     required this.route,
     required this.title,
+    this.titleEn = '',
     required this.subtitle,
     required this.iconAsset,
   });
+
+  String titleForLocale(bool isEnglish) =>
+      isEnglish && titleEn.isNotEmpty ? titleEn : title;
 }
 
 const List<AppFeature> kAppFeatures = [
   AppFeature(
     route: '/assistant',
     title: 'المساعد الذكي',
+    titleEn: 'Smart Assistant',
     subtitle: 'Islamic AI',
     iconAsset: 'assets/icons/assistant.png',
   ),
   AppFeature(
     route: '/reminders',
     title: 'الأذان والتذكيرات',
+    titleEn: 'Adhan & Reminders',
     subtitle: 'Adhan & Reminders',
     iconAsset: 'assets/icons/prayer.png',
   ),
   AppFeature(
     route: '/best-deeds',
     title: 'أحب الأعمال',
+    titleEn: 'Best Deeds',
     subtitle: 'Best Deeds',
     iconAsset: 'assets/icons/best_deeds.png',
   ),
   AppFeature(
     route: '/sunnah',
     title: 'تعالوا نعيش على السنة',
+    titleEn: 'Live the Sunnah',
     subtitle: 'Live the Sunnah',
     iconAsset: 'assets/icons/sunnah.png',
   ),
   AppFeature(
     route: '/quran',
     title: 'القرآن الكريم',
+    titleEn: 'Holy Qur’an',
     subtitle: 'Quran',
     iconAsset: 'assets/icons/quran.png',
   ),
   AppFeature(
     route: '/qibla',
     title: 'القبلة',
+    titleEn: 'Qibla',
     subtitle: 'Qibla',
     iconAsset: 'assets/icons/qibla.png',
   ),
   AppFeature(
     route: '/prayer',
     title: 'أوقات الصلاة',
+    titleEn: 'Prayer Times',
     subtitle: 'Prayer Times',
     iconAsset: 'assets/icons/prayer.png',
   ),
   AppFeature(
     route: '/tasbih',
     title: 'المسبحة',
+    titleEn: 'Tasbih',
     subtitle: 'Tasbih',
     iconAsset: 'assets/icons/tasbih.png',
   ),
   AppFeature(
     route: '/azkar',
     title: 'أذكار اليوم',
+    titleEn: 'Daily Azkar',
     subtitle: 'Daily Azkar',
     iconAsset: 'assets/icons/azkar.png',
   ),
   AppFeature(
     route: '/hadith',
     title: 'الأحاديث',
+    titleEn: 'Hadith Library',
     subtitle: 'Hadith',
     iconAsset: 'assets/icons/hadith.png',
   ),
   AppFeature(
     route: '/radio',
     title: 'الإذاعة',
+    titleEn: 'Radio',
     subtitle: 'Radio',
     iconAsset: 'assets/icons/radio.png',
   ),
   AppFeature(
     route: '/podcast',
     title: 'البودكاست',
+    titleEn: 'Podcast',
     subtitle: 'Podcast',
     iconAsset: 'assets/icons/podcast.png',
   ),
   AppFeature(
     route: '/lectures',
     title: 'المحاضرات',
+    titleEn: 'Lectures',
     subtitle: 'Lectures',
     iconAsset: 'assets/icons/lectures.png',
   ),
   AppFeature(
     route: '/books',
     title: 'الكتب',
+    titleEn: 'Books',
     subtitle: 'Books',
     iconAsset: 'assets/icons/books.png',
   ),
   AppFeature(
     route: '/videos',
     title: 'الفيديوهات',
+    titleEn: 'Videos',
     subtitle: 'Videos',
     iconAsset: 'assets/icons/lectures.png',
   ),
   AppFeature(
     route: '/asma-allah',
     title: 'أسماء الله',
+    titleEn: 'Names of Allah',
     subtitle: '99 Names',
     iconAsset: 'assets/icons/asma_allah.png',
   ),
   AppFeature(
     route: '/zakat',
     title: 'الزكاة',
+    titleEn: 'Zakat',
     subtitle: 'Zakat',
     iconAsset: 'assets/icons/zakat.png',
   ),
   AppFeature(
     route: '/calendar',
     title: 'التقويم الهجري',
+    titleEn: 'Hijri Calendar',
     subtitle: 'Hijri Calendar',
     iconAsset: 'assets/icons/calendar.png',
   ),
   AppFeature(
     route: '/stories',
     title: 'قصص الأنبياء',
+    titleEn: 'Prophets’ Stories',
     subtitle: 'Stories',
     iconAsset: 'assets/icons/stories.png',
   ),
   AppFeature(
     route: '/duas',
     title: 'أدعية مختارة',
+    titleEn: 'Selected Duas',
     subtitle: 'Duas',
     iconAsset: 'assets/icons/duas.png',
   ),
   AppFeature(
     route: '/muhasaba',
     title: 'محاسبة النفس',
+    titleEn: 'Self-Accountability',
     subtitle: 'Muhasaba',
     iconAsset: 'assets/icons/muhasaba.png',
   ),
@@ -248,25 +274,25 @@ const List<String> kThemeModeOptions = ['light', 'dark', 'system'];
 const List<String> kInputStyleOptions = ['filled', 'outlined', 'underline'];
 const List<String> kBackgroundStyleOptions = ['solid', 'gradient'];
 
-String inputStyleLabel(String style) {
+String inputStyleLabel(String style, {bool isEn = false}) {
   switch (style) {
     case 'outlined':
-      return 'إطار فقط (شفاف)';
+      return isEn ? 'Outlined (transparent)' : 'إطار فقط (شفاف)';
     case 'underline':
-      return 'خط سفلي';
+      return isEn ? 'Underline' : 'خط سفلي';
     case 'filled':
     default:
-      return 'حقول مملوءة';
+      return isEn ? 'Filled fields' : 'حقول مملوءة';
   }
 }
 
-String backgroundStyleLabel(String style) {
+String backgroundStyleLabel(String style, {bool isEn = false}) {
   switch (style) {
     case 'gradient':
-      return 'تدرّج لوني';
+      return isEn ? 'Color gradient' : 'تدرّج لوني';
     case 'solid':
     default:
-      return 'لون واحد';
+      return isEn ? 'Solid color' : 'لون واحد';
   }
 }
 
@@ -323,15 +349,15 @@ String? validateBackgroundStyle(dynamic value) {
   return kBackgroundStyleOptions.contains(style) ? style : null;
 }
 
-String themeModeLabel(String mode) {
+String themeModeLabel(String mode, {bool isEn = false}) {
   switch (mode) {
     case 'dark':
-      return 'ليلي';
+      return isEn ? 'Dark' : 'ليلي';
     case 'system':
-      return 'حسب النظام';
+      return isEn ? 'System' : 'حسب النظام';
     case 'light':
     default:
-      return 'نهاري';
+      return isEn ? 'Light' : 'نهاري';
   }
 }
 
@@ -365,17 +391,17 @@ const List<String> kIconFrameOptions = [
   'glow',
 ];
 
-String iconFrameLabel(String frame) {
+String iconFrameLabel(String frame, {bool isEn = false}) {
   switch (frame) {
     case 'soft':
-      return 'دائرة هادئة';
+      return isEn ? 'Soft circle' : 'دائرة هادئة';
     case 'rounded':
-      return 'مربع بحدود';
+      return isEn ? 'Bordered square' : 'مربع بحدود';
     case 'glow':
-      return 'توهّج';
+      return isEn ? 'Glow' : 'توهّج';
     case 'none':
     default:
-      return 'بدون إطار';
+      return isEn ? 'No frame' : 'بدون إطار';
   }
 }
 

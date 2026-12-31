@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/theme/app_text.dart';
 
 /// Shared responsive helpers used across every screen so the app works on
@@ -140,7 +141,7 @@ class ResponsiveAppBarTitle extends StatelessWidget {
         ],
         Flexible(
           child: Text(
-            title,
+            localizedScreenTitle(title, context.isEnglish),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.amiri(

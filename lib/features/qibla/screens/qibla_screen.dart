@@ -10,6 +10,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../core/providers/prayer_providers.dart';
 import '../../../core/content/content_providers.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../prayer/data/cities_data.dart';
 import '../services/heading_stream.dart';
@@ -179,7 +180,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'اختر مدينتك لتحديد القبلة',
+                              context.l10n.t('اختر مدينتك لتحديد القبلة',
+                                  'Choose your city to set Qibla direction'),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppText.amiri(
@@ -315,7 +317,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'نحتاج موقعك لحساب اتجاه القبلة بدقة',
+                context.l10n.t('نحتاج موقعك لحساب اتجاه القبلة بدقة',
+                    'We need your location to calculate Qibla accurately'),
                 textAlign: TextAlign.center,
                 style: AppText.amiri(
                   fontSize: 20,
@@ -341,7 +344,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                         ref.read(prayerProvider.notifier).refreshLocation(),
                     icon: const Icon(Icons.my_location_rounded, size: 18),
                     label: Text(
-                      'تحديد موقعي',
+                      context.l10n.t('تحديد موقعي', 'Use my location'),
                       style: AppText.amiri(fontWeight: FontWeight.bold),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -355,7 +358,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     onPressed: _pickCity,
                     icon: const Icon(Icons.location_city_rounded, size: 18),
                     label: Text(
-                      'اختيار مدينة',
+                      context.l10n.t('اختيار مدينة', 'Choose a city'),
                       style: AppText.amiri(fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -417,7 +420,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                         color: AppColors.accentSoft, size: 32),
                     const SizedBox(height: 6),
                     Text(
-                      'القبلة من الشمال',
+                      context.l10n.t('القبلة من الشمال', 'Qibla from North'),
                       style: AppText.amiri(
                         fontSize: 15,
                         color: Colors.white70,
@@ -478,10 +481,17 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                     Expanded(
                       child: Text(
                         aligned
-                            ? 'أنت تواجه القبلة الآن ✅'
+                            ? context.l10n.t('أنت تواجه القبلة الآن ✅',
+                                'You are facing the Qibla ✅')
                             : _hasHeading
-                                ? 'أدِر الهاتف حتى تصل علامة الكعبة الذهبية إلى الأعلى (تبقّى ${diff.toStringAsFixed(0)}°)'
-                                : 'البوصلة غير متاحة على هذا الجهاز — استخدم الزاوية من الشمال الظاهرة على الدائرة',
+                                ? context.l10n.t(
+                                    'أدِر الهاتف حتى تصل علامة الكعبة الذهبية إلى الأعلى (تبقّى ${diff.toStringAsFixed(0)}°)',
+                                    'Rotate until the golden Kaaba reaches the top (${diff.toStringAsFixed(0)}° left)',
+                                  )
+                                : context.l10n.t(
+                                    'البوصلة غير متاحة على هذا الجهاز — استخدم الزاوية من الشمال الظاهرة على الدائرة',
+                                    'Compass unavailable on this device — use the angle from North shown on the dial',
+                                  ),
                         style: AppText.amiri(
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
@@ -557,8 +567,14 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   Expanded(
                     child: Text(
                       _manualMode || !_hasHeading
-                          ? 'اسحب البوصلة أو استخدم الشريط لتدوير اتجاه الهاتف يدوياً'
-                          : 'اسحب البوصلة لتدوير اتجاه الهاتف يدوياً ومعايرة العقرب',
+                          ? context.l10n.t(
+                              'اسحب البوصلة أو استخدم الشريط لتدوير اتجاه الهاتف يدوياً',
+                              'Drag the compass or use the slider to rotate manually',
+                            )
+                          : context.l10n.t(
+                              'اسحب البوصلة لتدوير اتجاه الهاتف يدوياً ومعايرة العقرب',
+                              'Drag the compass to rotate manually and calibrate the needle',
+                            ),
                       style: AppText.amiri(fontSize: 12, color: muted),
                     ),
                   ),
@@ -571,7 +587,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                         minimumSize: const Size(0, 32),
                       ),
                       child: Text(
-                        'تلقائي',
+                        context.l10n.t('تلقائي', 'Auto'),
                         style: AppText.amiri(
                             fontSize: 12, fontWeight: FontWeight.bold),
                       ),
@@ -604,7 +620,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                       isDark: isDark,
                       icon: Icons.place_rounded,
                       color: blue,
-                      label: 'المسافة إلى الكعبة',
+                      label: context.l10n.t('المسافة إلى الكعبة', 'Distance to Kaaba'),
                       value: '${distance.toStringAsFixed(0)} كم',
                       text: text,
                       muted: muted,
@@ -617,7 +633,9 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                       isDark: isDark,
                       icon: Icons.explore_rounded,
                       color: gold,
-                      label: _hasHeading ? 'اتجاه الهاتف' : 'حالة البوصلة',
+                      label: _hasHeading
+                          ? context.l10n.t('اتجاه الهاتف', 'Phone heading')
+                          : context.l10n.t('حالة البوصلة', 'Compass status'),
                       value: _hasHeading
                           ? '${heading.toStringAsFixed(0)}°'
                           : 'غير متاحة',
@@ -665,7 +683,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                                   .refreshLocation(),
                           icon: const Icon(Icons.my_location_rounded, size: 17),
                           label: Text(
-                            'تحديث الموقع',
+                            context.l10n.t('تحديث الموقع', 'Refresh location'),
                             style:
                                 AppText.amiri(fontWeight: FontWeight.bold),
                           ),
@@ -682,7 +700,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           icon:
                               const Icon(Icons.location_city_rounded, size: 17),
                           label: Text(
-                            'اختيار مدينة',
+                            context.l10n.t('اختيار مدينة', 'Choose a city'),
                             style:
                                 AppText.amiri(fontWeight: FontWeight.bold),
                           ),

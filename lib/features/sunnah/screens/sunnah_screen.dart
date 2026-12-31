@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -101,7 +102,10 @@ class _SunnahScreenState extends State<SunnahScreen> {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'كل السنن والأدلة محفوظة داخل التطبيق · يعمل بدون إنترنت',
+                        context.l10n.t(
+                          'كل السنن والأدلة محفوظة داخل التطبيق · يعمل بدون إنترنت',
+                          'All Sunnahs and evidences are bundled · Works offline',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppText.amiri(
                           fontSize: 12,
@@ -125,6 +129,7 @@ class _SunnahScreenState extends State<SunnahScreen> {
     int doneCount,
     double progress,
   ) {
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -158,7 +163,8 @@ class _SunnahScreenState extends State<SunnahScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'تعالوا نعيش على سنة النبي ﷺ',
+                      l.t('تعالوا نعيش على سنة النبي ﷺ',
+                          'Let us live by the Sunnah of the Prophet ﷺ'),
                       style: AppText.amiri(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -167,7 +173,10 @@ class _SunnahScreenState extends State<SunnahScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'ورد يومي من السنن العملية يجدده القلب والإيمان',
+                      l.t(
+                        'ورد يومي من السنن العملية يجدده القلب والإيمان',
+                        'A daily checklist of practical Sunnahs to revive the heart and faith',
+                      ),
                       style: AppText.amiri(
                         fontSize: 12.5,
                         color: Colors.white70,
@@ -199,7 +208,8 @@ class _SunnahScreenState extends State<SunnahScreen> {
           Row(
             children: [
               Text(
-                'ورد اليوم: $doneCount من $_total',
+                l.t('ورد اليوم: $doneCount من $_total',
+                    'Today: $doneCount of $_total'),
                 style: AppText.amiri(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -232,8 +242,12 @@ class _SunnahScreenState extends State<SunnahScreen> {
           const SizedBox(height: 6),
           Text(
             _loaded
-                ? 'تُحفظ علامات الإنجاز تلقائياً على جهازك وتتجدد كل يوم.'
-                : 'جارٍ تحميل وردك اليومي...',
+                ? l.t(
+                    'تُحفظ علامات الإنجاز تلقائياً على جهازك وتتجدد كل يوم.',
+                    'Your progress is saved automatically on this device and resets daily.',
+                  )
+                : l.t('جارٍ تحميل وردك اليومي...',
+                    'Loading your daily checklist...'),
             style: AppText.amiri(
               fontSize: 11.5,
               color: Colors.white70,

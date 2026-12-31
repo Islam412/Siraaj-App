@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/content/content_providers.dart';
 import '../data/hadith_data.dart';
 import '../../../core/ui/appearance_providers.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_text.dart';
 
@@ -36,7 +37,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'الأحاديث النبوية',
+          context.l10n.t('الأحاديث النبوية', 'Prophetic Hadiths'),
           maxLines: 1,
           style: AppText.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
@@ -47,7 +48,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
               isDark ? Icons.light_mode : Icons.dark_mode,
               color: AppColors.accentLight,
             ),
-            tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
+            tooltip: isDark
+                ? context.l10n.t('الوضع الفاتح', 'Light mode')
+                : context.l10n.t('الوضع الداكن', 'Dark mode'),
             onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
           ),
         ],
@@ -271,7 +274,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 const Icon(Icons.library_books, size: 42, color: Colors.white),
                 const SizedBox(height: 8),
                 Text(
-                  'مكتبة الأحاديث',
+                  context.l10n.t('مكتبة الأحاديث', 'Hadith Library'),
                   style: AppText.amiri(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
@@ -341,7 +344,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${category.hadiths.length} حديث',
+                                    context.l10n.t(
+                                        '${category.hadiths.length} حديث',
+                                        '${category.hadiths.length} hadiths'),
                                     style: AppText.amiri(
                                         fontSize: 11, color: muted),
                                   ),
@@ -367,7 +372,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'جميع الأحاديث صحيحة',
+                    context.l10n.t('جميع الأحاديث صحيحة', 'All hadiths are authentic'),
                     style: AppText.amiri(fontSize: 12, color: muted),
                   ),
                 ),
@@ -436,7 +441,9 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                                   size: 15, color: Colors.white),
                               const SizedBox(width: 5),
                               Text(
-                                'حديث ${hadith['number']}',
+                                context.l10n.t(
+                                    'حديث ${hadith['number']}',
+                                    'Hadith ${hadith['number']}'),
                                 style: AppText.amiri(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -522,7 +529,7 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'الراوي',
+                                  context.l10n.t('الراوي', 'Narrator'),
                                   style: AppText.amiri(
                                     fontSize: 11,
                                     color: categoryColor,

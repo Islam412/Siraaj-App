@@ -4,6 +4,7 @@ import '../../../core/content/content_providers.dart';
 import '../data/azkar_data.dart';
 import '../widgets/azkar_list_widget.dart';
 import '../../../core/ui/appearance_providers.dart';
+import '../../../../core/l10n/app_l10n.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_text.dart';
 
@@ -21,7 +22,8 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'تم إكمال جميع الأذكار! بارك الله فيك',
+          context.l10n.t('تم إكمال جميع الأذكار! بارك الله فيك',
+              'All Azkar completed! May Allah bless you'),
           style: AppText.amiri(fontSize: 16),
         ),
         backgroundColor: Colors.green,
@@ -49,7 +51,7 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'أذكار اليوم',
+          context.l10n.t('أذكار اليوم', 'Daily Azkar'),
           maxLines: 1,
           style: AppText.amiri(fontSize: 22, fontWeight: FontWeight.bold),
           overflow: TextOverflow.ellipsis,
@@ -60,7 +62,9 @@ class _AzkarScreenState extends ConsumerState<AzkarScreen> {
               isDark ? Icons.light_mode : Icons.dark_mode,
               color: AppColors.accentLight,
             ),
-            tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الداكن',
+            tooltip: isDark
+                ? context.l10n.t('الوضع الفاتح', 'Light mode')
+                : context.l10n.t('الوضع الداكن', 'Dark mode'),
             onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text.dart';
@@ -29,6 +30,21 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
     'ذو الحجة',
   ];
 
+  static const List<String> _hijriMonthsEn = [
+    'Muharram',
+    'Safar',
+    'Rabi’ al-Awwal',
+    'Rabi’ al-Thani',
+    'Jumada al-Ula',
+    'Jumada al-Akhirah',
+    'Rajab',
+    'Sha’ban',
+    'Ramadan',
+    'Shawwal',
+    'Dhu al-Qi’dah',
+    'Dhu al-Hijjah',
+  ];
+
   late HijriCalendar _hijri;
   late String _selectedId;
   late String _currentId;
@@ -45,11 +61,14 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
     _selectedId = _currentId;
   }
 
-  String get _hijriDateLabel {
+  String _hijriDateLabelFor(bool isEn) {
+    final months = isEn ? _hijriMonthsEn : _hijriMonths;
     final month = _hijri.hMonth >= 1 && _hijri.hMonth <= 12
-        ? _hijriMonths[_hijri.hMonth - 1]
+        ? months[_hijri.hMonth - 1]
         : '';
-    return '${_hijri.hDay} $month ${_hijri.hYear} هـ';
+    return isEn
+        ? '${_hijri.hDay} $month ${_hijri.hYear} AH'
+        : '${_hijri.hDay} $month ${_hijri.hYear} هـ';
   }
 
   BestDeedsOccasion get _selected => kBestDeedsOccasions.firstWhere(
@@ -61,6 +80,7 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final selected = _selected;
+    final l = context.l10n;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldColor,
@@ -84,7 +104,7 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildSeasonHeader(isDark),
+                _buildSeasonHeader(context, isDark),
                 const SizedBox(height: 14),
                 SizedBox(
                   height: 42,
@@ -122,7 +142,7 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _buildOccasionHeader(selected, isDark),
+                _buildOccasionHeader(context, selected, isDark),
                 const SizedBox(height: 12),
                 ...List.generate(
                   selected.items.length,
@@ -140,7 +160,10 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
                         size: 16, color: AppColors.muted),
                     const SizedBox(width: 6),
                     Text(
-                      'محتوى محلي يعمل بدون إنترنت · الأدلة من القرآن والسنة',
+                      l.t(
+                        'محتوى محلي يعمل بدون إنترنت · الأدلة من القرآن والسنة',
+                        'Offline local content · Evidence from Qur’an & Sunnah',
+                      ),
                       style: AppText.amiri(
                         fontSize: 12,
                         color: AppColors.muted,
@@ -156,7 +179,8 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
     );
   }
 
-  Widget _buildSeasonHeader(bool isDark) {
+  Widget _buildSeasonHeader(BuildContext context, bool isDark) {
+    final l = context.l10n;
     final current = kBestDeedsOccasions.firstWhere(
       (o) => o.id == _currentId,
       orElse: () => kBestDeedsOccasions.first,
@@ -190,7 +214,10 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'الموسم الحالي · $_hijriDateLabel',
+                  l.t(
+                    'الموسم الحالي · ${_hijriDateLabelFor(false)}',
+                    'Current season · ${_hijriDateLabelFor(true)}',
+                  ),
                   style: AppText.amiri(
                     fontSize: 12.5,
                     color: AppColors.accentSoft,
@@ -220,7 +247,9 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
     );
   }
 
-  Widget _buildOccasionHeader(BestDeedsOccasion occasion, bool isDark) {
+  Widget _buildOccasionHeader(
+      BuildContext context, BestDeedsOccasion occasion, bool isDark) {
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -250,7 +279,10 @@ class _BestDeedsScreenState extends State<BestDeedsScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${occasion.subtitle} · ${occasion.items.length} أعمال عملية',
+                  l.t(
+                    '${occasion.subtitle} · ${occasion.items.length} أعمال عملية',
+                    '${occasion.items.length} practical deeds',
+                  ),
                   style: AppText.amiri(
                     fontSize: 12.5,
                     color: AppColors.muted,

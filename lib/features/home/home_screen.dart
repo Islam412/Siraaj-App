@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/content/content_providers.dart';
+import '../../core/l10n/app_l10n.dart';
 import '../../core/providers/prayer_providers.dart';
+import '../../core/providers/settings_provider.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/ui/appearance_providers.dart';
 import '../../core/ui/app_icon_image.dart';
@@ -36,6 +38,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final globalUi = ref.watch(globalUiConfigProvider);
     final effective = ref.watch(effectiveAppearanceProvider);
     final features = userUi.orderedFeatures(globalUi);
+    final l = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
@@ -78,7 +81,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                   Text(
-                    'رفيقك اليومي إلى الخير',
+                    l.t('رفيقك اليومي إلى الخير',
+                        'Your daily companion to goodness'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.amiri(
@@ -93,6 +97,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         actions: [
+          Tooltip(
+            message: l.t('التبديل إلى الإنجليزية', 'Switch to Arabic'),
+            child: TextButton(
+              key: const ValueKey('language_toggle'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                minimumSize: const Size(38, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+              ),
+              onPressed: () => ref.read(localeProvider.notifier).toggle(),
+              child: Text(
+                l.isEnglish ? 'ع' : 'EN',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode : Icons.dark_mode,
@@ -100,12 +123,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               size: 22,
             ),
             onPressed: () => ref.read(userUiPrefsProvider.notifier).toggleTheme(),
-            tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
+            tooltip: isDark
+                ? l.t('الوضع النهاري', 'Light mode')
+                : l.t('الوضع الليلي', 'Dark mode'),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined,
                 color: Colors.white, size: 22),
-            tooltip: 'الإعدادات',
+            tooltip: l.t('الإعدادات', 'Settings'),
             onPressed: () => _showSettings(context),
           ),
           Padding(
@@ -116,7 +141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 color: AppColors.accentSoft,
                 size: 23,
               ),
-              tooltip: 'لوحة التحكم (للمشرف)',
+              tooltip: l.t('لوحة التحكم (للمشرف)', 'Admin dashboard'),
               onPressed: () => context.push('/dashboard'),
             ),
           ),
@@ -147,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: 16),
                       _buildQuickActions(context, isDark),
                       const SizedBox(height: 18),
-                      _buildSectionHeader(isDark, features.length),
+                      _buildSectionHeader(context, isDark, features.length),
                       const SizedBox(height: 10),
                       GridView.count(
                         crossAxisCount: crossAxisCount,
@@ -165,7 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   globalUi,
                                   feature.iconAsset,
                                 ),
-                                title: feature.title,
+                                title: feature.titleForLocale(l.isEnglish),
                                 subtitle: feature.subtitle,
                                 iconSize: iconSize,
                                 iconFrame: effective.iconFrame,
@@ -188,21 +213,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildQuickActions(BuildContext context, bool isDark) {
     final accent = AppColors.accent;
+    final l = context.l10n;
     final items = [
-      ('التذكيرات', Icons.notifications_active_rounded, '/reminders', accent),
       (
-        'أوقات الصلاة',
+        l.t('التذكيرات', 'Reminders'),
+        Icons.notifications_active_rounded,
+        '/reminders',
+        accent
+      ),
+      (
+        l.t('أوقات الصلاة', 'Prayer Times'),
         Icons.access_time_filled_rounded,
         '/prayer',
         AppColors.primary
       ),
       (
-        'المساعد الذكي',
+        l.t('المساعد الذكي', 'Assistant'),
         Icons.auto_awesome_rounded,
         '/assistant',
         AppColors.success
       ),
-      ('القبلة', Icons.explore_rounded, '/qibla', AppColors.accent),
+      (
+        l.t('القبلة', 'Qibla'),
+        Icons.explore_rounded,
+        '/qibla',
+        AppColors.accent
+      ),
     ];
     return Row(
       children: List.generate(items.length, (i) {
@@ -255,7 +291,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSectionHeader(bool isDark, int count) {
+  Widget _buildSectionHeader(BuildContext context, bool isDark, int count) {
+    final l = context.l10n;
     return Row(
       children: [
         Container(
@@ -269,7 +306,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         const SizedBox(width: 8),
         Text(
-          'أقسام التطبيق',
+          l.t('أقسام التطبيق', 'App Sections'),
           style: AppText.amiri(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -285,7 +322,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            '$count قسماً',
+            l.t('$count قسماً', '$count sections'),
             style: AppText.amiri(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
@@ -311,7 +348,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 color: AppColors.accent, size: 20),
             const SizedBox(width: 6),
             Text(
-              'تذكيرات وإعلانات',
+              context.l10n.t('تذكيرات وإعلانات', 'Announcements'),
               style: AppText.amiri(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -395,6 +432,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildPrayerBanner(
       BuildContext context, bool isDark, PrayerState prayer) {
+    final l = context.l10n;
+    final lang = l.isEnglish ? 'en' : 'ar';
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Stack(
@@ -448,7 +487,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Column(
                         children: [
                           Text(
-                            prayer.gregorianDateLabel,
+                            prayer.gregorianDateLabelFor(lang),
                             textAlign: TextAlign.center,
                             style: AppText.amiri(
                               color: Colors.white,
@@ -458,7 +497,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            prayer.hijriDateLabel,
+                            prayer.hijriDateLabelFor(lang),
                             textAlign: TextAlign.center,
                             style: AppText.amiri(
                               color: AppColors.accentSoft,
@@ -473,7 +512,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'الصلاة التالية',
+                  l.t('الصلاة التالية', 'Next Prayer'),
                   style: AppText.amiri(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 18,
@@ -482,7 +521,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  prayer.nextPrayerNameAr,
+                  prayer.nextPrayerNameFor(lang),
                   style: AppText.amiri(
                     color: Colors.white,
                     fontSize: 38,
@@ -518,8 +557,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 10),
                 Text(
                   prayer.nextPrayerTime != null
-                      ? 'الساعة ${PrayerTimeService.formatTime(prayer.nextPrayerTime!, true)}'
-                      : (prayer.error ?? 'جارٍ تحديد الموقع...'),
+                      ? l.t(
+                          'الساعة ${PrayerTimeService.formatTime(prayer.nextPrayerTime!, true)}',
+                          'at ${PrayerTimeService.formatTime(prayer.nextPrayerTime!, true)}',
+                        )
+                      : (prayer.error ??
+                          l.t('جارٍ تحديد الموقع...', 'Detecting location...')),
                   textAlign: TextAlign.center,
                   style: AppText.amiri(
                     color: Colors.white.withValues(alpha: 0.9),
@@ -697,7 +740,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'الإعدادات',
+                    sheetContext.l10n.t('الإعدادات', 'Settings'),
                     style: AppText.amiri(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
@@ -705,126 +748,182 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.dashboard_rounded,
-                        color: AppColors.primary),
-                    title: Text('لوحة التحكم (دخول المشرف)',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('إدارة المستخدمين والمحتوى والإعدادات',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/dashboard');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.notifications_active_rounded,
-                        color: AppColors.accent),
-                    title: Text('الأذان والتذكيرات',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('تنبيهات الصلاة والصلوات والأذكار',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/reminders');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.palette_rounded,
-                        color: AppColors.primary),
-                    title: Text('تخصيص الواجهة (لكل مستخدم)',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('الثيم والألوان والخط وترتيب الأقسام',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/appearance');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading:
-                        Icon(Icons.sync_rounded, color: AppColors.success),
-                    title: Text('المزامنة والحساب',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('المزامنة بين الأجهزة وإدارة الجلسة',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/sync');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading:
-                        Icon(Icons.my_location, color: AppColors.primary),
-                    title: Text('تحديث الموقع',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('الحصول على الموقع الحالي',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      ref.read(prayerProvider.notifier).refreshLocation();
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.location_city,
-                        color: AppColors.primary),
-                    title: Text('اختيار مدينة',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('تحديد مدينة يدوياً',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/prayer');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.auto_awesome,
-                        color: AppColors.accent),
-                    title: Text('المساعد الذكي',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('اسأل في أساسيات الإسلام والأذكار والأدعية',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/assistant');
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.contact_support_outlined,
-                        color: AppColors.accent),
-                    title: Text('تواصل مع المطور',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('مهندس اسلام حمدى - معلومات التواصل والدعم',
-                        style: AppText.amiri(fontSize: 12)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push('/contact');
-                    },
-                  ),
-                  const Divider(),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('الوضع الليلي',
-                        style: AppText.amiri(fontSize: 16)),
-                    subtitle: Text('تفعيل الوضع الداكن',
-                        style: AppText.amiri(fontSize: 12)),
-                    value: Theme.of(context).brightness == Brightness.dark,
-                    onChanged: (value) {
-                      ref.read(userUiPrefsProvider.notifier).toggleTheme();
-                    },
-                  ),
+                  Builder(builder: (context) {
+                    final l = context.l10n;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.translate_rounded,
+                              color: AppColors.accent),
+                          title: Text(
+                            l.t('اللغة / Language', 'Language / اللغة'),
+                            style: AppText.amiri(fontSize: 16),
+                          ),
+                          subtitle: Text(
+                            l.t('العربية (RTL) — اضغط للتبديل إلى الإنجليزية',
+                                'English (LTR) — tap to switch to Arabic'),
+                            style: AppText.amiri(fontSize: 12),
+                          ),
+                          trailing: FilledButton.tonal(
+                            key: const ValueKey('language_toggle_sheet'),
+                            onPressed: () =>
+                                ref.read(localeProvider.notifier).toggle(),
+                            child: Text(
+                              l.isEnglish ? 'العربية' : 'English',
+                              style: AppText.amiri(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.dashboard_rounded,
+                              color: AppColors.primary),
+                          title: Text(
+                              l.t('لوحة التحكم (دخول المشرف)',
+                                  'Admin dashboard (login)'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('إدارة المستخدمين والمحتوى والإعدادات',
+                                  'Manage users, content and settings'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/dashboard');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.notifications_active_rounded,
+                              color: AppColors.accent),
+                          title: Text(l.t('الأذان والتذكيرات', 'Adhan & Reminders'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('تنبيهات الصلاة والصلوات والأذكار',
+                                  'Prayer, Salawat and Azkar alerts'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/reminders');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.palette_rounded,
+                              color: AppColors.primary),
+                          title: Text(
+                              l.t('تخصيص الواجهة (لكل مستخدم)',
+                                  'Appearance studio (per user)'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('الثيم والألوان والخط وترتيب الأقسام',
+                                  'Theme, colors, fonts and sections'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/appearance');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.sync_rounded,
+                              color: AppColors.success),
+                          title: Text(l.t('المزامنة والحساب', 'Sync & Account'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('المزامنة بين الأجهزة وإدارة الجلسة',
+                                  'Multi-device sync and session'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/sync');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.my_location,
+                              color: AppColors.primary),
+                          title: Text(l.t('تحديث الموقع', 'Update location'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('الحصول على الموقع الحالي',
+                                  'Use current device location'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            ref.read(prayerProvider.notifier).refreshLocation();
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.location_city,
+                              color: AppColors.primary),
+                          title: Text(l.t('اختيار مدينة', 'Choose a city'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('تحديد مدينة يدوياً', 'Set city manually'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/prayer');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading:
+                              Icon(Icons.auto_awesome, color: AppColors.accent),
+                          title: Text(l.t('المساعد الذكي', 'Smart Assistant'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('اسأل في أساسيات الإسلام والأذكار والأدعية',
+                                  'Ask about Islam, Azkar and Duas'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/assistant');
+                          },
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.contact_support_outlined,
+                              color: AppColors.accent),
+                          title: Text(
+                              l.t('تواصل مع المطور', 'Contact the developer'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('مهندس اسلام حمدى - معلومات التواصل والدعم',
+                                  'Eng. Islam Hamdy — contact & support'),
+                              style: AppText.amiri(fontSize: 12)),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/contact');
+                          },
+                        ),
+                        const Divider(),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.t('الوضع الليلي', 'Dark mode'),
+                              style: AppText.amiri(fontSize: 16)),
+                          subtitle: Text(
+                              l.t('تفعيل الوضع الداكن', 'Enable dark theme'),
+                              style: AppText.amiri(fontSize: 12)),
+                          value:
+                              Theme.of(context).brightness == Brightness.dark,
+                          onChanged: (value) {
+                            ref.read(userUiPrefsProvider.notifier).toggleTheme();
+                          },
+                        ),
+                      ],
+                    );
+                  }),
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'سراج · رفيقك اليومي إلى الخير · الإصدار 2.5.0',
+                      sheetContext.l10n.t(
+                        'سراج · رفيقك اليومي إلى الخير · الإصدار 2.6.0',
+                        'Siraaj · Your daily companion to goodness · v2.6.0',
+                      ),
                       style: AppText.amiri(
                         fontSize: 11.5,
                         color: text.withValues(alpha: 0.5),

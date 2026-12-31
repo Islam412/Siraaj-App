@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/providers/prayer_providers.dart';
 import '../../../core/content/content_providers.dart';
+import '../../../core/l10n/app_l10n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../data/cities_data.dart';
 import '../services/prayer_time_service.dart';
@@ -90,13 +91,15 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'الأذان والتذكيرات',
+            tooltip: context.l10n.t('الأذان والتذكيرات', 'Adhan & Reminders'),
             icon: Icon(Icons.notifications_active_rounded,
                 color: AppColors.accentLight),
             onPressed: () => context.push('/reminders'),
           ),
           IconButton(
-            tooltip: _is24HourFormat ? 'نظام 12 ساعة' : 'نظام 24 ساعة',
+            tooltip: _is24HourFormat
+                ? context.l10n.t('نظام 12 ساعة', '12-hour format')
+                : context.l10n.t('نظام 24 ساعة', '24-hour format'),
             icon: Icon(
               _is24HourFormat
                   ? Icons.access_time_filled_rounded
@@ -106,14 +109,14 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             onPressed: _toggleTimeFormat,
           ),
           IconButton(
-            tooltip: 'تحديث الموقع الحالي',
+            tooltip: context.l10n.t('تحديث الموقع الحالي', 'Refresh current location'),
             icon: const Icon(Icons.my_location_rounded),
             onPressed: prayer.loading
                 ? null
                 : () => ref.read(prayerProvider.notifier).refreshLocation(),
           ),
           IconButton(
-            tooltip: 'اختيار مدينة',
+            tooltip: context.l10n.t('اختيار مدينة', 'Choose a city'),
             icon: const Icon(Icons.location_city_rounded),
             onPressed: _selectManualCity,
           ),
@@ -147,7 +150,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'طريقة الحساب: أم القرى · المواقيت مشتركة بين الرئيسية والقبلة',
+                              context.l10n.t(
+                                  'طريقة الحساب: أم القرى · المواقيت مشتركة بين الرئيسية والقبلة',
+                                  'Calculation: Umm al-Qura · Times shared across Home & Qibla'),
                               textAlign: TextAlign.center,
                               style: AppText.amiri(
                                 fontSize: 12,
@@ -173,11 +178,16 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final text = AppColors.text;
     final muted = AppColors.muted;
     final hasCity = prayer.isManualLocation && prayer.city.isNotEmpty;
+    final l = context.l10n;
+    final sep = l.isEnglish ? ', ' : '، ';
     final label = hasCity
-        ? '${prayer.city}، ${prayer.country}'
+        ? '${prayer.city}$sep${prayer.country}'
         : prayer.hasLocation
-            ? 'الموقع الحالي (${prayer.latitude!.toStringAsFixed(2)}، ${prayer.longitude!.toStringAsFixed(2)})'
-            : 'لم يتم تحديد الموقع بعد';
+            ? l.t(
+                'الموقع الحالي (${prayer.latitude!.toStringAsFixed(2)}، ${prayer.longitude!.toStringAsFixed(2)})',
+                'Current location (${prayer.latitude!.toStringAsFixed(2)}, ${prayer.longitude!.toStringAsFixed(2)})',
+              )
+            : l.t('لم يتم تحديد الموقع بعد', 'Location not set yet');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -217,8 +227,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 ),
                 Text(
                   hasCity
-                      ? 'موقع مختار يدوياً'
-                      : 'يُستخدم نفس الموقع في الرئيسية والقبلة',
+                      ? l.t('موقع مختار يدوياً', 'Manually selected location')
+                      : l.t(
+                          'يُستخدم نفس الموقع في الرئيسية والقبلة',
+                          'The same location is used on Home and Qibla',
+                        ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.amiri(fontSize: 12, color: muted),
@@ -285,12 +298,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               color: Colors.white70, size: 30),
           const SizedBox(height: 6),
           Text(
-            'الصلاة التالية',
+            context.l10n.t('الصلاة التالية', 'Next Prayer'),
             style: AppText.amiri(fontSize: 15, color: Colors.white70),
           ),
           const SizedBox(height: 4),
           Text(
-            prayer.nextPrayerNameAr,
+            prayer.nextPrayerNameFor(context.isEnglish ? 'en' : 'ar'),
             style: AppText.amiri(
               fontSize: 34,
               fontWeight: FontWeight.bold,
@@ -317,7 +330,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           const SizedBox(height: 10),
           Text(
             time != null
-                ? 'الساعة ${PrayerTimeService.formatTime(time, _is24HourFormat)}'
+                ? context.l10n.t(
+                    'الساعة ${PrayerTimeService.formatTime(time, _is24HourFormat)}',
+                    'at ${PrayerTimeService.formatTime(time, _is24HourFormat)}',
+                  )
                 : '--:--',
             style: AppText.amiri(
               fontSize: 15,
@@ -337,12 +353,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final gold = AppColors.accent;
 
     final prayers = [
-      {'name': 'الفجر', 'key': 'Fajr', 'icon': Icons.nightlight_round},
-      {'name': 'الشروق', 'key': 'Sunrise', 'icon': Icons.wb_twilight_rounded},
-      {'name': 'الظهر', 'key': 'Dhuhr', 'icon': Icons.wb_sunny_rounded},
-      {'name': 'العصر', 'key': 'Asr', 'icon': Icons.wb_cloudy_rounded},
-      {'name': 'المغرب', 'key': 'Maghrib', 'icon': Icons.nights_stay_rounded},
-      {'name': 'العشاء', 'key': 'Isha', 'icon': Icons.dark_mode_rounded},
+      {'name': context.l10n.t('الفجر', 'Fajr'), 'key': 'Fajr', 'icon': Icons.nightlight_round},
+      {'name': context.l10n.t('الشروق', 'Sunrise'), 'key': 'Sunrise', 'icon': Icons.wb_twilight_rounded},
+      {'name': context.l10n.t('الظهر', 'Dhuhr'), 'key': 'Dhuhr', 'icon': Icons.wb_sunny_rounded},
+      {'name': context.l10n.t('العصر', 'Asr'), 'key': 'Asr', 'icon': Icons.wb_cloudy_rounded},
+      {'name': context.l10n.t('المغرب', 'Maghrib'), 'key': 'Maghrib', 'icon': Icons.nights_stay_rounded},
+      {'name': context.l10n.t('العشاء', 'Isha'), 'key': 'Isha', 'icon': Icons.dark_mode_rounded},
     ];
 
     return Container(
@@ -407,7 +423,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'التالية',
+                      context.l10n.t('التالية', 'Next'),
                       style: AppText.amiri(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
